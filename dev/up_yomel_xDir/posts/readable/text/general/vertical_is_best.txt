@@ -1,0 +1,1 @@
+Vertical code is readable code. Embracing repetitive patterns is good; consistency is key. Sure, there’s a learning curve, but isn't that exactly like Vim?

@@ -1,0 +1,1 @@
+bash '/storage/emulated/0/Documents/cmdclick/AppDir/default/bash_test.sh' execReplace >> "/storage/emulated/0/Documents/cmdclick/conf/monitor/term_1"

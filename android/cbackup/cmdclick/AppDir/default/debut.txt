@@ -1,0 +1,13 @@
+
+2023-10-29T23:32:19.765819
+
+UID             PID   PPID C STIME TTY          TIME CMD
+u0_a1124       6655  28704 0 23:02:19 ?     00:00:00 busybox sh support/execInProot.sh bash /support/startup.sh
+u0_a1124       6666   6655 8 23:02:19 ?     00:02:32 proot -r /data/user/0/com.puutaro.commandclick/files/1/rootfs -p -H -0 -l -L --sysvipc --kill-on-exit -b /sys -b /dev -b /proc -b /data -b /mnt -b /proc/mounts:/etc/mtab -b /data/user/0/com.puutaro.commandclick/files/1/rootfs/support/:/support -b /data/user/0/com.puutaro.commandclick/files/1/rootfs/support/userland_profile.sh:/etc/profile.d/userland_profile.sh -b /data/user/0/com.puutaro.commandclick/files/1/rootfs/support/ld.so.preload:/etc/ld.so.preload -b /data/user/0/com.puutaro.commandclick/files/support:/support/common -b /:/host-rootfs -b /storage/:/storage -b /storage/emulated/0/Android/data/com.puutaro.commandclick/files/storage:/storage/internal -b /data/user/0/com.puutaro.commandclick/files/1/rootfs/tmp:/dev/shm -b /data/user/0/com.puutaro.commandclick/files/support/stat8:/proc/stat -b /data/user/0/com.puutaro.commandclick/files/support/uptime:/proc/uptime -b /data/user/0/com.puutaro.commandclick/files/support/version:/proc/version /usr/bin/e
+u0_a1124       6691   6666 0 23:02:20 ?     00:00:04 bash /support/startup.sh
+u0_a1124       6713      1 0 23:02:20 ?     00:00:01 python3 /usr/local/bin/wssh --address=127.0.0.1 --port=18080
+u0_a1124       6714      1 0 23:02:20 ?     00:00:00 shell2http -port 15000 -export-vars=APP_ROOT_PATH,MONITOR_DIR_PATH,APP_DIR_PATH,INTENT_MONITOR_PORT,INTENT_MONITOR_ADDRESS,REPLACE_VARIABLES_TSV_RELATIVE_PATH,UBUNTU_ENV_TSV_NAME /bash bash /storage/emulated/0/Documents/cmdclick/temp/cmd/cmd.sh
+u0_a1124       6756      1 0 23:02:21 ?     00:00:00 dropbear -E -p 10022
+u0_a1124       6926      1 0 23:02:27 ?     00:00:07 pulseaudio --start
+u0_a1124      21815   6691 1 23:32:18 ?     00:00:00 sleep 1
+u0_a1124      21822  21821 18 23:32:18 ?    00:00:00 ps -ef

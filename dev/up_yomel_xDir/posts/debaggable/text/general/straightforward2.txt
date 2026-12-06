@@ -1,0 +1,1 @@
+omel makes you write code in a straightforward, brute-force way, but it's so simple that it's easy to read. Plus, the way it structures logs is amazing, so I always end up using it.

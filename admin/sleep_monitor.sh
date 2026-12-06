@@ -1,0 +1,118 @@
+#!/bin/bash
+
+### LABELING_SECTION_START
+### LABELING_SECTION_END
+
+
+### SETTING_SECTION_START
+terminalDo=ON
+openWhere=CW
+terminalFocus=OFF
+editExecute=ONCE
+setVariableTypes="MODE:CB=SUSPEND!SHUTDOWN"
+setVariableTypes="MAX_MINUTES:NUM=!1..100000!60"
+setVariableTypes="INTERVAL_SECONDS:NUM=!1..1000!10"
+setVariableTypes="MAX_CPU_USAGE:NUM=!1..100!1"
+setVariableTypes="REQUIRED_COUNT:NUM=!1..100!1"
+beforeCommand=
+afterCommand=
+execBeforeCtrlCmd=
+execAfterCtrlCmd=
+appIconPath=
+scriptFileName=sleep_monitor.sh
+### SETTING_SECTION_END
+
+
+### CMD_VARIABLE_SECTION_START
+MODE=SUSPEND
+# 監視インターバル（秒）: 1分ごと
+INTERVAL_SECONDS=60
+# 必要な連続回数: 12回（12分間連続で条件を満たしたらスリープ）
+REQUIRED_COUNT=15
+# CPU使用率の閾値（%以下）
+MAX_CPU_USAGE=5
+### CMD_VARIABLE_SECTION_END
+
+
+### Please write bellow with shell script
+
+# --- 設定項目 ---
+# ----------------
+
+set -ue
+
+
+readonly first_arg="${1:-}"
+case "${first_arg}" in
+    "");;
+    *)
+        MODE="${first_arg}"
+        ;;
+esac
+
+# X11のディスプレイを明示（xprintidleが動作するようにする）
+export DISPLAY=:0
+
+INTERVAL_MS=$((INTERVAL_SECONDS * 1000))
+consecutive_count=0
+
+# 実行アクション用関数（ループより上で定義）
+exec_act(){
+    # ${MODE^^} を使うことで、小文字(suspend)で渡されても大文字に変換して安全に判定できます
+    case "${MODE^^}" in
+        SHUTDOWN)
+            echo "シャットダウンを実行します..."
+            systemctl poweroff
+            ;;
+        *)
+            echo "サスペンドを実行します..."
+            systemctl suspend
+            ;;
+    esac
+}
+
+echo "=== Linux用 自動電源管理監視を開始 ==="
+echo "モード: ${MODE}"
+echo "条件: 入力なし ＆ CPU使用率 <= ${MAX_CPU_USAGE}% が ${REQUIRED_COUNT}回連続"
+
+while true; do
+    # 1. CPU使用率の取得
+    idle_cpu=$(vmstat 1 2 | tail -1 | awk '{print $15}')
+    if ! [[ "$idle_cpu" =~ ^[0-9]+$ ]]; then
+        idle_cpu=100
+    fi
+    cpu_usage=$((100 - idle_cpu))
+
+    # 2. 最終操作からの経過時間（ミリ秒）を xprintidle から取得
+    current_idle=$(xprintidle 2>/dev/null || echo 0)
+    if ! [[ "$current_idle" =~ ^[0-9]+$ ]]; then
+        current_idle=0
+    fi
+
+    # 3. 入力判定
+    input_exists=true
+    if [ "$current_idle" -ge "$INTERVAL_MS" ]; then
+        input_exists=false
+    fi
+
+    # 4. 条件判定: 「inputがない」かつ「CPU使用率が指定値以下」
+    if [ "$input_exists" = false ] && [ "$cpu_usage" -le "$MAX_CPU_USAGE" ]; then
+        consecutive_count=$((consecutive_count + 1))
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] 条件一致: CPU=${cpu_usage}%, 無操作時間=$((current_idle / 1000))秒 (連続カウント: $consecutive_count/$REQUIRED_COUNT)"
+        
+        # 指定回数連続したらアクション実行
+        if [ "$consecutive_count" -ge "$REQUIRED_COUNT" ]; then
+            echo "条件を ${REQUIRED_COUNT}回連続で満たしました。${MODE} に移行します。"
+            exec_act
+            
+            # スリープ復帰直後の誤動作を防ぐため、カウンターをリセットして少し待機
+            consecutive_count=0
+            sleep 120
+        fi
+    else
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] 条件不一致: CPU=${cpu_usage}%, 無操作時間=$((current_idle / 1000))秒 (リセット)"
+        consecutive_count=0
+    fi
+
+    sleep "$INTERVAL_SECONDS"
+done

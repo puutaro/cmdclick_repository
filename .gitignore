@@ -1,0 +1,109 @@
+# 1. まずすべて除外し、ディレクトリ走査と基本ドキュメントを許可
+*
+!.gitignore
+!README*
+!LICENSE*
+!*/
+
+# 2. 主要プログラミング言語のソースコード
+# Python
+!*.py
+!*.pyi
+
+# Rust
+!*.rs
+
+# Go
+!*.go
+
+# JavaScript / TypeScript / React / Node.js
+!*.js
+!*.jsx
+!*.mjs
+!*.cjs
+!*.ts
+!*.tsx
+!*.d.ts
+
+# C / C++
+!*.c
+!*.cc
+!*.cpp
+!*.cxx
+!*.h
+!*.hh
+!*.hpp
+!*.hxx
+
+# Shell / Awk / Lua / Perl / Ruby / PHP / Java / Kotlin / Swift
+!*.sh
+!*.bash
+!*.zsh
+!*.awk
+!*.lua
+!*.pl
+!*.rb
+!*.php
+!*.java
+!*.kt
+!*.kts
+!*.swift
+
+# Web / スタイル / データ / 設定・ビルド定義
+!*.html
+!*.htm
+!*.css
+!*.scss
+!*.sass
+!*.less
+!*.json
+!*.jsonc
+!*.yaml
+!*.yml
+!*.toml
+!*.xml
+!*.sql
+!*.md
+!*.txt
+!Cargo.toml
+!Cargo.lock
+!go.mod
+!go.sum
+!package.json
+!package-lock.json
+!pnpm-lock.yaml
+!yarn.lock
+!pyproject.toml
+!requirements*.txt
+!Pipfile*
+!poetry.lock
+!tsconfig*.json
+!vite.config.*
+!next.config.*
+!Makefile
+!Dockerfile
+
+# 3. 全階層（プロジェクト直下・サブディレクトリ問わず）のビルド成果物・依存・キャッシュを除外
+node_modules/
+target/
+dist/
+build/
+out/
+bin/
+pkg/
+.next/
+.nuxt/
+.output/
+.gradle/
+__pycache__/
+.venv/
+venv/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+!.env.example
+
+
+past_j

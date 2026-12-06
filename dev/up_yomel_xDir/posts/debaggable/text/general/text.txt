@@ -1,0 +1,1 @@
+Because you can only write it as stubbornly straightforward as Go, your code inevitably becomes standardized and easy to read.

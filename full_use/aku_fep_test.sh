@@ -1,0 +1,29 @@
+#!/bin/bash
+
+### LABELING_SECTION_START
+### LABELING_SECTION_END
+
+
+### SETTING_SECTION_START
+terminalDo=ON
+openWhere=CW
+terminalFocus=OFF
+editExecute=NO
+setVariableTypes=
+beforeCommand=
+afterCommand=
+execBeforeCtrlCmd=
+execAfterCtrlCmd=
+appIconPath=
+scriptFileName=aku_fep_test.sh
+### SETTING_SECTION_END
+
+
+### CMD_VARIABLE_SECTION_START
+### CMD_VARIABLE_SECTION_END
+
+
+### Please write bellow with shell script
+
+ 
+ echo -e "aa\tbb\tcc\tdd\tee\naa2\tbb2\tcc2\tdd2\ee2\naa3\tbb3\tcc3\tee3\naa4\tbb4\tcc4\tee4" | /home/xbabu/Desktop/share/shell/os_goods/aku/cmd/aku fep "1-2:[a-z]{2}" "1-2:AA" -r 1

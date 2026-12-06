@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>mysuggest.js</title>
+<meta charset="utf-8">
+<meta name="description" content="">
+<meta name="author" content="">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="stylesheet" href="css/mysuggest.css">
+<style>
+body{
+	font-family: "Noto Sans JP" ,sans-serif;
+}
+</style>
+</head>
+<body>
+<div class="container">
+	<h1>mysuggest.js</h1>
+	<input type="text" class="mysuggest" autocomplete="off">
+	
+    <hr>
+    <a href="https://kinocolog.com/tapsuggest/">解説ブログ</a><br>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
+<script src="js/Jquery.mysuggest.js"></script>
+<script type="text/javascript">
+$(function(){
+    $('.mysuggest').MySuggest({
+        msArrayList : ['サッカー', ['野球', 'やきゅう'], 'アメフト', 'スキー', 'バレーボール', 'ラクロス', 'ラグビー', 'バスケットボール', 'ゴルフ', 'テニス', 'バドミントン', 'ソフトボール', 'ビリヤード', 'ボウリング', ['競泳', 'きょうえい'], 'カーリング', ['卓球', 'たっきゅう'],
+						'ドッジボール', 'ダーツ', 'フットサル', 'クリケット', 'ラケットボール', 'ロードレース', 'ハンマー投', 'アーチェリー', 'オートレース', ['競馬', 'けいば']]
+    });
+});
+</script>
+
+</body>
+</html>

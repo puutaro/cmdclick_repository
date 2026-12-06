@@ -1,0 +1,1 @@
+You call shell script 'convenient'? Good luck reading it later.

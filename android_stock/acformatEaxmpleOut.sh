@@ -1,0 +1,32 @@
+|var=beforeFannelSettingValsCon
+	?func=jsFileSystem.read
+	?args=
+            path=`${BEFORE_FANNEL_PATH}`
+	?func=jsScript.subSettingVars
+	?args=
+		&con=`${it}`
+|var=curFannelSettingValsCon
+	?func=jsFileSystem.read
+	?args=
+            path=`${FANNEL_PATH}`
+	?func=jsScript.subSettingVars
+	?args=
+		&con=`${it}`
+                            //|func=alert
+                            //?args=
+		msg=`beforeFannelSettingValsCon:\n${beforeFannelSettingValsCon}\n\ncurFannelSettingValsCon:\n${curFannelSettingValsCon}`
+                            |var=diffSettingVals
+    ?func=jsDiff.diff
+        ?args=
+            baseCon=`${beforeFannelSettingValsCon}`
+            &compareCon=`${curFannelSettingValsCon}`
+            &separator="\n"
+                ?func=jsScript.extractSettingValName
+                    ?args=
+                        &con=`${it}`
+                            ?func=jsText.trimNewLine
+                                ?args=con=`
+		${diffFileEditSettingVals}\n
+		${it}
+		`
+		`_

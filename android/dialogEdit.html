@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Select要素を編集できるダイアログ</title>
+	<style type="text/css">
+		select {
+			width: 200px;
+			height: 30px;
+		}
+	</style>
+</head>
+<body>
+	<select id="mySelect">
+		<option value="1">Option 1</option>
+		<option value="2">Option 2</option>
+		<option value="3">Option 3</option>
+		<option value="4">Option 4</option>
+		<option value="5">Option 5</option>
+	</select>
+
+	<button onclick="editSelect()">Select編集</button>
+
+	<!-- Select要素を編集できるダイアログ -->
+	<div id="dialog" style="display: none;">
+		<input type="text" id="editValue">
+		<button onclick="saveEdit()">保存</button>
+		<button onclick="cancelEdit()">キャンセル</button>
+	</div>
+
+	<script type="text/javascript">
+		// Select編集ボタンのクリックハンドラ
+		function editSelect() {
+			var selectElem = document.getElementById("mySelect");
+			var dialogElem = document.getElementById("dialog");
+			var editValueElem = document.getElementById("editValue");
+
+			// 現在の選択値をダイアログのテキストボックスにセット
+			editValueElem.value = selectElem.options[selectElem.selectedIndex].text;
+
+			// ダイアログを表示
+			dialogElem.style.display = "block";
+		}
+
+		// 保存ボタンのクリックハンドラ
+		function saveEdit() {
+			var selectElem = document.getElementById("mySelect");
+			var dialogElem = document.getElementById("dialog");
+			var editValueElem = document.getElementById("editValue");
+
+			// 選択項目を編集
+			selectElem.options[selectElem.selectedIndex].text = editValueElem.value;
+
+			// ダイアログを非表示
+			dialogElem.style.display = "none";
+		}
+
+		// キャンセルボタンのクリックハンドラ
+		function cancelEdit() {
+			var dialogElem = document.getElementById("dialog");
+
+			// ダイアログを非表示
+			dialogElem.style.display = "none";
+		}
+	</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+edashreport_db.company_infos/	フォルダ	-	
+-
+-
+edashreport_db.company_report_types/	フォルダ	-	
+-
+-
+edashreport_db.designated_tables/	フォルダ	-	
+-
+-
+edashreport_db.goose_db_version/	フォルダ	-	
+-
+-
+edashreport_db.industry_classification_masters/	フォルダ	-	
+-
+-
+edashreport_db.new_benchmark_indicator_masters/	フォルダ	-	
+-
+-
+edashreport_db.new_heat_conversion_masters/	フォルダ	-	
+-
+-
+edashreport_db.non_fossil_indicator_masters/	フォルダ	-	
+-
+-
+edashreport_db.old_benchmark_indicator_masters/	フォルダ	-	
+-
+-
+edashreport_db.old_heat_conversion_masters/	フォルダ	-	
+-
+-
+edashreport_db.output_histories/	フォルダ	-	
+-
+-
+edashreport_db.report_type_masters/	フォルダ	-	
+-
+-
+edashreport_db.specified_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified1_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified10_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified11_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified12_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified2_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified3_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified4_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified5_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified6_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified7_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified8_tables/	フォルダ	-	
+-
+-
+edashreport_db.specified9_tables/

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>select option</title>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"
+  		integrity="sha384-XXXXXXXXXXXXXXXXXXXXXXX"
+  		crossorigin="anonymous"></script>
+</head>
+<body>
+	<select id="mySelect">
+		<option>option1</option>
+		<option>option2</option>
+		<option>option3</option>
+	</select>	
+
+	<button id="addOptionBtn">Add Option</button>
+	<button id="editOptionBtn">Edit Option</button>
+	<button id="deleteOptionBtn">Delete Option</button>
+
+	<!-- Add or Edit option modal -->
+	<div id="modal" style="display:none;">
+		<label for="optionText">Option Text:</label><br>
+		<input type="text" id="optionText"><br>
+		<button id="saveOptionBtn">Save</button>
+		<button id="closeModalBtn">Close</button>
+	</div>
+
+<script>
+	$(document).ready(function(){
+
+		// Add Option modal
+		$("#addOptionBtn").click(function(){
+			$("#optionText").val(""); // clear input field
+			$("#modal").show();
+			$("#modal").attr("mode", "add");
+		});
+
+		// Edit Option modal
+		$("#editOptionBtn").click(function(){
+			var select = $("#mySelect")[0];
+			var option = select.options[select.selectedIndex];
+			if (option) {
+				$("#optionText").val(option.text); // populate input field
+				$("#modal").show();
+				$("#modal").attr("mode", "edit");
+			}
+		});
+
+		// Delete Option
+		$("#deleteOptionBtn").click(function(){
+			var select = $("#mySelect")[0];
+			var option = select.options[select.selectedIndex];
+			if (option) {
+				$(option).remove();
+			}
+		});
+
+		// Save Option
+		$("#saveOptionBtn").click(function(){
+			var select = $("#mySelect")[0];
+			var optionText = $("#optionText").val();
+			if (optionText === "") {
+				alert("Option text cannot be empty");
+				return false;
+			}
+
+			if ($("#modal").attr("mode") === "add") {
+				$(select).append("<option>" + optionText + "</option>");
+			} else {
+				var option = select.options[select.selectedIndex];
+				option.text = optionText;
+			}
+			$("#modal").hide();
+			$("#optionText").val("");
+		});
+
+		// Close modal
+		$("#closeModalBtn").click(function(){
+			$("#modal").hide();
+			$("#optionText").val("");
+		});
+
+	});
+</script>
+
+</body>
+</html>

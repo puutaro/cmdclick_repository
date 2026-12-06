@@ -1,0 +1,93 @@
+#!/bin/bash
+
+### LABELING_SECTION_START
+### LABELING_SECTION_END
+
+
+### SETTING_SECTION_START
+terminalDo=ON
+openWhere=CW
+terminalFocus=OFF
+editExecute=NO
+setVariableTypes=
+beforeCommand=
+afterCommand=
+execBeforeCtrlCmd=
+execAfterCtrlCmd=
+appIconPath=
+scriptFileName=yad_html_dialog.sh
+### SETTING_SECTION_END
+
+
+### CMD_VARIABLE_SECTION_START
+### CMD_VARIABLE_SECTION_END
+
+
+### Please write bellow with shell script
+
+
+UI=$(cat <<EOF
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Simple registration form</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" integrity="sha384-5sAR7xN1Nv6T6+dT2mhtzEpVJvfS3NScPQTrOxhwjIuvcA67KV2R5Jz6kr4abQsz" crossorigin="anonymous">
+  </head>
+  <body>
+    <div class="main-block">
+      <h1>Registration</h1>
+      <form action="/">
+        <hr>
+        <div class="account-type">
+          <input type="radio" value="none" id="radioOne" name="account" checked/>
+          <label for="radioOne" class="radio">Personal</label>
+          <input type="radio" value="none" id="radioTwo" name="account" />
+          <label for="radioTwo" class="radio">Company</label>
+        </div>
+        <hr>
+        <label id="icon" for="name"><i class="fas fa-envelope"></i></label>
+        <input type="text" name="name" id="name" placeholder="Email" required/>
+        <label id="icon" for="name"><i class="fas fa-user"></i></label>
+        <input type="text" name="name" id="name" placeholder="Name" required/>
+        <label id="icon" for="name"><i class="fas fa-unlock-alt"></i></label>
+        <input type="password" name="name" id="name" placeholder="Password" required/>
+        <hr>
+        <div class="gender">
+          <input type="radio" value="none" id="male" name="gender" checked/>
+          <label for="male" class="radio">Male</label>
+          <input type="radio" value="none" id="female" name="gender" />
+          <label for="female" class="radio">Female</label>
+        </div>
+        <hr>
+        <div class="btn-block">
+          <p>By clicking Register, you agree on our <a href="https://www.w3docs.com/privacy-policy">Privacy Policy for W3Docs</a>.</p>
+          <button type="submit" href="/">Submit</button>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>
+EOF
+)
+
+echo "$UI" | stdbuf -oL -eL yad --title="HTML example" \
+                    --width=400 --height=250 \
+                    --html \
+                    --button=gtk-cancel:1 \
+                    --print-uri 2>&1 \
+| while read -r line; do
+     case ${line##*/} in
+      gg)
+        yad --about ;;
+      bb)
+        yad --list --column=column hello there ;;
+      ee)
+        yad --text=hmm ;;
+      rodrigues)
+        yad --text=rodrigues ;;
+      txt)
+        echo "text" | yad --text-info ;;
+      *) echo "unknown command" ;;
+     esac
+done

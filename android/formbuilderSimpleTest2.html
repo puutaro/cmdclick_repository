@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Drag and Drop Form Builder using Formeo</title>
+  <link rel="stylesheet" href="formeo.min.css">
+</head>
+<body>
+  <h1>Drag and Drop Form Builder using Formeo</h1>
+  <div contenteditable>
+  <form>
+    <h2>Checkbox Options</h2>
+    <div id="checkbox-options">
+      <div class="option" contenteditable></div>
+      <div class="option" contenteditable></div>
+      <div class="option" contenteditable></div>
+      <div class="option" contenteditable></div>
+    </div>
+    <button id="add-option">Add Option</button>
+    <button id="remove-option">Remove Option</button>
+    <button id="update-option">Update Option</button>
+    <br><br>
+    <h2>Checkbox Form</h2>
+    <div id="checkbox-form">
+      <input type="checkbox">
+      <label></label>
+      <br>
+    </div>
+  </form>
+</div>
+
+
+<script>
+  // チェックボックス要素を取得
+var checkbox = document.getElementById('checkbox1');
+
+// 追加ボタンクリック時に新しいチェックボックスを生成
+document.getElementById('add-button').addEventListener('click', function() {
+  var newCheckbox = document.createElement('input');
+  newCheckbox.type = 'checkbox';
+  newCheckbox.id = 'checkbox' + (document.querySelectorAll('input[type=checkbox]').length + 1);
+  var newLabel = document.createElement('label');
+  newLabel.textContent = 'Option ' + (document.querySelectorAll('input[type=checkbox]').length + 1);
+  newLabel.setAttribute('for', newCheckbox.id);
+  document.getElementById('checkbox-container').insertBefore(newCheckbox, this);
+  document.getElementById('checkbox-container').insertBefore(newLabel, this);
+});
+
+// 削除ボタンクリック時に最後のチェックボックスを削除
+document.getElementById('delete-button').addEventListener('click', function() {
+  var lastCheckbox = document.querySelector('input[type=checkbox]:last-of-type');
+  var lastLabel = document.querySelector('label[for="' + lastCheckbox.id + '"]');
+  lastCheckbox.parentNode.removeChild(lastCheckbox);
+  lastLabel.parentNode.removeChild(lastLabel);
+});
+
+// 編集ボタンクリック時にチェックボックスのラベルを変更
+document.getElementById('edit-button').addEventListener('click', function() {
+  var newName = prompt('Enter new option name:');
+  if (newName) {
+    var checkedCheckbox = document.querySelector('input[type=checkbox]:checked');
+    var checkedLabel = document.querySelector('label[for="' + checkedCheckbox.id + '"]');
+    checkedLabel.textContent = newName;
+  }
+});
+</script>
+</body>
+</html>

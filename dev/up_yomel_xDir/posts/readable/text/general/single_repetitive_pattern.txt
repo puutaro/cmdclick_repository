@@ -1,0 +1,1 @@
+With just a single repetitive pattern, you get comprehensive logs. This uniform approach drastically boosts both readability and debuggability.

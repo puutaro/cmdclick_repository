@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>TEST</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"
+  integrity="sha512-VMsZqo0ar06BMtg0tPsdgRADvl0kDHpTbugCBBrL55KmucH6hP9zWdLIWY//OTfMnzz6xWQRxQqsUFefwHuHyg=="
+  crossorigin="anonymous"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@next/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<style>
+  #chart_field {
+    width:95%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .chart {
+    margin-top: 10px;
+  }
+    #pageNation {
+    color: #666666;
+/*    border: 5px solid #5FE0C1;*/
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+</style>
+<body>
+<div id="chart_field">
+  <canvas id="mychart1" class="chart"></canvas>
+  <canvas id="mychart2" class="chart"></canvas>
+  <canvas id="mychart3" class="chart"></canvas>
+  <!-- <div id="pageNation">
+    row: 1 /1000, col: 1/10000
+  </div> -->
+</div>
+<script>
+
+Chart.defaults.font.size = 19;
+const labelFontSize = 19;
+const xAxsislabelFontSize = 12;
+const GRAPH_TYPE = 'bar';
+let labelsList1 = ['Series_reference', 'Period'];
+let labelsList2 = ['STATUS', 'Units'];
+let labelsList3 = ['Subject', 'Group'];
+const UNIQ_LABEL = 'uniq';
+let uniqList1 = [29, 26];
+let uniqList2 = [3, 1];
+let uniqList3 = [1, 2];
+const SUM_MAX_W_LABEL = "sumMaxW";
+let sumMaxWList1 = [26, 28];
+let sumMaxWList2 = [277, 592];
+let sumMaxWList3 = [592, 503];
+const SUM_MIN_W_LABEL = 'sumMinW';
+let sumMinWList1 = [7, 18];
+let sumMinWList2 = [132, 592];
+let sumMinWList3 = [592, 89];
+const SUM_AVR_LABEL = 'sumAvr';
+let sumAvrList1 = [26, 1];
+let sumAvrList2 = [183, 592];
+let sumAvrList3 = [592, 503];
+
+
+var myChart1 = makeChart(
+  "mychart1",
+  labelsList1,
+  uniqList1,
+  sumMaxWList1,
+  sumMinWList1,
+  sumAvrList1
+)
+
+var myChart2 = makeChart(
+  "mychart2",
+  labelsList2,
+  uniqList2,
+  sumMaxWList2,
+  sumMinWList2,
+  sumAvrList2
+)
+
+
+var myChart3 =  makeChart(
+  "mychart3",
+  labelsList3,
+  uniqList3,
+  sumMaxWList3,
+  sumMinWList3,
+  sumAvrList3
+)
+
+function makeChart(
+  id,
+  labelsList,
+  uniqList,
+  sumMaxWList,
+  sumMinWList,
+  sumAvrList
+){
+  let ctx = document.getElementById(id);
+  return new Chart(ctx, {
+    type: GRAPH_TYPE,
+    data: {
+      labels: labelsList,
+      datasets: [{
+        label: UNIQ_LABEL,
+        data: uniqList,
+        backgroundColor: '#DB8F16',
+        stack: 'stack-1',
+      }, {
+        label: SUM_MAX_W_LABEL,
+        data: sumMaxWList,
+        backgroundColor: '#484',
+        stack: 'stack-1',
+      },{
+        label: SUM_MIN_W_LABEL,
+        data: sumMinWList,
+        backgroundColor: '#48f',
+        stack: 'stack-1',
+      },{
+        label: SUM_AVR_LABEL,
+        data: sumAvrList,
+        backgroundColor: '#E8EA0D',
+        stack: 'stack-1',
+      }],
+    },
+    options: {
+          scales: {
+            x: {
+              ticks: {
+                font: {
+                    size: xAxsislabelFontSize,
+                }
+              }
+            }
+          },
+      }
+  });
+};
+</script>
+</div>
+</body>
+</html>

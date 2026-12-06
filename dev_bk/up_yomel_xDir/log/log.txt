@@ -1,0 +1,421 @@
+
+[4m[1mYomel-log 2026/08/14-15:27:15.624555[22m[24m
+
+[4m[1mS[22mtage[1] +0.000079s[24m
+Check DRY_RUN ON
+
+[4m[1mC[22mmd[24m 
+test \
+ "ON"    [38;5;244m`# base str`[39m \
+ =       [38;5;244m`# equal`[39m \
+ "ON"    [38;5;244m`# O n`[39m
+
+
+[4m[1mYomel-log 2026/08/16-15:46:51.564476[22m[24m
+
+[4m[1mS[22mtage[1] +0.000071s[24m
+Check DRY_RUN ON
+
+[4m[1mC[22mmd[24m 
+test \
+ "OFF"    [38;5;244m`# base str`[39m \
+ =        [38;5;244m`# equal`[39m \
+ "ON"     [38;5;244m`# O n`[39m
+
+
+[4m[1mYomel-log 2026/08/16-15:46:51.601358[22m[24m
+
+[4m[1mS[22mtage[1] +0.000066s[24m
+Focus browser
+
+[4m[1mC[22mmd[24m 
+wmctrl \
+ -i    [38;5;244m`# I d`[39m \
+ -a    [38;5;244m`# active`[39m \
+ "0x04400003"
+
+
+[4m[1mYomel-log 2026/08/16-15:46:53.651337[22m[24m
+
+[4m[1mS[22mtage[1] +0.000083s[24m
+Push post by return
+
+[4m[1mC[22mmd[24m 
+xdotool \
+ key \
+ ctrl+Return    [38;5;244m`# push`[39m
+
+
+[4m[1mYomel-log 2026/08/16-15:46:55.904683[22m[24m
+
+[4m[1mS[22mtage[1] +0.000114s[24m
+Launch post by browser
+
+[4m[1mC[22mmd[24m 
+google-chrome \
+ "https://x.com/intent/tweet?text=This%20supportive%20resource%20acts%20like%20a%20helpful%20coordinator%2C%20organizing%20and%20formatting%20your%20shell%20scripts%20to%20make%20them%20clearer%2C%20cleaner%2C%20and%20easier%20for%20you%20to%20manage.%0A%0Ahttps%3A%2F%2Fgithub.com%2Fpuutaro%2Fyomel"    [38;5;244m`# post url`[39m
+[31m[4m[1mE[22mrror[24m[39m
+libva error: /usr/lib/x86_64-linux-gnu/dri/virtio_gpu_drv_video.so init failed
+[54072:54072:0816/154641.996821:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: resource allocation failed
+[54131:7:0816/154642.278636:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:285] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+[54072:54072:0816/154643.272976:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154643.278458:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154643.283777:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154645.127474:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154645.130598:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154645.238907:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154645.471932:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54072:54072:0816/154645.496712:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[54027:54056:0816/154649.380456:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+
+(google-chrome:54027): IBUS-WARNING **: 15:46:53.636: google-chrome has no capability of surrounding-text feature
+Created TensorFlow Lite XNNPACK delegate for CPU.
+
+When using Gemini API, you must specify the GEMINI_API_KEY environment variable.
+Update your environment and try again (no reload needed if using .env)!
+
+Yomel-log 2026/08/17-14:00:04.330641
+
+Stage[1] +0.000084s
+Launch post by browser
+
+Cmd 
+google-chrome \
+ "https://x.com/intent/tweet?text=The%20more%20you%20write%2C%20the%20more%20readable%20it%20becomes.%20That%20is%20the%20true%20wonder%20of%20yomel.%0A%0Ahttps%3A%2F%2Fgithub.com%2Fpuutaro%2Fyomel"    `# post url`
+[31mError[39m
+[61248:61248:0817/140004.307239:ERROR:ui/ozone/platform/x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY
+[61248:61248:0817/140004.307375:ERROR:ui/aura/env.cc:246] The platform failed to initialize.  Exiting.
+
+Error: Can't open display: (null)
+Cannot open display.
+
+Yomel-log 2026/08/17-14:00:14.298632
+Title
+Get window id
+
+Total-cmd
+wmctrl \
+ -x                               `# add class name` \
+ -l                               `# window list` \
+| grep \
+ "google-chrome.Google-chrome"    `# class name` \
+| tail \
+ -1                               `# last1` \
+| awk \
+ '{print $1}'                     `# first row`
+
+Stage[1] +0.000081s
+Show window class list
+
+Cmd 
+wmctrl \
+ -x    `# add class name` \
+ -l    `# window list`
+[31mError[39m
+Cannot open display.
+
+Stage[2] +0.000130s
+Grep by window class name
+
+Cmd 
+grep \
+ "google-chrome.Google-chrome"    `# class name`
+
+Stage[3] +0.000156s
+Get recent window from window list
+
+Cmd 
+tail \
+ -1    `# last1`
+
+Stage[4] +0.000181s
+Get only first widindow id row
+
+Cmd 
+awk \
+ '{print $1}'    `# first row`
+
+Cannot open display.
+
+Yomel-log 2026/08/17-14:00:14.309191
+
+Stage[1] +0.000950s
+Focus browser
+
+Cmd 
+wmctrl \
+ -i    `# I d` \
+ -a    `# active` \
+ ""
+[31mError[39m
+Cannot open display.
+
+Error: Can't open display: (null)
+Failed creating new xdo instance
+
+Yomel-log 2026/08/17-14:00:16.333951
+
+Stage[1] +0.000132s
+Paste browser image binary
+
+Cmd 
+xdotool \
+ key \
+ ctrl+v    `# paste`
+[31mError[39m
+Error: Can't open display: (null)
+Failed creating new xdo instance
+
+
+Yomel-log 2026/08/17-14:00:18.346774
+
+Stage[1] +0.000056s
+Wait until paste image
+
+Cmd 
+sleep \
+ "2"    `# second`
+
+
+Yomel-log 2026/08/17-14:00:18.357923
+
+Stage[1] +0.000059s
+Check DRY_RUN ON
+
+Cmd 
+test \
+ "OFF"    `# base str` \
+ =        `# equal` \
+ "ON"     `# O n`
+
+Cannot open display.
+
+Yomel-log 2026/08/17-14:00:18.385568
+Title
+Get window id
+
+Total-cmd
+wmctrl \
+ -x                               `# add class name` \
+ -l                               `# window list` \
+| grep \
+ "google-chrome.Google-chrome"    `# class name` \
+| tail \
+ -1                               `# last1` \
+| awk \
+ '{print $1}'                     `# first row`
+
+Stage[1] +0.000173s
+Show window class list
+
+Cmd 
+wmctrl \
+ -x    `# add class name` \
+ -l    `# window list`
+[31mError[39m
+Cannot open display.
+
+Stage[2] +0.000223s
+Grep by window class name
+
+Cmd 
+grep \
+ "google-chrome.Google-chrome"    `# class name`
+
+Stage[3] +0.000247s
+Get recent window from window list
+
+Cmd 
+tail \
+ -1    `# last1`
+
+Stage[4] +0.000271s
+Get only first widindow id row
+
+Cmd 
+awk \
+ '{print $1}'    `# first row`
+
+Cannot open display.
+
+Yomel-log 2026/08/17-14:00:18.404192
+
+Stage[1] +0.000047s
+Focus browser
+
+Cmd 
+wmctrl \
+ -i    `# I d` \
+ -a    `# active` \
+ ""
+[31mError[39m
+Cannot open display.
+
+
+Yomel-log 2026/08/17-19:18:31.837076
+
+Stage[1] +0.000081s
+Check DRY_RUN ON
+
+Cmd 
+test \
+ "OFF"    `# base str` \
+ =        `# equal` \
+ "ON"     `# O n`
+
+
+Yomel-log 2026/08/17-19:18:31.882070
+
+Stage[1] +0.000055s
+Focus browser
+
+Cmd 
+wmctrl \
+ -i    `# I d` \
+ -a    `# active` \
+ "0x04400003"
+
+
+Yomel-log 2026/08/17-19:18:33.947569
+
+Stage[1] +0.000066s
+Push post by return
+
+Cmd 
+xdotool \
+ key \
+ ctrl+Return    `# push`
+
+
+Yomel-log 2026/08/17-19:18:36.186719
+
+Stage[1] +0.000100s
+Launch post by browser
+
+Cmd 
+google-chrome \
+ "https://x.com/intent/tweet?text=Cute%20%20trick%2C%20but%20that%E2%80%99s%20just%20a%20placebo.%20It%E2%80%99s%20got%20nothing%20on%20a%20real%20yomel%20log.%0A%0Ahttps%3A%2F%2Fgithub.com%2Fpuutaro%2Fyomel"    `# post url`
+[31mError[39m
+libva error: /usr/lib/x86_64-linux-gnu/dri/virtio_gpu_drv_video.so init failed
+[64523:64523:0817/191822.279042:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: resource allocation failed
+[64581:7:0817/191822.546150:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:285] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+[64523:64523:0817/191823.654756:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64523:64523:0817/191823.658115:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64523:64523:0817/191823.668169:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64480:64508:0817/191825.648646:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+[64523:64523:0817/191825.936219:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64523:64523:0817/191825.940141:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64523:64523:0817/191826.034153:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64523:64523:0817/191826.139047:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[64523:64523:0817/191826.151979:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+Created TensorFlow Lite XNNPACK delegate for CPU.
+
+When using Gemini API, you must specify the GEMINI_API_KEY environment variable.
+Update your environment and try again (no reload needed if using .env)!
+
+[48;5;193m[4m[1mYomel-log 2026/08/18-14:00:14.510850[22m[24m[49m
+
+[48;5;159m[4m[1mS[22mtage[1] +0.000140s[24m[49m
+Focus browser
+
+[48;5;159m[4m[1mC[22mmd[24m[49m 
+wmctrl \
+ -i    [38;5;244m`# I d`[39m \
+ -a    [38;5;244m`# active`[39m \
+ "0x04400003"
+
+
+[48;5;193m[4m[1mYomel-log 2026/08/18-14:00:18.580861[22m[24m[49m
+
+[48;5;159m[4m[1mS[22mtage[1] +0.000052s[24m[49m
+Wait until paste image
+
+[48;5;159m[4m[1mC[22mmd[24m[49m 
+sleep \
+ "2"    [38;5;244m`# second`[39m
+
+
+[48;5;193m[4m[1mYomel-log 2026/08/18-14:00:18.587275[22m[24m[49m
+
+[48;5;159m[4m[1mS[22mtage[1] +0.000036s[24m[49m
+Check DRY_RUN ON
+
+[48;5;159m[4m[1mC[22mmd[24m[49m 
+test \
+ "OFF"    [38;5;244m`# base str`[39m \
+ =        [38;5;244m`# equal`[39m \
+ "ON"     [38;5;244m`# O n`[39m
+
+
+[48;5;193m[4m[1mYomel-log 2026/08/18-14:00:18.625337[22m[24m[49m
+
+[48;5;159m[4m[1mS[22mtage[1] +0.000060s[24m[49m
+Focus browser
+
+[48;5;159m[4m[1mC[22mmd[24m[49m 
+wmctrl \
+ -i    [38;5;244m`# I d`[39m \
+ -a    [38;5;244m`# active`[39m \
+ "0x04400003"
+
+
+[48;5;193m[4m[1mYomel-log 2026/08/18-14:00:20.686990[22m[24m[49m
+
+[48;5;159m[4m[1mS[22mtage[1] +0.000055s[24m[49m
+Push post by return
+
+[48;5;159m[4m[1mC[22mmd[24m[49m 
+xdotool \
+ key \
+ ctrl+Return    [38;5;244m`# push`[39m
+
+
+[48;5;193m[4m[1mYomel-log 2026/08/18-14:00:22.866787[22m[24m[49m
+
+[48;5;159m[4m[1mS[22mtage[1] +0.000116s[24m[49m
+Launch post by browser
+
+[48;5;159m[4m[1mC[22mmd[24m[49m 
+google-chrome \
+ "https://x.com/intent/tweet?text=The%20more%20you%20write%2C%20the%20more%20readable%20it%20becomes.%20That%20is%20the%20true%20wonder%20of%20yomel.%0A%0Ahttps%3A%2F%2Fgithub.com%2Fpuutaro%2Fyomel"    [38;5;244m`# post url`[39m
+[48;5;159m[31m[4m[1mE[22mrror[24m[39m[49m
+[70415:70447:0818/140004.638539:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70447:0818/140004.639171:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70447:0818/140004.644304:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70447:0818/140004.679930:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70447:0818/140004.750738:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70447:0818/140004.750779:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+libva error: /usr/lib/x86_64-linux-gnu/dri/virtio_gpu_drv_video.so init failed
+[70463:70463:0818/140004.813792:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: resource allocation failed
+[70415:70415:0818/140004.926582:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70415:0818/140004.926670:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70415:0818/140004.926829:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70447:0818/140004.927431:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70447:0818/140004.927451:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70415:0818/140004.932014:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70415:0818/140005.006926:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70415:0818/140005.008590:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70447:0818/140005.008792:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70444:0818/140005.018958:ERROR:components/signin/public/webdata/token_service_table.cc:246] Failed to decrypt token for service AccountId-106194621540694395021
+[70415:70415:0818/140005.048072:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70447:0818/140005.050207:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70415:0818/140005.102580:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70447:0818/140005.105714:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70415:0818/140005.153958:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70463:70463:0818/140006.169433:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140006.171596:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140006.173227:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140007.191913:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140007.195715:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140007.254791:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140007.607319:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70463:70463:0818/140007.626113:ERROR:gpu/command_buffer/service/context_group.cc:140] ContextResult::kFatalFailure: WebGL1 blocklisted
+[70415:70454:0818/140007.893938:ERROR:google_apis/gcm/engine/gcm_store_impl.cc:938] Failed to restore security token.
+[70415:70415:0818/140016.578715:ERROR:ui/gfx/x/atom_cache.cc:235] Add application/vnd.portal.filetransfer to kAtomsToCache
+[70415:70415:0818/140016.578765:ERROR:ui/gfx/x/atom_cache.cc:235] Add application/vnd.portal.files to kAtomsToCache
+[70415:70447:0818/140016.689641:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70415:0818/140016.689736:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[70415:70447:0818/140016.691281:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[70415:70415:0818/140016.691565:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+Created TensorFlow Lite XNNPACK delegate for CPU.
+

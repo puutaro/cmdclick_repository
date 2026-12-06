@@ -1,0 +1,101 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja" lang="ja">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta http-equiv="Content-Language" content="ja" />
+        <meta http-equiv="Content-Script-Type" content="text/javascript" />
+        <meta http-equiv="Content-Style-Type" content="text/css" />
+        <meta http-equiv="imagetoolbar" content="no" />
+        <title>Twitter API：検索関連メソッド：search（Twitter検索） | 設置サンプル</title>
+        <link rel="stylesheet" type="text/css" href="/content/lib/global.css" />
+        <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.3.2/jquery.min.js"></script>
+        <script type="text/javascript" src="/content/lib/jquery/jquery.jsonp.js"></script>
+        <!-- JS -->
+        <script type="text/javascript">
+            (function($){
+                $.fn.twSearch=function(options){
+                    var settings=$.extend({
+                        url:"http://search.twitter.com/search.json",
+                        page:"1",
+                        holderID:"res"
+                    },options);
+                    this.click(function(){
+                        var _type=$(this).attr("class");
+                        var _q=$(this).attr("rel");
+                        var _txt=$(this).text();
+                        var _url=settings.url+"?q="+_q+"&type=recent&page="+settings.page+"&callback={callback}";
+                        $.getJSONP(_url, function(json){
+                            var s="";
+                            $("#"+settings.holderID+" > h2").html("Results for“"+_txt+"”");
+                            $.each(json.results, function(i, item){
+                                s+="<li>";
+                                s+="<a href='http://twitter.com/"+item.from_user+"'><img src='"+item.profile_image_url+"' /></a> ";
+                                s+="<a href='http://twitter.com/"+item.from_user+"'>"+item.from_user+"</a>: "+formatStr(item.text)+"";
+                                s+="<div>";
+                                s+="<span><a href='http://twitter.com/"+item.from_user+"/status/"+item.id_str+"'>"+relativeTime(item.created_at)+"</a></span>";
+                                s+="<span class='hoge'>"+formatSource(item.source)+"から</span>";
+                                s+="</div>";
+                                s+="</li>";
+                                $("#"+settings.holderID+" > ul").html(s);
+                            });
+                        });
+                    });
+                    var formatStr=function(str){
+                        str = str.replace(/((ftp|http|https?):\/\/([-\w\.]+)+(:\d+)?(\/([\w/_\.-]*(\?\S+)?)?)?)/gm,'<a href="$1" target="_blank">$1</a>');
+                        str = str.replace(/@(\w+)/gm,'@<a href="http://twitter.com/$1" target="_blank">$1</a>');
+                        str = str.replace((\w+)/gm,'<a href="http://search.twitter.com/search?q=$1" target="_blank">#$1</a>');
+                        return str;
+                    }
+                    var formatSource=function(str){
+                        str = str.replace(/&gt;/gm,">");
+                        str = str.replace(/&lt;/gm,"<");
+                        return str;
+                    }
+                    var relativeTime=function(pastTime){
+                        var origStamp = Date.parse(pastTime);
+                        var curDate = new Date();
+                        var currentStamp = curDate.getTime();
+                        var difference = parseInt((currentStamp - origStamp)/1000);
+                        if(difference < 5)                return "いまさっき";
+                        if(difference <= 20)            return "数秒前";
+                        if(difference <= 60)            return "1分以内";
+                        if(difference < 3600)            return parseInt(difference/60)+" 分前";
+                        if(difference <= 1.5*3600)         return "1時間前";
+                        if(difference < 23.5*3600)        return Math.round(difference/3600)+" 時間前";
+                        if(difference < 1.5*24*3600)    return "1日前";
+                        var dateArr = pastTime.split(' ');
+                        return (parseInt(difference / 86400)).toString() + '日前';
+                    }
+                    return this;
+                };
+            })(jQuery);
+            $(function(){
+                $("p a").twSearch();
+                $("p a:first-child").click();
+            });
+        </script>
+        <style type="text/css">
+            #res ul { margin:0; padding:0; list-style:none; border-top:1px solid #ccc; }
+            #res li { background-color:#fff; margin:0; padding:10px 10px 10px 62px; list-style:none; display:block; position:relative; min-height:42px; height:auto!important; height:42px; font-size:13px; border-bottom:1px solid #ccc; }
+            #res li:hover { background-color:#d3f7ff; }
+            #res li img { display:block; width:32px; height:32px; margin:0; padding:1px; outline:1px solid #ccc; background:#fff; position:absolute; top:10px; left:10px; }
+            #res li div { margin:5px 0; padding:0; font-size:11px; }
+            #res li div span { margin:0 10px 0 0; padding:0; }
+        </style>
+    </head>
+    <body>
+        <div id="wrap">
+            <h1>Twitter API：検索関連メソッド：search（Twitter検索） | 設置サンプル</h1>
+            <p>このAPIは認証不要です。下記のリンクをクリックすると、各キーワードでのTwitter検索結果を表示します（1ページ分）。</p>
+<!-- CODE -->
+            <p>
+                クエリ：
+                <a href="#" class="mixed" rel="%E5%9C%B0%E9%9C%87">地震</a>　
+                <a href="#" class="recent" rel="%E6%9D%B1%E4%BA%AC%E7%9B%B4%E4%B8%8B">東京直下</a>　
+                <a href="#" class="popular" rel="%E5%8E%9F%E7%99%BA">原発</a>
+            </p>
+            <div id="res"><h2></h2><ul></ul></div>
+<!-- / CODE -->
+        </div>
+    </body>
+</html>

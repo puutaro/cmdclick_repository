@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+   <title>HTML Form Builder</title>
+   <script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+   <style type="text/css">
+      .form-element {
+         background-color: #f5f5f5;
+         border: 1px solid #ccc;
+         padding: 10px;
+         cursor: pointer;
+      }
+
+      .form-preview {
+         background-color: #f5f5f5;
+         border: 1px solid #ccc;
+         min-height: 50px;
+         margin-top: 20px;
+      }
+
+      .form-preview .form-element {
+         cursor: default;
+      }
+   </style>
+</head>
+<body>
+   <h1>HTML Form Builder</h1>
+
+   <div class="form-builder">
+  <ul class="form-elements">
+    <li class="form-element" data-type="input">
+      <span>Text Input</span>
+      <small>Single-line input field</small>
+    </li>
+    <li class="form-element" data-type="textarea">
+      <span>Textarea</span>
+      <small>Single-line input field</small>
+    </li>
+    <li class="form-element" data-type="select">
+      <span>Select</span>
+      <small>Dropdown list</small>
+    </li>
+    <li class="form-element" data-type="checkbox">
+      <span>Checkbox</span>
+      <small>Multiple choice selection</small>
+    </li>
+    <li class="form-element" data-type="radio">
+      <span>Radio Button</span>
+      <small>Single choice selection</small>
+    </li>
+  </ul>
+  <div class="form-build-area">
+    <ul class="sortable-list">
+      <!-- Form elements added dynamically -->
+    </ul>
+  </div>
+</div>
+
+   <script type="text/javascript">
+      $(".sortable-list").sortable({
+  connectWith: ".sortable-list",
+  placeholder: "ui-state-highlight",
+});
+
+// フォーム要素のクリックイベント
+$(".form-element").click(function() {
+  // フォームタイプ取得
+  var elementType = $(this).data("type");
+
+  // フォーム設定オブジェクト作成
+  var elementSettings = {
+    "label": "Label",
+    "placeholder": "Placeholder",
+    "required": false,
+    "options": [] // オプションの初期値は空の配列
+  };
+
+  // フォーム要素を作成・タイプによってフォーム設定を変更
+  switch(elementType) {
+    case "input":
+      var element = $("<li>").addClass("sortable-item").append($("<input>").attr("type","text"));
+      break;
+    case "textarea":
+      var element = $("<li>").addClass("sortable-item").append($("<textarea>").attr("rows",3));
+      break;
+    case "select":
+      var element = $("<li>").addClass("sortable-item").append($("<select>"));
+      elementSettings.options.push({text: "Option 1", value: "option1"}); // オプションに初期値を1つ追加
+      break;
+    case "checkbox":
+      var element = $("<li>").addClass("sortable-item").append($("<div>").addClass("checkbox-group"));
+      elementSettings.options.push({text: "Option 1", value: "option1", checked: false}); // オプションに初期値を1つ追加
+      break;
+    case "radio":
+      var element = $("<li>").addClass("sortable-item").append($("<div>").addClass("radio-group"));
+      elementSettings.options.push({text: "Option 1", value: "option1", checked: false}); // オプションに初期値を1つ追加
+      break;
+  }
+
+  // フォーム要素にフォーム設定オブジェクトを保存
+  element.data("settings", elementSettings);
+
+  // フォーム要素をドロップ
+  $(".sortable-list").append(element);
+
+  // フォーム編集画面表示
+  showElementEditor(element);
+});
+
+// フォーム要素のクリック・ドラッグ開始イベント
+$(".form-build-area").on("click", ".sortable-item", function() {
+  showElementEditor($(this));
+}).disableSelection();
+
+
+// エレメントエディター表示
+function showElementEditor(element) {
+  $(".element-editor").remove();
+
+  // 共通編集部分のHTMLを生成
+  var editPanel = $("<div>").addClass("element-editor")
+    .append($("<h3>").text("Form Element Settings"))
+    .append($("<label>").text("Label").append($("<input>").attr("type","text").val(element.data("settings").label)))
+    .append($("<label>").text("Placeholder").append($("<input>").attr("type","text").val
+   </script>
+</body>
+</html>

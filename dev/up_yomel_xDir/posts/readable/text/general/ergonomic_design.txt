@@ -1,0 +1,1 @@
+By ergonomic design, you physically cannot write long lines horizontally in yomel. Because --opt, --arg, stage, and title push things sideways, it forces a vertical rhythm. Yes, we planned it that way.

@@ -1,0 +1,38 @@
+[
+  {
+    "domain": "bing.com",
+    "base_url": "https://www.bing.com",
+    "initial_url": "https://www.bing.com/aclick?ld=e8kRFJhumX4ZtrrVn71DL4BjVUCUzhnbhUplpdnxBrRskjf24E_ZCYssSVYF5Eg6kPbXP-Rk0qGS8tFTlxeCVoqGyVUu5wtNkvLCiH5ixWs3w8qboQiil_E5WDfPLcD9HJh0Sl6hoQWhTa1oJsC9mwlIVN9mEzJLnTSnU2dwvkE_ZyPybGCV39bet1Usvh0RVFOU5_XH2jktBep4UW7Q1WIR7HVbM&u=aHR0cHMlM2ElMmYlMmZsZXZ0ZWNoLmpwJTJmY29udGFjdCUyZmxwJTJmMTAwJTNmc2lwJTNkYjEwMjM2XzAxNyUyNm1zY2xraWQlM2RmYzg5NGZkNDk4NTgxOGUyNDE1NTI0YzYxZTIzNjNjNg&rlid=fc894fd4985818e2415524c61e2363c6",
+    "initial_title": "ITエンジニア募集のご依頼 - フリーランスエンジニアをご紹介 - 優秀なITエンジニアが多数登録"
+  },
+  {
+    "domain": "xn--pckua2a7gp15o89zb.com",
+    "base_url": "https://xn--pckua2a7gp15o89zb.com",
+    "initial_url": "https://xn--pckua2a7gp15o89zb.com/エンジニア-業務委託の仕事",
+    "initial_title": "エンジニア 業務委託の仕事・求人情報｜求人ボックス"
+  },
+  {
+    "domain": "chokusearch.jp",
+    "base_url": "https://chokusearch.jp",
+    "initial_url": "https://chokusearch.jp/",
+    "initial_title": "チョクサーチ - 企業直接募集の業務委託案件データベース"
+  },
+  {
+    "domain": "freelance-job.com",
+    "base_url": "https://freelance-job.com",
+    "initial_url": "https://freelance-job.com/job/detail/345626",
+    "initial_title": "【Go言語】システム開発案件｜業務委託案件・求人検索サイト【フリー..."
+  },
+  {
+    "domain": "freelance.indieverse.co.jp",
+    "base_url": "https://freelance.indieverse.co.jp",
+    "initial_url": "https://freelance.indieverse.co.jp/job_listings/skills/199",
+    "initial_title": "Go言語のフリーランス案件・求人一覧"
+  },
+  {
+    "domain": "braintech.co.jp",
+    "base_url": "https://braintech.co.jp",
+    "initial_url": "https://braintech.co.jp/skill/rust/",
+    "initial_title": "Rustを依頼・外注｜エッジワーク"
+  }
+]

@@ -1,0 +1,34 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<!-- Load c3.css -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<body>
+<div id="mychart-bar-stack"></div>
+<script>
+var ctx = document.getElementById('mychart-bar-stack');
+var myChart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Sun', 'Mon', 'Tue'],
+    datasets: [{
+      label: 'Red',
+      data: [20, 35, 40],
+      backgroundColor: '#f88',
+      stack: 'stack-1',
+    }, {
+      label: 'Green',
+      data: [20, 15, 30],
+      backgroundColor: '#484',
+      stack: 'stack-1',
+    },{
+      label: 'Blue',
+      data: [30, 25, 15],
+      backgroundColor: '#48f',
+      stack: 'stack-1',
+    }],
+  },
+});
+</script>
+</body>
+</html>

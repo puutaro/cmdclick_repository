@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Form Builder</title>
+  <style>
+    .form-container {
+      border: 1px solid #ccc;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .form-element {
+      margin: 10px;
+      padding: 10px;
+      background-color: #f4f4f4;
+      border: 1px solid #ccc;
+      display: inline-block;
+      cursor: move;
+    }
+    .form-element:hover {
+      box-shadow: 1px 1px 5px #ccc;
+    }
+    .dropzone {
+      border: 2px dotted #ccc;
+      padding: 10px;
+      margin: 10px;
+      min-height: 100px;
+    }
+  </style>
+  <script>
+    function allowDrop(event) {
+      event.preventDefault();
+    }
+
+    function drag(event) {
+      event.dataTransfer.setData("text", event.target.id);
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      var data = event.dataTransfer.getData("text");
+      var element = document.getElementById(data).cloneNode(true);
+      element.setAttribute('draggable', true);
+      element.removeAttribute('id');
+      element.addEventListener('dragstart', drag);
+      event.target.appendChild(element);
+    }
+  </script>
+</head>
+<body>
+
+<div class="form-container">
+  <h1>Drag and Drop Form Builder</h1>
+  <p>Drag and drop the form elements to build your form:</p>
+  <div>
+    <div class="form-element" id="input-text" draggable="true" ondragstart="drag(event)">Text Input</div>
+    <div class="form-element" id="input-email" draggable="true" ondragstart="drag(event)">Email Input</div>
+    <div class="form-element" id="input-checkbox" draggable="true" ondragstart="drag(event)">Checkbox</div>
+    <div class="form-element" id="input-radio" draggable="true" ondragstart="drag(event)">Radio Button</div>
+  </div>
+</div>
+
+<div class="form-container">
+  <h2>Your Form</h2>
+  <div class="dropzone" id="form" ondrop="drop(event)" ondragover="allowDrop(event)">
+    Drag and drop elements here to build your form
+  </div>
+  <button onclick="submitForm()">Submit</button>
+</div>
+
+<script>
+  function submitForm() {
+    var form = document.getElementById("form").innerHTML;
+    // do something with the generated form
+  }
+</script>
+
+</body>
+</html>

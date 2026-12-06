@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>JS Bin</title>
+</head>
+<body>
+
+  
+  <!-- Latest compiled and minified CSS -->
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css"/>
+  
+  
+  <!-- Latest Sortable -->
+  <script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"></script>
+  
+  
+  <ul id="items">
+    <li>item1</li>
+    <li>item2</li>
+    <li>item3</li>
+</ul>
+<style>
+#items{
+      border:1px solid #333;
+   }
+#items li{
+    margin:10px;
+    padding:10px;
+    background:#aaa;
+ }
+</style>
+<script>
+	
+	var el = document.getElementById('items');
+	// var sortable = Sortable.create(el);
+	var sortable = new Sortable(el, {
+	    onEnd: function (/**Event*/evt) {
+	        var items = evt.to.children;    // Get target's children
+	        alert("end")
+    }
+});
+</script>
+</body>
+</html>

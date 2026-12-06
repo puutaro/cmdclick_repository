@@ -1,0 +1,162 @@
+*{
+   box-sizing: border-box;
+   font-family: sans-serif;
+}
+body{
+   margin: 0;
+   padding: 0;
+/*   background-color: #464040;*/
+   background-color: #fff;
+}
+a{
+   text-decoration: none;
+   color: #464040;
+}
+
+
+header{
+   position: fixed; 
+   top: 0; 
+   left: 0; 
+   width: 100%;
+   margin: 0 auto;
+}
+/*Title style*/
+h1{
+/*   width: 100%;
+   text-align: center;
+   line-height: 85px;
+   margin: 0;
+   padding: 0;
+   background-color: #37abbb;
+   letter-spacing: 2px;
+   word-spacing: 8px;
+   color: #fff;*/
+   margin: 0;
+   padding: 10px;
+   background-color: #fff;
+   width: 100%;
+   text-align: center;
+   font-size: 1.4em;
+   color: #464040;
+/*   color: #fff;*/
+   word-wrap: break-word;
+}
+h2{
+   font-size: 1.2em;
+   color: #464040;
+/*   color: #fff;*/
+   text-align: center;
+}
+.container{
+   width: 100%;
+   min-height: 160px;
+   background-color: #fff;
+   margin: 0 auto;
+}
+
+/*form section style*/
+.form{
+   width: 100%;
+   height: auto;
+   background-color: #37abbb;
+/*   padding: 38px 48px;
+   margin: 20px 0;*/
+}
+
+.input-field{
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   margin-bottom: 15px;
+}
+.input-field input[type="text"]{
+   width: 90%;
+   height: 26px;
+   outline: none;
+   border: none;
+   background-color: #fff;
+   border-bottom: 2px solid #fff;
+   padding-left: 10px;
+   color: #000000;
+}
+.input-field label{
+   color: #464040;
+   color: #fff;
+   font-size: 1.1em;
+   font-weight: bold;
+   margin-top: 5px;
+   margin-bottom: 5px;
+}
+
+.button-field {
+   display: flex;
+   justify-content: center;
+}
+
+.save_button {
+   margin-right: 10px;
+}
+
+
+.launch_button {
+   margin-left: 10px;
+}
+
+.save_button, .launch_button {
+/*   display: block;*/
+/*   margin: 0 auto;*/
+   border: none;
+   width: 80px;
+   font-size: 1.1em;
+   height: 26px;
+   background-color: #464040;
+   color: #fff;
+   cursor: pointer;
+   outline: none;
+   font-weight: 500;
+}
+
+/*Bookmarks section style*/
+.view_bookmarks{
+   width: 100%;
+   background-color: #37abbb;
+   padding: 20px;
+}
+.btn_bookmark{
+   display: flex;
+   align-items: center;
+/*   width: 305px;
+   height: 42px;*/
+   padding: 5px 20px;
+   background-color: #37abbb;
+   margin-bottom: 10px;
+   background-color: #fff;
+}
+.btn_bookmark span{
+   flex: 1;
+   font-weight: bold;
+   letter-spacing: 1.5px;
+   color: #fff;
+}
+.btn_bookmark .visit{
+   width: 52px;
+   height: 26px;
+   line-height: 25px;
+   text-align: center;
+   background-color: #37abbb;
+   color: #fff;
+   border-radius: 5px;
+   margin: 0 5px;
+   font-weight: 500;
+}
+.btn_bookmark .url-launch{
+/*   width: 62px;
+   height: 26px;*/
+   width: 100%;
+   word-wrap: break-word;
+   line-height: 25px;
+   text-align: center;
+   font-weight: 500;
+   text-overflow: ellipsis;
+}

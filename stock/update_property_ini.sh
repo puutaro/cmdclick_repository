@@ -1,0 +1,17 @@
+[CMD_SECTION]
+/home/wbabu/Desktop/share/gd/マイドライブ/kitamura/project/sports/dev/aws/s3/make_data/make_data_s3.sh $MODE $PROPERTY_ITEM $VALUE
+ 
+[CMD_VARIABLE_SECTION]
+$MODE=1
+$PROPERTY_ITEM=s
+$VALUE=OFF
+ 
+[SETTING_SECTION]
+$TERMINAL_ON=ON
+$OPEN_WHERE=CW
+$TERMINAL_SIZE=MAX
+$TERMINAL_FOCUS=OFF
+$EDITOR_ON=OFF
+$BEFORE_COMMAND=
+$AFTER_COMMAND=
+$INI_FILE_NAME=update_property_ini.sh

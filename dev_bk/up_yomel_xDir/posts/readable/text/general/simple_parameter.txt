@@ -1,0 +1,1 @@
+Surprisingly, 'yomel' takes very few parameters—just 22. As a result, it can be read in a consistent pattern.

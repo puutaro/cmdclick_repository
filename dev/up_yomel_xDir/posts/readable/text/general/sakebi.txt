@@ -1,0 +1,1 @@
+yomel uses long options exclusively. Please, spare me from this code-reading hell—I've had enough.

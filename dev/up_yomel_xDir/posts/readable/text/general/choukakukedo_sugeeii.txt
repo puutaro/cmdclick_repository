@@ -1,0 +1,1 @@
+The nightmare of shell script readability comes from a mess of different commands, overwhelming options, and cryptic symbols like > or <<< where you have no clue what's happening. Formatting all of that and attaching clear descriptions has a massive impact—even if it increases the amount of text.

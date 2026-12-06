@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>TEST</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"
+  integrity="sha512-VMsZqo0ar06BMtg0tPsdgRADvl0kDHpTbugCBBrL55KmucH6hP9zWdLIWY//OTfMnzz6xWQRxQqsUFefwHuHyg=="
+  crossorigin="anonymous"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@next/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<style>
+  #chart_field {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 95%;
+  }
+  .cilid1 {
+    background: LightSkyBlue;
+    width: 100px;
+  }
+</style>
+<body>
+<div id="chart_field" style="width:95%">
+  <p>&lt;&gt;&quot;&nbsp;&amp;  </p>
+  <!-- <canvas id="mychart" class="cilid1"></canvas>
+  <canvas id="mychart2" class="cilid1"></canvas> -->
+</div>
+<script>
+var ctx = document.getElementById('mychart');
+// var ctx = document.getElementById('mychart-bar');
+// var myChart = new Chart(ctx, {
+//   type: 'bar',
+//   data: {
+//     labels: ['Sun', 'Mon', 'Tue'],
+//     datasets: [{
+//       label: 'Red',
+//       data: [20],
+//       backgroundColor: '#f88',
+//       stack: 'stack-1',
+//     }, {
+//       label: 'Green',
+//       data: [20],
+//       backgroundColor: '#484',
+//       stack: 'stack-1',
+//     },{
+//       label: 'Blue',
+//       data: [30],
+//       backgroundColor: '#48f',
+//       stack: 'stack-1',
+//     }],
+//   },
+// });
+var myChart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Sun', 'Mon', 'Tue', 'Sun1', 'Mon1', 'Tue1', 'Sun2', 'Mon2', 'Tue2','Sun3', 'Mon3', 'Tue3', 'Sun4',  'Sun5'],
+    datasets: [{
+      label: 'Red',
+      data: [20, 35, 40, 50.5, 25, 23, 23,56,54,14,51,5,5, 30],
+      backgroundColor: '#f88',
+      stack: 'stack-1',
+    }, {
+      label: 'Green',
+      data: [20, 15, 30,56,8,65,78,5,7,84,87,8,48,78],
+      backgroundColor: '#484',
+      stack: 'stack-1',
+    },{
+      label: 'Blue',
+      data: [30, 25, 15,85,56,87,5,78,5,78,45,7,5,7],
+      backgroundColor: '#48f',
+      stack: 'stack-1',
+    }],
+  },
+});
+
+</script>
+</div>
+</body>
+</html>

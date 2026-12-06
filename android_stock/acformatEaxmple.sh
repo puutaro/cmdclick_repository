@@ -1,0 +1,155 @@
+
+
+|var=diffFileEditSettingVals
+	?func=jsToListMap.map
+	?args=
+		lines=`
+		homeFannelsPath\t${cmdclickConfigHomeFannelsPath}
+		`
+		&separator="\n"
+		&extraMap=`
+|shellFannelPath=${FANNEL_PATH}
+|shellPath=${cmdclickConfigDiffCurToBeforeFilePath}
+|shellOutput=\${key}
+		`
+	?func=jsText.trimNewLine
+	?args=con=`${it}`
+		//|func=jsDialog.dAlert
+		//?args=
+		//title="diffFileEditSettingVals"
+		//&msg=`${diffFileEditSettingVals}aaa`
+		//|func=exitZero
+|var=beforeFannelSettingValsCon
+	?func=jsFileSystem.read
+	?args=
+		path=`${BEFORE_FANNEL_PATH}`
+	?func=jsScript.subSettingVars
+	?args=
+		con=`${it}`
+|var=curFannelSettingValsCon
+	?func=jsFileSystem.read
+	?args=
+		path=`${FANNEL_PATH}`
+	?func=jsScript.subSettingVars
+	?args=
+		con=`${it}`
+		//|func=alert
+		//?args=msg=`beforeFannelSettingValsCon:\n${beforeFannelSettingValsCon}\n\ncurFannelSettingValsCon:\n${curFannelSettingValsCon}`
+|var=diffSettingVals
+	?func=jsDiff.diff
+	?args=
+		baseCon=`${beforeFannelSettingValsCon}`
+		&compareCon=`${curFannelSettingValsCon}`
+		&separator="\n"
+	?func=jsScript.extractSettingValName
+	?args=
+		con=`${it}`
+	?func=jsText.trimNewLine
+	?args=con=`
+		${diffFileEditSettingVals}\n
+		${it}
+		`
+		//|func=jsDialog.dAlert
+		//?args=
+		//title="diffSettingVals00"
+		//&msg=`${diffSettingVals}AA`
+		//?func=exitZero
+|var=beforeEditSettingValsCon
+	?func=jsFileSystem.read
+	?args=
+		path=`${cmdclickConfigBeforeEditSettingValsPath}`
+		//?func=jsDialog.dAlert
+		//?args=
+		//title="beforeEditSettingValsCon"
+		//&msg=`${beforeEditSettingValsCon}`
+
+|var=editSettingValsCon
+	?func=jsToListFilter.filter
+	?args=
+		lines=`${diffSettingVals}`
+		&separator="\n"
+		&matchLines=`${beforeEditSettingValsCon}`
+		&extraMap=`
+			|removeRegex1="^[\t]*"
+			|removeRegex2="[\t]*$"
+			|removeRegex3="[,]"
+			|removeRegex4="^//.*"
+			|matchRegex1="[a-zA-Z]+"
+			|linesMatchType=deny
+		`
+		//?func=jsDialog.dAlert
+		//?args=
+		//title="itbeforeconcat"
+		//&body=`${it}`
+	?func=jsText.trimNewLine
+	?args=
+		con=`
+		${it}\n
+		${beforeEditSettingValsCon}
+		`
+		//?func=jsDialog.dAlert
+		//?args=
+		//title="itslicebefore"
+		//&body=`${it}`
+	?func=jsText.take
+	?args=
+		con=`${it}`
+		&separator="\n"
+		&takeNum=`NO_QUOTE:${freqLimitNum}`
+		//?func=jsDialog.dAlert
+		//?args=
+		//title="it:sliceafter"
+		//&msg=`${it}`
+		//?func=exitZero
+|func=jsFileSystem.write
+	?args=
+		path=`${cmdclickConfigBeforeEditSettingValsPath}`
+		&con=`${editSettingValsCon}`
+
+|var=factEditHideSettingValsCon
+	?func=jsFileSystem.read
+	?args=
+		path=`${cmdclickConfigEditSettingAllValsPath}`
+		//?func=jsDialog.dAlert
+		//?args=
+		//title="it:beforefilter"
+		//&msg=`${it}`
+	?func=jsToListFilter.filter
+	?args=
+		lines=`${it}`
+		&separator="\n"
+		&matchLines=`${editSettingValsCon}`
+		&extraMap=`
+			|removeRegex1="^[\t]*"
+			|removeRegex2="[\t]*$"
+			|removeRegex3="[,]"
+			|removeRegex4="^//.*"
+			|matchRegex1="[a-zA-Z]+"
+			|linesMatchType=deny
+		`
+		//?func=jsDialog.dAlert
+		//?args=
+		//title="it:afterfilter"
+		//&msg=`${it}`
+	?func=jsToListMap.map
+	?args=
+		lines=`${it}`
+		&separator="\n"
+		&extraMap=`
+			|removeRegex1="^[\t]*"
+			|removeRegex2="[\t]*$"
+			|removeRegex3="[,]"
+			|removeRegex4="^//.*"
+			|compSuffix1=","
+		`
+	?func=jsText.takeLast
+	?args=
+		con=`${it}`
+		&serparator="\n"
+		&takeNum=`NO_QUOTE:${hideValsLimitNum}`
+		//|func=alert
+		//?args=msg=`factEditHideSettingValsCon:${factEditHideSettingValsCon}`
+|func=jsFileSystem.write
+	?args=
+		path=`${frequentSettingHideSettingVariblePath}`
+		&con=`${factEditHideSettingValsCon}`

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Form Builder</title>
+  <style>
+    #form-builder {
+      width: 70%;
+      height: 500px;
+      background-color: #f4f4f4;
+      border: solid 1px #ccc;
+      margin: 0 auto;
+      margin-top: 50px;
+      padding: 20px;
+    }
+    #form-elements li {
+      background-color: white;
+      border: solid 1px #ccc;
+      color: #333;
+      cursor: move;
+      list-style: none;
+      margin: 5px;
+      padding: 10px 20px;
+    }
+    #form-preview {
+      width: 70%;
+      margin: 0 auto;
+      margin-top: 50px;
+    }
+    #form-preview label {
+      display: block;
+      margin-bottom: 10px;
+    }
+    #form-preview input[type=text],
+    #form-preview input[type=email],
+    #form-preview select,
+    #form-preview textarea {
+      width: 100%;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+    #form-preview input[type=checkbox],
+    #form-preview input[type=radio] {
+      margin-right: 10px;
+    }
+    #form-preview input[type=submit] {
+      background-color: #44c767;
+      border-radius: 4px;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 10px;
+      text-align: center;    
+      text-decoration: none;
+    }
+    .element-actions {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 5px;
+      background-color: #f4f4f4;
+      border: solid 1px #ccc;
+    }
+    li:hover .element-actions {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="form-builder">
+    <p>Drag and drop elements into the form preview area:</p>
+    <ul id="form-elements">
+      <li data-type="text">Text Input <span class="element-actions"><a href="#" class="edit-element">Edit</a> | <a href="#" class="delete-element">Delete</a></span></li>
+      <li data-type="email">Email Input <span class="element-actions"><a href="#" class="edit-element">Edit</a> | <a href="#" class="delete-element">Delete</a></span></li>
+      <li data-type="textarea">Textarea <span class="element-actions"><a href="#" class="edit-element">Edit</a> | <a href="#" class="delete-element">Delete</a></span></li>
+      <li data-type="select">Select Dropdown <span class="element-actions"><a href="#" class="edit-element">Edit</a> | <a href="#" class="delete-element">Delete</a></span></li>
+      <li data-type="checkbox">Checkbox <span class="element-actions"><a href="#" class="edit-element">Edit</a> | <a href="#" class="delete-element">Delete</a></span></li>
+      <li data-type="radio">Radio Button <span class="element-actions"><a href="#" class="edit-element">Edit</a> | <a href="#" class="delete-element">Delete</a></span></li>
+    </ul>
+  </div>
+
+  <div id="form-preview"></div>
+
+  <div id="edit-element-modal" style="display:none;">
+    <h2>Edit Element</h2>
+    <form>
+      <input type="hidden" id="element-id">
+      <p>
+        <label for="element-label">Label:</label>
+        <input type="text" id="element-label">
+      </p>
+      <p>
+        <label for="element-required">Required:</label>
+        <input type="checkbox" id="element-required">
+      </p>
+      <p>
+        <label for="element-options">Options:</label>
+        <textarea id="element-options"></textarea>
+      </p>
+      <p>
+        <input type="button" value="Save" id="save-element">
+        <input type="button" value="Cancel" id="cancel-element">
+      </p>
+    </form>
+  </div>
+</body>
+<script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+		// Drag and drop functionality
+		$('.form-element').draggable({
+			helper: "clone",
+			cursor: "grabbing"
+		});
+		$('#form-builder').droppable({
+			drop: function(event, ui) {
+				var $clone = $(ui.draggable).clone();
+				$clone.draggable({
+					helper: "original",
+					cursor: "grabbing"
+				});
+				$clone.find('.delete').click(function() {
+					$(this).parents('.form-element').remove();
+				});
+				$clone.find('.edit').click(function() {
+					var $element = $(this).parents('.form-element');
+					var type = $element.data('type');
+					if (type === 'text') {
+						var label = prompt("Enter label", $element.find('.label').text());
+						var placeholder = prompt("Enter placeholder", $element.find('input[type="text"]').attr('placeholder'));
+						$element.find('.label').text(label);
+						$element.find('input[type="text"]').attr('placeholder', placeholder);
+					} else if (type === 'textarea') {
+						var label = prompt("Enter label", $element.find('.label').text());
+						var placeholder = prompt("Enter placeholder", $element.find('textarea').attr('placeholder'));
+						$element.find('.label').text(label);
+						$element.find('textarea').attr('placeholder', placeholder);
+					} else if (type === 'select') {
+						var label = prompt("Enter label", $element.find('.label').text());
+						var options = prompt("Enter options (comma separated)", $element.find('option').map(function() {
+							return $(this).text();
+						}).get().join(","));
+						$element.find('.label').text(label);
+						$element.find('option').remove();
+						$.each(options.split(","), function(index, value) {
+							$element.find('select').append($('<option>').text(value).attr('value', value));
+						});
+					} else if (type === 'checkbox') {
+						var label = prompt("Enter label", $element.find('.label').text());
+						$element.find('.label').text(label);
+					} else if (type === 'radio') {
+						var label = prompt("Enter label", $element.find('.label').text());
+						var name = prompt("Enter name", $element.find('input[type="radio"]').attr('name'));
+						$element.find('.label').text(label);
+						$element.find('input[type="radio"]').attr('name', name);
+					}
+				});
+				$(this).append($clone);
+			}
+		});
+	});
+</script>
+</html>

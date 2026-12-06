@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Select Element Dialog Box</title>
+    <style>
+      /* Style for the dialog box */
+      .dialog {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 1px solid black;
+        background-color: #f1f1f1;
+        z-index: 1;
+        display: none;
+      }
+      
+      /* Style for the form inside the dialog box */
+      .dialogForm {
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Select Element Dialog Box Example</h1>
+    
+    <form>
+      <label for="selectBox">Select Box:</label>
+      <select id="selectBox">
+        <option value="option1">Option 1</option>
+        <option value="option2">Option 2</option>
+        <option value="option3">Option 3</option>
+      </select>
+    </form>
+    
+    <button onclick="openDialog()">Open Dialog Box</button>
+    
+    <div class="dialog">
+      <div class="dialogForm">
+        <h2>Add Option</h2>
+        <form onsubmit="return addOption()">
+          <label for="newOption">New Option:</label>
+          <input type="text" id="newOption">
+          <br><br>
+          <input type="submit" value="Add">
+        </form>
+        
+        <hr>
+        
+        <h2>Edit Option</h2>
+        <form onsubmit="return editOption()">
+          <label for="editIndex">Option Index:</label>
+          <input type="number" id="editIndex" min="1" max="3">
+          <br><br>
+          <label for="editValue">New Value:</label>
+          <input type="text" id="editValue">
+          <br><br>
+          <input type="submit" value="Edit">
+        </form>
+        
+        <hr>
+        
+        <h2>Delete Option</h2>
+        <form onsubmit="return deleteOption()">
+          <label for="deleteIndex">Option Index:</label>
+          <input type="number" id="deleteIndex" min="1" max="3">
+          <br><br>
+          <input type="submit" value="Delete">
+        </form>
+        
+        <hr>
+        
+        <button onclick="closeDialog()">Close Dialog Box</button>
+      </div>
+    </div>
+    
+    <script>
+      var dialog = document.querySelector('.dialog');
+      
+      function openDialog() {
+        dialog.style.display = 'block';
+      }
+      
+      function closeDialog() {
+        dialog.style.display = 'none';
+      }
+      
+      function addOption() {
+        var selectBox = document.querySelector('#selectBox');
+        var newOptionValue = document.querySelector('#newOption').value;
+        var newOption = document.createElement('option');
+        newOption.value = newOptionValue;
+        newOption.textContent = newOptionValue;
+        selectBox.appendChild(newOption);
+        closeDialog();
+        return false;
+      }
+      
+      function editOption() {
+        var selectBox = document.querySelector('#selectBox');
+        var editIndex = document.querySelector('#editIndex').value - 1;
+        var editValue = document.querySelector('#editValue').value;
+        var options = selectBox.getElementsByTagName('option');
+        if (editIndex >= 0 && editIndex < options.length) {
+          options[editIndex].value = editValue;
+          options[editIndex].textContent = editValue;
+          closeDialog();
+          return false;
+        }
+        return true;
+      }
+      
+      function deleteOption() {
+        var selectBox = document.querySelector('#selectBox');
+        var deleteIndex = document.querySelector('#deleteIndex').value - 1;
+        var options = selectBox.getElementsByTagName('option');
+        if (deleteIndex >= 0 && deleteIndex < options.length) {
+          selectBox.removeChild(options[deleteIndex]);
+          closeDialog();
+          return false;
+        }
+        return true;
+      }
+    </script>
+  </body>
+</html>

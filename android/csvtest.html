@@ -1,0 +1,41 @@
+<html>
+<head>
+<meta charset="utf-8">
+    <title>jQuery UI Touch Punch sample</title>
+    <link href="https://use.fontawesome.com/releases/v5.6.1/css/all.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<style>
+
+table, td {
+  border-collapse: collapse;
+    border:1px solid #333;
+}
+table {
+    background-color: #cdefff;  /* 背景色指定 */
+}
+ 
+th {
+    background-color: #00e2cf;  /* 背景色指定 */
+}
+</style>
+</head>
+<body>
+ 
+	<table id="demoTable"></table>
+</body>
+<script>
+	table = document.getElementById("demoTable");
+table.innerHTML = "";
+let csvSource =  [
+      ["赤", "黄", "青"],
+      ["緑", "白", "黒"],
+  ];
+  for (let row of csvSource) {
+    let tr = table.insertRow();
+    for (let col of row) {
+      let td = tr.insertCell();
+      td.innerHTML = col;
+    }
+  }
+</script>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Form Builder</title>
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+  <style>
+    #form-builder {
+      border: 1px solid #ccc;
+      width: 400px;
+      padding: 10px;
+      margin: 50px auto;
+    }
+    #form-builder .form-element {
+      margin-bottom: 10px;
+    }
+    #form-builder input[type="text"] {
+      padding: 5px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+    }
+    #form-builder button {
+      padding: 5px 10px;
+      cursor: pointer;
+      background-color: #428bca;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+    }
+    #form-builder button:hover {
+      background-color: #3071a9;
+    }
+  </style>
+  <script>
+    $(function() {
+      var formCounter = 0;
+      
+      $("#form-builder").sortable({
+        placeholder: "ui-state-highlight"
+      });
+      
+      $("#add-text-field").click(function() {
+        formCounter++;
+        
+        var formElement = '<div class="form-element ui-state-default">';
+        formElement += '<label>Text field ' + formCounter + '</label>';
+        formElement += '<input type="text">';
+        formElement += '</div>';
+        
+        $("#form-builder").append(formElement);
+      });
+      
+      $("#save-form").click(function() {
+        var formInputs = [];
+        
+        $("#form-builder input[type='text']").each(function() {
+          var label = $(this).prev("label").text();
+          var inputName = label.replace(/\s+/g, '-').toLowerCase();
+          var input = {
+            "name": inputName,
+            "label": label,
+            "type": "text"
+          };
+          formInputs.push(input);
+        });
+        
+        console.log(formInputs);
+      });
+    });
+  </script>
+</head>
+<body>
+  <div id="form-builder">
+    <h2>Form Builder</h2>
+  </div>
+  
+  <button id="add-text-field">Add Text Field</button>
+  <button id="save-form">Save Form</button>
+</body>
+</html>

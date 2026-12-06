@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Form Builder</title>
+	<!-- <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<!-- <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script> -->
+	<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
+	<style>
+		.form-element {
+			margin: 10px 0;
+		}
+		.form-element label {
+			display: inline-block;
+			width: 100px;
+			font-weight: bold;
+		}
+		.form-element input {
+			width: 200px;
+			margin-left: 10px;
+		}
+		.form-element select {
+			margin-left: 10px;
+		}
+		.form-element .remove {
+			margin-left: 10px;
+			cursor: pointer;
+		}
+
+		#form-builder {
+			border: 1px solid;
+			padding: 20px;
+			margin: 20px auto;
+		}
+	</style>
+	<script>
+		$(function() {
+			var counter = 0;
+			
+			// add text input
+			$("#add-text").click(function() {
+				counter++;
+				$("#form-builder").append('<div class="form-element"><label for="text-' + counter + '">Text Input</label><input id="text-' + counter + '" type="text"/><span class="remove" onclick="removeElement(this);">Remove</span></div>');
+			});
+			
+			// add select input
+			$("#add-select").click(function() {
+				counter++;
+				$("#form-builder").append('<div class="form-element"><label for="select-' + counter + '">Select Input</label><select id="select-' + counter + '"><option value="">-- Select --</option><option value="option1">Option 1</option><option value="option2">Option 2</option><option value="option3">Option 3</option></select><span class="remove" onclick="removeElement(this);">Remove</span></div>');
+			});
+		});
+
+		function removeElement(element) {
+			$(element).parent().remove();
+		}
+
+		function sortableJsWrapper(){
+	      var el = document.getElementById('form-builder');
+	      var sortable = new Sortable(el, {
+	         delay: 100,
+	         removeOnSpill: true,
+	         onEnd: function (/**Event*/evt) {
+	         	alert("aa");
+	            var target = evt.originalEvent.target;
+	            if (el !== target && !el.contains(target)) {
+	                  // removeBookmark(target)
+	                  return false
+	            }
+	            // var draggingItem = evt.from.parentNode
+	            // var draggedItemURL = draggingItem.querySelector(".url-launch").dataset.link;
+	            // var draggedItem = evt.to.parentNode,
+	            // draggedItemURL = draggedItem.querySelector(".url-launch").dataset.link;
+	            // if(evt.oldIndex === evt.newIndex) return
+	            //    saveSortedBookmark()
+	          },
+	      });
+	   }
+	</script>
+</head>
+<body>
+	<h1>Form Builder</h1>
+	<button id="add-text">Add Text Input</button>
+	<button id="add-select">Add Select Input</button>
+	<div id="form-builder">
+		
+	</div>
+
+</body>
+</html>

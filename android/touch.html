@@ -1,0 +1,45 @@
+<style>
+   #demo{
+      border:1px solid #333;
+   }
+   #demo li{
+      margin:10px;
+      padding:10px;
+      background:#aaa;
+   }
+</style>
+<div id="demo">
+   <ul>
+      <li>One</li>
+      <li>Two</li>
+      <li>Three</li>
+   </ul>
+</div>
+<script>
+var lis = document.querySelectorAll('li');
+var draggingItem;
+[].forEach.call(lis, function(li){
+    li.setAttribute('draggable', true);
+    li.addEventListener('touchstart', function(e){
+        draggingItem = li;
+    });
+    li.addEventListener('touchend', function(e){
+        draggingItem = null;
+    });
+    li.addEventListener('touchmove', function(e){
+        e.preventDefault();
+        var getOrder = function(elem){
+            return [].indexOf.call(elem.parentNode.children, elem);
+        }
+        var ec = e.changedTouches[0];
+        var pointedElement = document.elementFromPoint(ec.pageX - window.pageXOffset, ec.pageY - window.pageYOffset);
+        if(!pointedElement.getAttribute('draggable') || pointedElement == draggingItem) return;
+        var order = getOrder(pointedElement) - getOrder(draggingItem);
+        if(order > 0) {
+            pointedElement.parentNode.insertBefore(pointedElement, draggingItem);
+        } else if (order < 0) {
+            pointedElement.parentNode.insertBefore(draggingItem, pointedElement);
+        }
+    });
+});
+</script>

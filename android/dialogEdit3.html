@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Editable Select Option</title>
+  <!-- jQuery UI CSS -->
+  <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <!-- jQuery -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <!-- jQuery UI -->
+  <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+  <script>
+    // 選択肢を入力するダイアログの表示
+    function showInputDialog(action, value) {
+
+      // ダイアログのテキストボックスの初期値を設定
+      var inputVal = "";
+      if (value !== undefined) {
+        inputVal = value;
+      }
+
+      // ダイアログの作成
+      var dialog = $('<div>').addClass('dialog').html('<label>選択肢</label><input type="text" value="'+inputVal+'">');
+
+      // テキストボックスにフォーカスをあてる
+      dialog.on('dialogopen', function() {
+        var input = $(this).find('input');
+        input.focus();
+        input.select();
+      });
+
+      // ダイアログを開く
+      dialog.dialog({
+        modal: true,
+        title: action + 'する選択肢を入力',
+        buttons: [
+          {
+            text: action,
+            click: function() {
+              // 入力したテキストを取得する
+              var input = $(this).find('input');
+              var selectedOption = $('#select option:selected');
+              if (action === "編集") {
+                // 選択したoptionのテキストを編集する
+                selectedOption.text(input.val());
+              } else {
+                // 新しいoptionを追加する
+                $('#select').append($('<option>').text(input.val()));
+              }
+              $(this).dialog('close');
+            }
+          },
+          {
+            text: "キャンセル",
+            click: function() {
+              $(this).dialog('close');
+            }
+          }
+        ]
+      });
+
+    }
+
+    $(document).ready(function() {
+
+      // 編集ボタンが押されたときの処理
+      $('#edit').click(function() {
+        if ($('#select option:selected').length === 1) {
+          // 選択したoptionを編集するダイアログを表示する
+          showInputDialog('編集', $('#select option:selected').text());
+        }
+      });
+
+      // 追加ボタンが押されたときの処理
+      $('#add').click(function() {
+        // 新しいoptionを追加するダイアログを表示する
+        showInputDialog('追加');
+      });
+
+      // 削除ボタンが押されたときの処理
+      $('#delete').click(function() {
+        if ($('#select option:selected').length === 1) {
+          // 選択したoptionを削除する
+          $('#select option:selected').remove();
+        }
+      });
+
+    });
+  </script>
+</head>
+<body>
+  <select id="select">
+    <option>選択肢1</option>
+    <option>選択肢2</option>
+    <option>選択肢3</option>
+  </select>
+  <br>
+  <button id="edit">編集</button>
+  <button id="add">追加</button>
+  <button id="delete">削除</button>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* (A) LIST STYLES */
+#demo{
+      border:1px solid #333;
+   }
+ #demo li{
+    margin:10px;
+    padding:10px;
+    background:#aaa;
+ }

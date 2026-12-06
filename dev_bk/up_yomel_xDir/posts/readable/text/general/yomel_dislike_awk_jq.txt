@@ -1,0 +1,1 @@
+There is one thing that is fundamentally incompatible with yomel, and that is awk or jq. It’s fine for a quick one-liner, but since awk and jq are standalone scripting languages in their own right, if they are written too long, there is simply no room for yomel to intervene.
