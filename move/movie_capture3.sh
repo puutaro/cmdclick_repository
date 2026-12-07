@@ -23,9 +23,9 @@ scriptFileName=movie_capture3.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=南極ペンギン物語～スノウ誕生から旅立ちまで～
-CAPTURE_DURATION=00:45:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/南極ペンギン物語～スノウ誕生から旅立ちまで～
+CAPTURE_NAME=牧場の動物たちの秘密シリーズ１
+CAPTURE_DURATION=02:40:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/牧場の動物たちの秘密シリーズ１
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

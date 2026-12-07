@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=トランスフォーマー-最後の騎士王
-CAPTURE_DURATION=02:40:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie/トランスフォーマー
+CAPTURE_NAME=アフリカ-偉大なる国立公園
+CAPTURE_DURATION=04:45:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/アフリカ-偉大なる国立公園
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

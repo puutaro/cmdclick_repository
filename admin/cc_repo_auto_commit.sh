@@ -29,6 +29,14 @@ commit_tag=
 
 set -euo pipefail
 
+readonly first_arg="${1:-}"
+case "${first_arg}" in
+  "");;
+  *)
+    commit_tag="${first_arg}"
+    ;;
+esac
+
 readonly MAX_BINARY_BYTES=3000000
 readonly GIT_REP_URL="https://github.com/puutaro/cmdclick_repository.git"
 

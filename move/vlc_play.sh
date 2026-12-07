@@ -24,7 +24,7 @@ scriptFileName=vlc_play.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=search
-playMp4Name=人気低迷路線からの大逆襲_京王電鉄_緩さと攻めの経営術_0000_today_004500_20261001222439_20261001_222439.mp4
+playMp4Name=スパイカムシリーズ-氷上の王者ホッキョクグマの素顔_0000_today_014500_20261206130523_20261206_130523.mp4
 moveDirPrefix=/mnt/bigvol/bigshare/娯楽/move
 onThumbnail=OFF
 onLoop=ON

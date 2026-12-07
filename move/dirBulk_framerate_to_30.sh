@@ -22,7 +22,7 @@ scriptFileName=dirBulk_framerate_to_30.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=CPU
-targetDirPath=/mnt/bigvol/bigshare/娯楽/move/movie2
+targetDirPath=/mnt/bigvol/bigshare/娯楽/move/movie
 ### CMD_VARIABLE_SECTION_END
 
 

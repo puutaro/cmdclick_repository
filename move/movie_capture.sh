@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=グレート・バリア・リーフ
-CAPTURE_DURATION=00:52:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/グレート・バリア・リーフ
+CAPTURE_NAME=オーシャンワールド
+CAPTURE_DURATION=01:24:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/オーシャンワールド
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

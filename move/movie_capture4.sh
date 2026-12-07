@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=巨大生物の世界
-CAPTURE_DURATION=00:55:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/巨大生物の世界
+CAPTURE_NAME=生命の躍動～太陽をめぐる地球の一年～
+CAPTURE_DURATION=04:40:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/生命の躍動～太陽をめぐる地球の一年～
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

@@ -24,7 +24,7 @@ scriptFileName=sleep_monitor.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-MODE=SUSPEND
+MODE=SHUTDOWN
 # 監視インターバル（秒）: 1分ごと
 INTERVAL_SECONDS=60
 # 必要な連続回数: 12回（12分間連続で条件を満たしたらスリープ）
