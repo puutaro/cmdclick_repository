@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=アフリカ-偉大なる国立公園
-CAPTURE_DURATION=04:45:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/アフリカ-偉大なる国立公園
+CAPTURE_NAME=ザ・プラネッツ-太陽系ものがたり
+CAPTURE_DURATION=05:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ザ・プラネッツ-太陽系ものがたり
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

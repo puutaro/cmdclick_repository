@@ -20,8 +20,8 @@ scriptFileName=grepShellScript.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-grepWord=install_package
-beforeAfter=2
+grepWord=.profile
+beforeAfter=9
 targetDir="/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/program/outsh_fmt_by_ups"
 ### CMD_VARIABLE_SECTION_END
 

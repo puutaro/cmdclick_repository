@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=オーシャンワールド
-CAPTURE_DURATION=01:24:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/オーシャンワールド
+CAPTURE_NAME=みどりのマキバオー_43
+CAPTURE_DURATION=08:20:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/みどりのマキバオー
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
