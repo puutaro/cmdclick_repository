@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/anime2/ピーター・グリルと賢者の時間-超賢者ver/ピーター・グリルと賢者の時間-超賢者ver_0000_today_025500_20261111200156_20261111_200156.mp4
-cutStartTime="01:55:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/nature3/人類滅亡-LIFE-AFTER-PEOPLE-シーズン1/人類滅亡-LIFE-AFTER-PEOPLE-シーズン1_0000_today_511800_20261208140013_20261208_140013.mp4
+cutStartTime="14:05:00"
 ### CMD_VARIABLE_SECTION_END
 
 

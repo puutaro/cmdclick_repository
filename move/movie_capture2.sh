@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ザ・プラネッツ-太陽系ものがたり
-CAPTURE_DURATION=05:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ザ・プラネッツ-太陽系ものがたり
+CAPTURE_NAME=アラスカの恐怖「魔の三角地帯」
+CAPTURE_DURATION=09:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/アラスカの恐怖「魔の三角地帯」
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

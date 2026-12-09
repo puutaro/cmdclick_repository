@@ -177,10 +177,15 @@ cd "${targetPrjPath}"
 stage_files_excluding_large_binaries
 
 if [ -z "$(git diff --cached --name-only)" ]; then
-  commit_latest_file_when_unstaged
-  git push  origin master
+  echo "変更がないため、コミットおよびpushをスキップします。"
   exit 0
 fi
+
+# if [ -z "$(git diff --cached --name-only)" ]; then
+#   commit_latest_file_when_unstaged
+#   git push  origin master
+#   exit 0
+# fi
 
 msg=$(build_commit_message)
 echo "生成されたメッセージ: $msg"

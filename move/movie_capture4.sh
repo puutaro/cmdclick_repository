@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ノストラダムス・エフェクト～予言と黙示録～
-CAPTURE_DURATION=08:30:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ノストラダムス・エフェクト～予言と黙示録～
+CAPTURE_NAME=バミューダ・トライアングル-呪われた海域
+CAPTURE_DURATION=04:10:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/バミューダ・トライアングル-呪われた海域
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
