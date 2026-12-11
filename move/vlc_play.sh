@@ -24,7 +24,7 @@ scriptFileName=vlc_play.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=search
-playMp4Name=スパイカムシリーズ-氷上の王者ホッキョクグマの素顔_0000_today_014500_20261206130523_20261206_130523.mp4
+playMp4Name=LIFE-IS-MONEY～世の中お金で見てみよう～_1_55t3223_01sp1t_today_511900_20260710003053_20260710_003053_pressss.mp4
 moveDirPrefix=/mnt/bigvol/bigshare/娯楽/move
 onThumbnail=OFF
 onLoop=ON

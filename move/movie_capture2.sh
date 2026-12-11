@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=アラスカの恐怖「魔の三角地帯」
-CAPTURE_DURATION=09:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/アラスカの恐怖「魔の三角地帯」
+CAPTURE_NAME="新劇場版-銀魂-吉原大炎上-"
+CAPTURE_DURATION=02:10:00
+CAPTURE_SAVE_DIR_PATH="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/新劇場版 銀魂"
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

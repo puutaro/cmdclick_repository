@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=バミューダ・トライアングル-呪われた海域
-CAPTURE_DURATION=04:10:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/バミューダ・トライアングル-呪われた海域
+CAPTURE_NAME=VIVANT-2026
+CAPTURE_DURATION=14:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/dorama2/VIVANT
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

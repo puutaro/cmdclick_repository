@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/nature3/人類滅亡-LIFE-AFTER-PEOPLE-シーズン1/人類滅亡-LIFE-AFTER-PEOPLE-シーズン1_0000_today_511800_20261208140013_20261208_140013.mp4
-cutStartTime="14:05:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/variety2/解禁-米政府UFO機密調査ファイル/解禁-米政府UFO機密調査ファイル_s2_10_0000_today_504500_20261210235649_20261210_235649.mp4
+cutStartTime="03:00:00"
 ### CMD_VARIABLE_SECTION_END
 
 

@@ -23,9 +23,9 @@ scriptFileName=movie_capture3.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME="人類滅亡-LIFE-AFTER-PEOPLE-シーズン1"
-CAPTURE_DURATION=51:18:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/人類滅亡-LIFE-AFTER-PEOPLE-シーズン1
+CAPTURE_NAME=解禁-米政府UFO機密調査ファイル_s2_10
+CAPTURE_DURATION=50:45:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/解禁-米政府UFO機密調査ファイル
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

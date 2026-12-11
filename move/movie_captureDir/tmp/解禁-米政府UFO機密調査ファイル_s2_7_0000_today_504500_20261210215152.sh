@@ -32,10 +32,10 @@ readonly PARENT_DIR_PATH=$(dirname "${0}")
 readonly CAPTURE_SHELL_DIR_PATH="${PARENT_DIR_PATH}/capture"
 readonly CAPTURE_BASE_SHELL_PATH="${CAPTURE_SHELL_DIR_PATH}/capture_base.sh"
 readonly CAPTURE_TMP_DIR_PATH="${CAPTURE_SHELL_DIR_PATH}/tmp"
-readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/みどりのマキバオー"
+readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/解禁-米政府UFO機密調査ファイル"
 # "/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/fujinext"
-readonly FILE_NAME="みどりのマキバオー_52_0000_today_035500_20261208140229_$(date +%Y%m%d_%H%M%S).mp4"
-readonly DURATION="03:55:00"
+readonly FILE_NAME="解禁-米政府UFO機密調査ファイル_s2_7_0000_today_504500_20261210215152_$(date +%Y%m%d_%H%M%S).mp4"
+readonly DURATION="50:45:00"
 # "01:00:00"
 case "$(echo "${DURATION}" | grep -E "^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$")" in
     "") echo "DURATION is not correct :${DURATION}"
@@ -70,15 +70,21 @@ write_log(){
     local ctrl_dir_path="${HOME}/デスクトップ/bigshare/娯楽/move/ctrl"
     mkdir -p "${ctrl_dir_path}"
     local capture_log_path="${ctrl_dir_path}/capture_log.txt"
-    echo -e "${date}	${state}	${machin_name}	${finish_date}	${inputMp4_arg}"         >> "${capture_log_path}"
+    echo -e "${date}	${state}	${machin_name}	${finish_date}	${inputMp4_arg}" \
+        >> "${capture_log_path}"
 }
 readonly OUTPUT_MP4_PATH="$SAVE_DIR/$FILE_NAME"
-write_log     "${OUTPUT_MP4_PATH}"     START     "${DURATION}"
+write_log \
+    "${OUTPUT_MP4_PATH}" \
+    START \
+    "${DURATION}"
 
 cleanup() {
     echo -e "
 [INFO] 割り込み信号を検知しました。"
-    write_log         "${OUTPUT_MP4_PATH}"         "EXIT"
+    write_log \
+        "${OUTPUT_MP4_PATH}" \
+        "EXIT"
 
 }
 trap cleanup EXIT
@@ -90,9 +96,40 @@ trap 'exit 1' INT TERM HUP
 # -f x11grab: 画面キャプチャ
 # -f pulse -i default: システム音声をキャプチャ
 
-ffmpeg  -thread_queue_size "1024"  -f "x11grab"  -r "25"  -video_size "${RESOLUTION}"  -i ":0.0"  -thread_queue_size "1024"  -f "pulse"  -i "${AUDIO_INPUT}"  -t "${DURATION}"  -c:v "libx264"  -preset "ultrafast"  -crf "25"  -b:a "128k" "$SAVE_DIR/$FILE_NAME" 
-# ffmpeg #     -thread_queue_size 1024 #     -f x11grab #     -r 25 #     -video_size "$RESOLUTION" #     -i :0.0 #     -thread_queue_size 1024 #     -f pulse #     -i "${AUDIO_INPUT}" #     -t "$DURATION" #     -c:v libx264 #     -preset ultrafast #     -crf 25 #     -b:a 128k #     "$SAVE_DIR/$FILE_NAME"
+ffmpeg \
+ -thread_queue_size "1024" \
+ -f "x11grab" \
+ -r "25" \
+ -video_size "${RESOLUTION}" \
+ -i ":0.0" \
+ -thread_queue_size "1024" \
+ -f "pulse" \
+ -i "${AUDIO_INPUT}" \
+ -t "${DURATION}" \
+ -c:v "libx264" \
+ -preset "ultrafast" \
+ -crf "25" \
+ -b:a "128k" \
+"$SAVE_DIR/$FILE_NAME" \
+
+# ffmpeg \
+#     -thread_queue_size 1024 \
+#     -f x11grab \
+#     -r 25 \
+#     -video_size "$RESOLUTION" \
+#     -i :0.0 \
+#     -thread_queue_size 1024 \
+#     -f pulse \
+#     -i "${AUDIO_INPUT}" \
+#     -t "$DURATION" \
+#     -c:v libx264 \
+#     -preset ultrafast \
+#     -crf 25 \
+#     -b:a 128k \
+#     "$SAVE_DIR/$FILE_NAME"
 
 trap - EXIT
-write_log     "${OUTPUT_MP4_PATH}"     END
+write_log \
+    "${OUTPUT_MP4_PATH}" \
+    END
 exit 0

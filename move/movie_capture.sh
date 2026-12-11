@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ハイスクールミステリー学園七不思議_13
-CAPTURE_DURATION=53:55:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ハイスクールミステリー学園七不思議
+CAPTURE_NAME=偉人・敗北からの教訓_144t3728
+CAPTURE_DURATION=54:30:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/偉人・敗北からの教訓
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
