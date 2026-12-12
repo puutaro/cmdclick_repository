@@ -32,10 +32,10 @@ readonly PARENT_DIR_PATH=$(dirname "${0}")
 readonly CAPTURE_SHELL_DIR_PATH="${PARENT_DIR_PATH}/capture"
 readonly CAPTURE_BASE_SHELL_PATH="${CAPTURE_SHELL_DIR_PATH}/capture_base.sh"
 readonly CAPTURE_TMP_DIR_PATH="${CAPTURE_SHELL_DIR_PATH}/tmp"
-readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/dorama2/VIVANT"
+readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/機動戦士ガンダム_オリジン"
 # "/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/fujinext"
-readonly FILE_NAME="VIVANT2023_0000_today_524000_20261210132801_$(date +%Y%m%d_%H%M%S).mp4"
-readonly DURATION="52:40:00"
+readonly FILE_NAME="機動戦士ガンダム-THE-ORIGINシャア・セイラ編-V-激突-ルウム会戦_0000_today_012600_20261212091120_$(date +%Y%m%d_%H%M%S).mp4"
+readonly DURATION="01:26:00"
 # "01:00:00"
 case "$(echo "${DURATION}" | grep -E "^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$")" in
     "") echo "DURATION is not correct :${DURATION}"

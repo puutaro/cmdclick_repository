@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/3時間でハッキング実践入門_0000_today_040000_20260512150845_20260512_150845.mp4
-cutStartTime="00:01:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/dorama2/VIVANT/VIVANT-2026_19t2541_0000_today_140000_20261212002347_20261212_002347.mp4
+cutStartTime="04:45:00"
 ### CMD_VARIABLE_SECTION_END
 
 

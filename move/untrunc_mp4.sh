@@ -20,8 +20,8 @@ scriptFileName=untrunc_mp4.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-workingMp4Path=/mnt/bigvol/bigshare/娯楽/move/dorama2/坂の上の雲/08lawLoadSample.mp4
-brokenMp4Path=/mnt/bigvol/bigshare/娯楽/move/dorama2/坂の上の雲/坂の上の雲_0000_today_503000_20260817162211_20260817_162211.mp4
+workingMp4Path=/mnt/bigvol/bigshare/娯楽/move/dorama2/VIVANT/VIVANT2023_4_9t4151_0000_today_524000_20261210170654_20261210_170654_pressss.mp4
+brokenMp4Path=/mnt/bigvol/bigshare/娯楽/move/dorama2/VIVANT/VIVANT-2026_0000_today_140000_20261211100038_20261211_100038.mp4
 muriyari=off
 ### CMD_VARIABLE_SECTION_END
 

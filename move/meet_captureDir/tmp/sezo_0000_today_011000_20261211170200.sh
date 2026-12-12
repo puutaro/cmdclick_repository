@@ -32,10 +32,10 @@ readonly PARENT_DIR_PATH=$(dirname "${0}")
 readonly CAPTURE_SHELL_DIR_PATH="${PARENT_DIR_PATH}/capture"
 readonly CAPTURE_BASE_SHELL_PATH="${CAPTURE_SHELL_DIR_PATH}/capture_base.sh"
 readonly CAPTURE_TMP_DIR_PATH="${CAPTURE_SHELL_DIR_PATH}/tmp"
-readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/偉人・敗北からの教訓"
+readonly SAVE_DIR="/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/書類/employ/meet/20261102"
 # "/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/fujinext"
-readonly FILE_NAME="偉人・敗北からの教訓_128t3215_0000_today_543000_20261210214930_$(date +%Y%m%d_%H%M%S).mp4"
-readonly DURATION="54:30:00"
+readonly FILE_NAME="sezo_0000_today_011000_20261211170200_$(date +%Y%m%d_%H%M%S).mp4"
+readonly DURATION="01:10:00"
 # "01:00:00"
 case "$(echo "${DURATION}" | grep -E "^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$")" in
     "") echo "DURATION is not correct :${DURATION}"
@@ -89,8 +89,10 @@ trap 'exit 1' INT TERM HUP
 # ffmpeg 実行
 # -f x11grab: 画面キャプチャ
 # -f pulse -i default: システム音声をキャプチャ
+readonly WEBCAM_MIC="$(    pactl list short sources     | awk '($2 ~ "_WEBCAM_"){print $2}')"
 
-ffmpeg  -thread_queue_size "1024"  -f "x11grab"  -r "25"  -video_size "${RESOLUTION}"  -i ":0.0"  -thread_queue_size "1024"  -f "pulse"  -i "${AUDIO_INPUT}"  -t "${DURATION}"  -c:v "libx264"  -preset "ultrafast"  -crf "25"  -b:a "128k" "$SAVE_DIR/$FILE_NAME" 
+ffmpeg  -thread_queue_size "1024"  -f "x11grab"  -r "25"  -video_size "${RESOLUTION}"  -i ":0.0"  -thread_queue_size "1024"  -f "pulse"  -i "${AUDIO_INPUT}"  -thread_queue_size "1024"  -f "pulse"  -i "${WEBCAM_MIC}"  -filter_complex "[1:a][2:a]amix=inputs=2:duration=longest:dropout_transition=0[aout]"  -map "0:v"  -map "[aout]"  -t "${DURATION}"  -c:v "libx264"  -preset "ultrafast"  -crf "25"  -c:a "aac"  -b:a "128k" "$SAVE_DIR/$FILE_NAME"
+
 # ffmpeg #     -thread_queue_size 1024 #     -f x11grab #     -r 25 #     -video_size "$RESOLUTION" #     -i :0.0 #     -thread_queue_size 1024 #     -f pulse #     -i "${AUDIO_INPUT}" #     -t "$DURATION" #     -c:v libx264 #     -preset ultrafast #     -crf 25 #     -b:a 128k #     "$SAVE_DIR/$FILE_NAME"
 
 trap - EXIT

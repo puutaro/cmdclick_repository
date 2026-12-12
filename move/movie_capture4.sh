@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=VIVANT-2026
-CAPTURE_DURATION=14:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/dorama2/VIVANT
+CAPTURE_NAME=機動戦士ガンダム-THE-ORIGIN-VI-誕生-赤い彗星
+CAPTURE_DURATION=01:25:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/機動戦士ガンダム_オリジン
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

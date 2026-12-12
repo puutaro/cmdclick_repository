@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME="新劇場版-銀魂-吉原大炎上-"
-CAPTURE_DURATION=02:10:00
-CAPTURE_SAVE_DIR_PATH="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/新劇場版 銀魂"
+CAPTURE_NAME=機動戦士ガンダム-THE-ORIGIN-シャア・セイラ編-IV-運命の前夜
+CAPTURE_DURATION=01:10:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/機動戦士ガンダム_オリジン
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

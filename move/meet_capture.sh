@@ -23,7 +23,7 @@ scriptFileName=meet_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=mijika
+CAPTURE_NAME=sezo_eigyou
 CAPTURE_DURATION=01:10:00
 CAPTURE_SAVE_DIR_PATH=/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/書類/employ/meet/20261102
 START_TIME=00:00
