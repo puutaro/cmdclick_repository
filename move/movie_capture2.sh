@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=あなたの知らない-アフリカ海岸の世界
-CAPTURE_DURATION=03:20:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/あなたの知らない-アフリカ海岸の世界
+CAPTURE_NAME=生きとし生けるもの
+CAPTURE_DURATION=01:26:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/生きとし生けるもの
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

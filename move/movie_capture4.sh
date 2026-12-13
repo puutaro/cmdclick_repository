@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ブルー・ジャーニー
-CAPTURE_DURATION=01:20:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ブルー・ジャーニー
+CAPTURE_NAME=イエローストーン-最古の自然遺産
+CAPTURE_DURATION=02:30:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/イエローストーン-最古の自然遺産
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

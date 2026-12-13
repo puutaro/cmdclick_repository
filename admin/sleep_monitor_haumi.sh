@@ -30,7 +30,7 @@ INTERVAL_SECONDS=60
 # 必要な連続回数: 12回（12分間連続で条件を満たしたらスリープ）
 REQUIRED_COUNT=15
 # CPU使用率の閾値（%以下）
-MAX_CPU_USAGE=5
+MAX_CPU_USAGE=7
 # 死活監視する対象IPアドレス（pingが通らないことが条件。空欄ならスキップ）
 ### CMD_VARIABLE_SECTION_END
 
@@ -53,6 +53,29 @@ case "${first_arg}" in
         MODE="${first_arg}"
         ;;
 esac
+kill_previous_same_script() {
+    local self_pid="$$"
+    local parent_pid="$PPID"
+    local target_name
+    local pid
+    local cmd
+
+    target_name="$(basename "$0")"
+
+    while read -r pid cmd; do
+        [ -z "$pid" ] && continue
+        if [ "$pid" != "$self_pid" ] && [ "$pid" != "$parent_pid" ]; then
+            case "$cmd" in
+                *"/$target_name"*|*" $target_name"*|"$target_name"*)
+                    kill "$pid" 2>/dev/null || true
+                    ;;
+            esac
+        fi
+    done < <(ps -eo pid=,args=)
+}
+
+# 呼び出し
+kill_previous_same_script
 
 # X11のディスプレイを明示（xprintidleが動作するようにする）
 export DISPLAY=:0
