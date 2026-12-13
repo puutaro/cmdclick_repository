@@ -23,6 +23,43 @@ def format_timestamp(seconds):
     m, s = divmod(int(seconds), 60)
     return f"{m:02d}:{s:02d}"
 
+def merge_short_segments(segments, min_duration=3.5, max_gap=0.8, max_duration=15.0):
+    """
+    短すぎる区間や隣接区間を結合して、音声LLMが文脈を掴みやすくする
+    """
+    if not segments:
+        return []
+
+    merged = []
+    cur_start = segments[0].start
+    cur_end = segments[0].end
+    cur_texts = [segments[0].text]
+
+    for s in segments[1:]:
+        gap = s.start - cur_end
+        cur_duration = cur_end - cur_start
+        next_duration = s.end - cur_start
+
+        if (cur_duration < min_duration or gap <= max_gap) and next_duration <= max_duration:
+            cur_end = s.end
+            cur_texts.append(s.text)
+        else:
+            merged.append({
+                "start": cur_start,
+                "end": cur_end,
+                "text": "".join(cur_texts).strip(),
+            })
+            cur_start = s.start
+            cur_end = s.end
+            cur_texts = [s.text]
+
+    merged.append({
+        "start": cur_start,
+        "end": cur_end,
+        "text": "".join(cur_texts).strip(),
+    })
+    return merged
+
 def transcribe_segment_with_qwen(audio_slice, sampling_rate, model, processor, device):
     """
     Qwen2-Audio を実際に呼び出し、メモリ上の音声スライスから
@@ -35,29 +72,15 @@ def transcribe_segment_with_qwen(audio_slice, sampling_rate, model, processor, d
                 "content": [
                     {"type": "audio", "audio_url": "memory_slice.wav"},
                     {
-                        "type": "text", 
-                        "text": """音声の日本語をそのまま書き起こしてください。言葉がない場合は「（なし）」と出力してください。"""
-                        # "text": """
-                        # 以下の音声の文字起こし結果のテキストのみを出力してください。
-                        # 挨拶、前置き、説明、確認、および『文字起こししました』などの返答は一切出力しないでください。
-                        # [ルール]
-                        #     - 聞こえた音声を一字一句そのまま書き起こすこと。
-                        #     - フィラーや言い淀みも含め、省略や清書はしないこと。
-                        #     - 漢字を使う場合は日本語の常用漢字の使用すること 
-                        #     """
-                        #     """音声を一字一句できる限り忠実に文字起こししてください。
-                        # 発話にない言葉の補完、言い換え、要約、文章の清書はしないでください。
-                        # 句読点や漢字の表記を除き、発話内容を変更しないでください。
-                        # 文字起こし結果だけを出力してください。
-                        # 漢字は日本語の漢字を使ってください。 
-                        #     """
+                        "type": "text",
+                        "text": """音声の日本語をそのまま書き起こしてください。言葉がない場合は「（なし）」と出力してください。""",
                     },
                 ],
             }
         ]
-        
+
         text_prompt = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
-        
+
         inputs = processor(
             text=[text_prompt],
             audio=[audio_slice],
@@ -67,15 +90,15 @@ def transcribe_segment_with_qwen(audio_slice, sampling_rate, model, processor, d
         )
 
         inputs = {k: v.to(device) for k, v in inputs.items()}
-        
+
         with torch.no_grad():
             generate_ids = model.generate(**inputs, max_new_tokens=256)
-            
+
         generate_ids = generate_ids[:, inputs["input_ids"].size(1):]
         response = processor.batch_decode(generate_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
-        
+
         return response.strip()
-    
+
     except Exception as e:
         print(f"\n[-] 音声LLM推論エラー: {e}")
         return ""
@@ -90,6 +113,9 @@ def extract_cards_with_real_llm(
     scene_title="",
     scene_dir_name="scene_01",
     vad_filter=True,
+    min_duration=3.5,
+    max_gap=0.8,
+    max_duration=15.0,
 ):
     scenes_root = os.path.join(output_folder, "scenes")
     os.makedirs(scenes_root, exist_ok=True)
@@ -112,7 +138,7 @@ def extract_cards_with_real_llm(
             torch_dtype = torch.float16 if device == "cuda" else torch.float32
             processor = AutoProcessor.from_pretrained(llm_model_id)
             model = Qwen2AudioForConditionalGeneration.from_pretrained(
-                llm_model_id, 
+                llm_model_id,
                 torch_dtype=torch_dtype
             ).to(device)
             model.eval()
@@ -126,12 +152,12 @@ def extract_cards_with_real_llm(
     print("[1/4] 高精度VADおよびタイムスタンプ区間の抽出中...")
     whisper_fallback = WhisperModel(model_id, device="cpu", compute_type="int8")
     segments_gen, info = whisper_fallback.transcribe(
-        video_path, 
-        beam_size=5, 
-        language=lang, 
+        video_path,
+        beam_size=5,
+        language=lang,
         vad_filter=vad_filter,
     )
-    
+
     raw_segments = []
     for segment in segments_gen:
         raw_segments.append(segment)
@@ -139,11 +165,19 @@ def extract_cards_with_real_llm(
         sys.stdout.write(f"\r      区間検出進捗: {segment.end:7.2f}s / {info.duration:7.2f}s")
         sys.stdout.flush()
 
+    target_segments = merge_short_segments(
+        raw_segments,
+        min_duration=min_duration,
+        max_gap=max_gap,
+        max_duration=max_duration,
+    )
+    print(f"\n      区間結合完了: {len(raw_segments)} 件 -> {len(target_segments)} 件")
+
     full_audio = None
     target_sr = 16000
 
     if use_llm and model is not None and processor is not None:
-        print("\n[2/4] 動画からの音声一括抽出・メモリロード中...")
+        print("[2/4] 動画からの音声一括抽出・メモリロード中...")
         target_sr = processor.feature_extractor.sampling_rate
         audio_wav_path = os.path.join(output_folder, "temp_audio.wav")
         os.system(f"ffmpeg -y -i \"{video_path}\" -ar {target_sr} -ac 1 \"{audio_wav_path}\" > /dev/null 2>&1")
@@ -151,33 +185,33 @@ def extract_cards_with_real_llm(
             full_audio, _ = librosa.load(audio_wav_path, sr=target_sr)
             os.remove(audio_wav_path)
     else:
-        print("\n[2/4] LLM未使用のため音声一括抽出をスキップ...")
+        print("[2/4] LLM未使用のため音声一括抽出をスキップ...")
 
-    print("\n[3/4] テキスト生成・清書フェーズ...")
+    print("[3/4] テキスト生成・清書フェーズ...")
     processed_segments = []
-    total_seg = len(raw_segments)
+    total_seg = len(target_segments)
 
-    for i, s in enumerate(raw_segments):
+    for i, s in enumerate(target_segments):
         update_timer(start_total)
-        
+
         llm_text = ""
         if use_llm and full_audio is not None:
-            start_sample = max(0, int(s.start * target_sr))
-            end_sample = min(len(full_audio), int(s.end * target_sr))
+            start_sample = max(0, int(s["start"] * target_sr))
+            end_sample = min(len(full_audio), int(s["end"] * target_sr))
             audio_slice = full_audio[start_sample:end_sample]
 
             if len(audio_slice) > int(target_sr * 0.05):
                 llm_text = transcribe_segment_with_qwen(audio_slice, target_sr, model, processor, device)
-        
+
         if not llm_text:
-            llm_text = s.text
+            llm_text = s["text"]
 
         processed_segments.append({
-            "start": s.start,
-            "end": s.end,
+            "start": s["start"],
+            "end": s["end"],
             "text": llm_text.strip()
         })
-        
+
         mode_label = "LLM清書" if use_llm else "Whisper抽出"
         sys.stdout.write(f"\r      {mode_label}進捗: {i+1:4} / {total_seg} 件完了")
         sys.stdout.flush()
@@ -207,11 +241,11 @@ def extract_cards_with_real_llm(
 
     for i, s in enumerate(processed_segments):
         update_timer(start_total)
-        
+
         mid_time_msec = (s["start"] + (s["end"] - s["start"]) / 2) * 1000
         cap.set(cv2.CAP_PROP_POS_MSEC, mid_time_msec)
         ret, frame = cap.read()
-        
+
         if ret:
             card_id = f"{i:04d}"
             card_dir = os.path.join(scene_dir, card_id)
@@ -254,10 +288,13 @@ def main():
     parser.add_argument("--scene-title", type=str, default="")
     parser.add_argument("--scene-dir-name", type=str, default="scene_01")
     parser.add_argument("--vad-filter", action="store_true", help="有効にするとVADで無音をカットします")
+    parser.add_argument("--min-duration", type=float, default=3.5, help="結合する最小区間長（秒）")
+    parser.add_argument("--max-gap", type=float, default=0.8, help="結合を許容する区間間の最大ギャップ（秒）")
+    parser.add_argument("--max-duration", type=float, default=15.0, help="結合後の最大区間長（秒）")
     parser.add_argument("--prompt", type=str, default=None)
 
     args = parser.parse_args()
-    
+
     extract_cards_with_real_llm(
         args.src,
         args.out,
@@ -268,6 +305,9 @@ def main():
         scene_title=args.scene_title,
         scene_dir_name=args.scene_dir_name,
         vad_filter=args.vad_filter,
+        min_duration=args.min_duration,
+        max_gap=args.max_gap,
+        max_duration=args.max_duration,
     )
 
 if __name__ == "__main__":
