@@ -33,7 +33,7 @@ scriptFileName=kamisibai_q.sh
 mode=ALL
 srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_end_trim_pressss.mp4
 outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/浅野こころ痴漢紙芝居_30minbaseq
-prompt=44Kt44Os44GL44KP5riF5qWa44Gu5aWz5a2Q4peP55Sf44KS5oiR5oWi44Gn44GN44Ga44Gr44Oh44OB44Oj44Kv44OB44Oj55e04peP44GX44Gm44KE44Gj44Gf44KJ4oCm5b285rCP44KI44KK44KC5L+644Gu44OG44Kv44Gu6Jmc44GrX+a1hemHjuOBk+OBk+OCjQ==
+prompt=6Z+z5aOw44Gu5pel5pys6Kqe44KS44Gd44Gu44G+44G+5pu444GN6LW344GT44GX44Gm44GP44Gg44GV44GE44CCCuiogOiRieOBjOOBquOBhOWgtOWQiOOBr+OAjO+8iOOBquOBl++8ieOAjeOBqOWHuuWKm+OBl+OBpuOBj+OBoOOBleOBhOOAgg==
 qwenPrompt=5piO56K644Gq5pel5pys6Kqe44Gu6KiA6JGJ44Gv44CB44OV44Kj44Op44O844KS5ZCr44KB5LiA5a2X5LiA5Y+l44Gd44Gu44G+44G+5pu444GN6LW344GT44GZ44GT44Go44CCCueEoemfs+OChOeSsOWig+mfs+OBruOBv+OBruWgtOWQiOOBr+OAjO+8iOOBquOBl++8ieOAjeOBqOOBoOOBkeWHuuWKm+OBmeOCi+OBk+OBqOOAggrliY3nva7jgY3jgoToqqzmmI7jga/kuIDliIfmm7jjgYvjgZrjgIHntZDmnpzjga7jgb/jgpLlh7rlipvjgZnjgovjgZPjgajjgII=
 lang=ja
 model=base
@@ -179,7 +179,7 @@ make_image_with_capture(){
 		"MAKE_IMAGE_START"
 	rm -rf "${outDirPath}"
 	mkdir -p "${outDirPath}"
-	local py_script_path="${KAMISIBAI_DIR_PATH}/image_capture/make_image_capture.py"
+	local py_script_path="${KAMISIBAI_DIR_PATH}/image_capture/make_image_capture_qwen.py"
 	
 	# オプションを格納する配列を定義
 	local extraOptions=()
@@ -200,9 +200,9 @@ make_image_with_capture(){
 	if [ -n "${prompt}" ]; then
 		extraOptions+=(--prompt "${prompt}")
 	fi
-	if [ -n "${sceneDirName}" ]; then
-		extraOptions+=(--qwen-prompt "${qwenPrompt}")
-	fi
+	# if [ -n "${qwenPrompt}" ]; then
+	# 	extraOptions+=(--qwen-prompt "${qwenPrompt}")
+	# fi
 
 	time \
 		"${HOME}/venv/bin/python" \

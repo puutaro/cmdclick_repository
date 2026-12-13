@@ -60,7 +60,11 @@ def merge_short_segments(segments, min_duration=3.5, max_gap=0.8, max_duration=1
     })
     return merged
 
-def transcribe_segment_with_qwen(audio_slice, sampling_rate, model, processor, device):
+def transcribe_segment_with_qwen(
+    audio_slice, sampling_rate, 
+    model, processor, device,
+    prompt,
+    ):
     """
     Qwen2-Audio を実際に呼び出し、メモリ上の音声スライスから
     高精度なテキストを生成・清書する関数（公式仕様準拠）
@@ -73,7 +77,7 @@ def transcribe_segment_with_qwen(audio_slice, sampling_rate, model, processor, d
                     {"type": "audio", "audio_url": "memory_slice.wav"},
                     {
                         "type": "text",
-                        "text": """音声の日本語をそのまま書き起こしてください。言葉がない場合は「（なし）」と出力してください。""",
+                        "text": prompt,
                     },
                 ],
             }
@@ -95,7 +99,9 @@ def transcribe_segment_with_qwen(audio_slice, sampling_rate, model, processor, d
             generate_ids = model.generate(**inputs, max_new_tokens=256)
 
         generate_ids = generate_ids[:, inputs["input_ids"].size(1):]
-        response = processor.batch_decode(generate_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
+        response = processor.batch_decode(
+            generate_ids, skip_special_tokens=True, 
+            clean_up_tokenization_spaces=False)[0]
 
         return response.strip()
 
@@ -116,6 +122,7 @@ def extract_cards_with_real_llm(
     min_duration=3.5,
     max_gap=0.8,
     max_duration=15.0,
+    prompt="",
 ):
     scenes_root = os.path.join(output_folder, "scenes")
     os.makedirs(scenes_root, exist_ok=True)
@@ -201,7 +208,11 @@ def extract_cards_with_real_llm(
             audio_slice = full_audio[start_sample:end_sample]
 
             if len(audio_slice) > int(target_sr * 0.05):
-                llm_text = transcribe_segment_with_qwen(audio_slice, target_sr, model, processor, device)
+                llm_text = transcribe_segment_with_qwen(
+                    audio_slice, target_sr, 
+                    model, processor, device,
+                    prompt,
+                    )
 
         if not llm_text:
             llm_text = s["text"]
@@ -308,6 +319,7 @@ def main():
         min_duration=args.min_duration,
         max_gap=args.max_gap,
         max_duration=args.max_duration,
+        prompt=args.prompt,
     )
 
 if __name__ == "__main__":
