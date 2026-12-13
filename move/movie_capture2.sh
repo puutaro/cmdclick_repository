@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=スネーク・ハンター-激突！超巨大パイソン-シーズン3_24t1224
-CAPTURE_DURATION=04:30:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/スネーク・ハンター-激突-超巨大パイソン
+CAPTURE_NAME=アメイジング・ストラテジー-野生の生存術
+CAPTURE_DURATION=02:40:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/アメイジング・ストラテジー-野生の生存術
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ニホンザル-モズ-二十六年の生涯
-CAPTURE_DURATION=00:54:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ニホンザル-モズ-二十六年の生涯
+CAPTURE_NAME=雪豹-SnowLeopard
+CAPTURE_DURATION=01:23:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/雪豹-SnowLeopard
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

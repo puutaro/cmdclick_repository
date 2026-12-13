@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=エベレスト
-CAPTURE_DURATION=02:05:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/エベレスト
+CAPTURE_NAME=キャスト・アウェイ
+CAPTURE_DURATION=02:27:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/キャスト・アウェイmovie
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
