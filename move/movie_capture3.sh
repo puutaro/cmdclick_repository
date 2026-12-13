@@ -23,9 +23,9 @@ scriptFileName=movie_capture3.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=解禁-米政府UFO機密調査ファイル_s2_10
-CAPTURE_DURATION=50:45:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/解禁-米政府UFO機密調査ファイル
+CAPTURE_NAME=ワニ・ハンター-シーズン8
+CAPTURE_DURATION=05:30:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ワニ・ハンター
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

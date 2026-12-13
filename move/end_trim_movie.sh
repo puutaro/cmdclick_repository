@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/variety2/解禁-米政府UFO機密調査ファイル/解禁-米政府UFO機密調査ファイル_s2_10_0000_today_504500_20261210235649_20261210_235649.mp4
-cutStartTime="03:00:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/nature3/スネーク・ハンター-激突-超巨大パイソン/スネーク・ハンター-激突！超巨大パイソン-シーズン3_24t1224_0000_today_043000_20261212234106_20261212_234106.mp4
+cutStartTime="03:30:00"
 ### CMD_VARIABLE_SECTION_END
 
 

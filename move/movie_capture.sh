@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=機動戦士ガンダム-THE-ORIGINシャア・セイラ編-V-激突-ルウム会戦
-CAPTURE_DURATION=01:26:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/機動戦士ガンダム_オリジン
+CAPTURE_NAME=エベレスト
+CAPTURE_DURATION=02:05:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/エベレスト
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
