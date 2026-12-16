@@ -21,8 +21,8 @@ scriptFileName=dirBulk_framerate_to_30_2.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=CPU
-targetDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/nature2
+mode=animeCpu
+targetDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/anime_press
 ### CMD_VARIABLE_SECTION_END
 
 

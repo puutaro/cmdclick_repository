@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=生きとし生けるもの
-CAPTURE_DURATION=01:26:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/生きとし生けるもの
+CAPTURE_NAME=僕のヒーローアカデミア-第5期_107
+CAPTURE_DURATION=51:26:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/僕のヒーローアカデミア
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

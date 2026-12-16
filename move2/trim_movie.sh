@@ -20,9 +20,9 @@ scriptFileName=trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/anime/lets_and_go_wgp/lets_and_go_wgp_51_0000_today_003000_20260403162817_20260403_162817.mp4
-cutStartTime="00:23:09"
-cutEndTime="00:39:55"
+srcPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss.mp4
+cutStartTime="02:00:00"
+cutEndTime="02:24:00"
 ### CMD_VARIABLE_SECTION_END
 
 

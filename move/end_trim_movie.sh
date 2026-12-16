@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/nature3/スネーク・ハンター-激突-超巨大パイソン/スネーク・ハンター-激突！超巨大パイソン-シーズン3_24t1224_0000_today_043000_20261212234106_20261212_234106.mp4
-cutStartTime="03:30:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/anime2/僕のヒーローアカデミア/僕のヒーローアカデミア-第5期_107_0000_today_512600_20261216153158_20261216_153158.mp4
+cutStartTime="03:10:00"
 ### CMD_VARIABLE_SECTION_END
 
 

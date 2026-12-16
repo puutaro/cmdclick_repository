@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ショーシャンクの空に
-CAPTURE_DURATION=02:25:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/ショーシャンクの空にmovie
+CAPTURE_NAME=キン肉マン_136t1841
+CAPTURE_DURATION=52:25:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/キン肉マン
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

@@ -23,9 +23,9 @@ scriptFileName=movie_capture3.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=サウス・パシフィック_3t3705
-CAPTURE_DURATION=03:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/サウス・パシフィック
+CAPTURE_NAME=アフリカ活火山～科学者たちの挑戦
+CAPTURE_DURATION=01:50:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/nature3/アフリカ活火山～科学者たちの挑戦
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

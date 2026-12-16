@@ -4,6 +4,8 @@
 !README*
 !LICENSE*
 !*/
+.difbk_ignore
+.difbk
 
 # 2. 主要プログラミング言語のソースコード
 # Python
