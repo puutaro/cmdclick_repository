@@ -32,11 +32,11 @@ scriptFileName=kamisibai_anime_whisper.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=ALL
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/3時間でハッキング実践入門_45min_0000_today_040000_20260512150845_20260512_150845_end_trim.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/kami45min
+srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss_first_trim.mp4
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_anime_whisper
 lang=ja
 model=base
-llm_model=kotoba-tech/kotoba-whisper-v2.0
+llm_model=litagin/anime-whisper
 onGpu=false
 vadFilter=OFF
 pageSize=30

@@ -21,7 +21,7 @@ scriptFileName=openlinux_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="/home/haumi/デスクトップ/share/shell/os_goods/open_linux"
-commit_tag=first
+commit_tag=
 ### CMD_VARIABLE_SECTION_END
 
 

@@ -12,9 +12,7 @@ editExecute=ONCE
 setVariableTypes="mode:CB=SRC!HTML!ALL"
 setVariableTypes="width:CB=1080!768!384!200"
 setVariableTypes="lang:CB=ja!en!ko"
-setVariableTypes="model:CB=tiny!base!large-v3-turbo!large-v3"
-setVariableTypes="llm_model:CB=off!Qwen/Qwen2-Audio-7B-Instruct"
-setVariableTypes="onGpu:CB=true!false"
+setVariableTypes="model:CB=kotoba-tech/kotoba-whisper-v2.0"
 setVariableTypes="vadFilter:CB=ON!OFF"
 setVariableTypes="pageSize:NUM=!1..100!1"
 # setVariableTypes="outDirPath:DIR="
@@ -29,14 +27,12 @@ scriptFileName=kamisibai_kotoba.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=ALL
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/浅野こころ痴漢紙芝居_baseq
+srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss_first_trim.mp4
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_kotoba
 prompt=ハッキングの練習動画
 lang=ja
-model=base
-llm_model=Qwen/Qwen2-Audio-7B-Instruct
-onGpu=false
-vadFilter=ON
+model=kotoba-tech/kotoba-whisper-v2.0
+vadFilter=OFF
 pageSize=30
 sceneTitle="first 5 minite"
 sceneDirName="scene_01"
@@ -53,12 +49,141 @@ prompt="音声を一字一句できる限り忠実に文字起こししてくだ
 漢字は日本語の漢字を使ってください。"
 
 set -ue
+
+usage() {
+	cat <<EOF >&2
+使い方: $0 [オプション]
+
+CMD_VARIABLE_SECTION の変数を上書きできます:
+  --mode <ALL|SRC|HTML>
+  --srcMp4Path <PATH>
+  --outDirPath <PATH>
+  --prompt <TEXT>
+  --lang <ja|en|ko|...>
+  --model <MODEL>
+  --vadFilter <ON|OFF>
+  --pageSize <NUM>
+  --sceneTitle <TEXT>
+  --sceneDirName <NAME>
+  -h, --help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--mode)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			mode="$2"
+			shift 2
+			;;
+		--mode=*)
+			mode="${1#*=}"
+			shift
+			;;
+		--srcMp4Path)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			srcMp4Path="$2"
+			shift 2
+			;;
+		--srcMp4Path=*)
+			srcMp4Path="${1#*=}"
+			shift
+			;;
+		--outDirPath)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			outDirPath="$2"
+			shift 2
+			;;
+		--outDirPath=*)
+			outDirPath="${1#*=}"
+			shift
+			;;
+		--prompt)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			prompt="$2"
+			shift 2
+			;;
+		--prompt=*)
+			prompt="${1#*=}"
+			shift
+			;;
+		--lang)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			lang="$2"
+			shift 2
+			;;
+		--lang=*)
+			lang="${1#*=}"
+			shift
+			;;
+		--model)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			model="$2"
+			shift 2
+			;;
+		--model=*)
+			model="${1#*=}"
+			shift
+			;;
+		--vadFilter)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			vadFilter="$2"
+			shift 2
+			;;
+		--vadFilter=*)
+			vadFilter="${1#*=}"
+			shift
+			;;
+		--pageSize)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			pageSize="$2"
+			shift 2
+			;;
+		--pageSize=*)
+			pageSize="${1#*=}"
+			shift
+			;;
+		--sceneTitle)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			sceneTitle="$2"
+			shift 2
+			;;
+		--sceneTitle=*)
+			sceneTitle="${1#*=}"
+			shift
+			;;
+		--sceneDirName)
+			[ $# -ge 2 ] || { echo "エラー: $1 に値が必要です" >&2; exit 1; }
+			sceneDirName="$2"
+			shift 2
+			;;
+		--sceneDirName=*)
+			sceneDirName="${1#*=}"
+			shift
+			;;
+		-h|--help)
+			usage
+			exit 0
+			;;
+		--)
+			shift
+			break
+			;;
+		*)
+			echo "不明なオプションです: $1" >&2
+			usage
+			exit 1
+			;;
+	esac
+done
+
+
+set -ue
 aku iro "bold,green" -i "mp4: $(basename "${srcMp4Path}")"
 aku iro  "blue" -i "outDirPath: ${outDirPath}"
 aku iro "color:green,bold" -i "prompt: ${prompt}"
 aku iro "color:green" -i "model: ${model}"
 aku iro "color:green" -i "lang: ${lang}"
-aku iro "color:green" -i "onGpu: ${onGpu}"
 
 readonly ID=$(date +"%Y%H%M%S")
 
@@ -206,7 +331,6 @@ make_image_with_capture(){
 		--prompt "${prompt}" \
 		--lang "${lang}" \
 		--model "${model}" \
-		--llm-model "${llm_model}" \
 		"${extraOptions[@]}"
 
 	write_log \
