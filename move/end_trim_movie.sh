@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/anime2/キン肉マン/キン肉マン_136t1841_0000_today_522500_20261216193819_20261216_193819.mp4
-cutStartTime="01:50:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/fight/Best-of-PRIDEseason3/Best-of-PRIDEseason3_0000_today_083000_20261219225527_20261219_225527.mp4
+cutStartTime="07:30:00"
 ### CMD_VARIABLE_SECTION_END
 
 

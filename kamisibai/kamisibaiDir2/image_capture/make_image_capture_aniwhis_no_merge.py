@@ -60,6 +60,7 @@ def extract_cards_with_anime_whisper(
     scene_title="",
     scene_dir_name="scene_01",
     vad_filter=True,
+    condition_on_previous_text=True,
 ):
     scenes_root = os.path.join(output_folder, "scenes")
     os.makedirs(scenes_root, exist_ok=True)
@@ -101,6 +102,7 @@ def extract_cards_with_anime_whisper(
         beam_size=5,
         language=lang,
         vad_filter=vad_filter,
+        condition_on_previous_text=condition_on_previous_text,
     )
 
     target_segments = []
@@ -168,6 +170,8 @@ def extract_cards_with_anime_whisper(
         "source_video": os.path.abspath(video_path),
         "duration": info.duration,
         "language": lang,
+        "vad_filter": vad_filter,
+        "condition_on_previous_text": condition_on_previous_text,
         "total_segments": len(processed_segments),
     }
     with open(os.path.join(output_folder, "config.json"), "w", encoding="utf-8") as f:
@@ -233,6 +237,12 @@ def main():
     parser.add_argument("--scene-title", type=str, default="")
     parser.add_argument("--scene-dir-name", type=str, default="scene_01")
     parser.add_argument("--vad-filter", action="store_true", help="有効にするとVADで無音をカットします")
+    parser.add_argument(
+        "--condition-on-previous-text",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="直前の文字起こし文脈を引き継ぐか（既定: 有効 / --no-condition-on-previous-text で無効）",
+    )
     parser.add_argument("--min-duration", type=float, default=3.5, help="未使用（後方互換用）")
     parser.add_argument("--max-gap", type=float, default=0.8, help="未使用（後方互換用）")
     parser.add_argument("--max-duration", type=float, default=15.0, help="未使用（後方互換用）")
@@ -249,6 +259,7 @@ def main():
         scene_title=args.scene_title,
         scene_dir_name=args.scene_dir_name,
         vad_filter=args.vad_filter,
+        condition_on_previous_text=args.condition_on_previous_text,
     )
 
 if __name__ == "__main__":

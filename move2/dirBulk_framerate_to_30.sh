@@ -22,7 +22,7 @@ scriptFileName=dirBulk_framerate_to_30.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=CPU
-targetDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/movie
+targetDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/fight
 ### CMD_VARIABLE_SECTION_END
 
 

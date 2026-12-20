@@ -17,9 +17,9 @@ setVariableTypes="model:CB=tiny!base!large-v3-turbo!large-v3"
 # 標準的な日本語の会話・ナレーション重視に変える場合：kotoba-tech/kotoba-whisper-v2.0 や v2.2 など
 # 速度や多言語対応を優先する場合：openai/whisper-large-v3-turbo などの Whisper 系モデル
 setVariableTypes="llm_model:CB=kotoba-tech/kotoba-whisper-v2.0!litagin/anime-whisper!openai/whisper-large-v3-turbo"
-setVariableTypes="onGpu:CB=true!false"
 setVariableTypes="vadFilter:CB=ON!OFF"
 setVariableTypes="pageSize:NUM=!1..100!1"
+setVariableTypes="noConditionOnPreviousText:CB=ON!OFF"
 # setVariableTypes="outDirPath:DIR="
 beforeCommand=
 afterCommand=
@@ -37,7 +37,7 @@ outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレ�
 lang=ja
 model=base
 llm_model=litagin/anime-whisper
-onGpu=false
+noConditionOnPreviousText=ON
 vadFilter=OFF
 pageSize=30
 sceneTitle="first 5 minite"
@@ -54,7 +54,6 @@ aku iro "bold,green" -i "mp4: $(basename "${srcMp4Path}")"
 aku iro  "blue" -i "outDirPath: ${outDirPath}"
 aku iro "color:green" -i "model: ${model}"
 aku iro "color:green" -i "lang: ${lang}"
-aku iro "color:green" -i "onGpu: ${onGpu}"
 
 readonly ID=$(date +"%Y%H%M%S")
 
@@ -185,6 +184,11 @@ make_image_with_capture(){
 			extraOptions+=(--vad-filter)
 			;;
 	esac
+	case "${noConditionOnPreviousText}" in
+		"ON")
+			extraOptions+=(--no-condition-on-previous-text)
+			;;
+	esac
 
 	if [ -n "${sceneTitle}" ]; then
 		extraOptions+=(--scene-title "${sceneTitle}")
@@ -193,6 +197,7 @@ make_image_with_capture(){
 	if [ -n "${sceneDirName}" ]; then
 		extraOptions+=(--scene-dir-name "${sceneDirName}")
 	fi
+
 
 	time \
 		"${HOME}/venv/bin/python" \

@@ -21,8 +21,8 @@ scriptFileName=dirBulk_framerate_to_30_2.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=animeCpu
-targetDirPath=/mnt/bigvol/bigshare/娯楽/move/anime_press
+mode=CPU
+targetDirPath=/mnt/bigvol/bigshare/娯楽/move/movie2
 ### CMD_VARIABLE_SECTION_END
 
 
