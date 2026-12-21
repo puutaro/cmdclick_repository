@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=Best-of-PRIDEseason3
-CAPTURE_DURATION=08:30:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/fight/Best-of-PRIDEseason3
+CAPTURE_NAME=ハロー張りネズミ
+CAPTURE_DURATION=08:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie2/ハロー張りネズミ
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

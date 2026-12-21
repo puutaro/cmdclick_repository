@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ジョー・ブラックをよろしく
-CAPTURE_DURATION=03:05:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/ジョー・ブラックをよろしく
+CAPTURE_NAME=クレヨンしんちゃん_82
+CAPTURE_DURATION=55:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/クレヨンしんちゃん
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

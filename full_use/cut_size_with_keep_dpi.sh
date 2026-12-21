@@ -20,8 +20,8 @@ scriptFileName=cut_size_with_keep_dpi.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-SRC="/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/書類/個人情報/face.jpg"
-DST="/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/書類/個人情報/face_260x307_300dpi.jpg"
+SRC=/home/haumi/デスクトップ/share/temp/ore.jpg
+DST="/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/書類/個人情報/ore_260x307_300dpi.jpg"
 DPI="300"
 ### CMD_VARIABLE_SECTION_END
 

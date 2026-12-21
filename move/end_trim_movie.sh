@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/fight/Best-of-PRIDEseason3/Best-of-PRIDEseason3_0000_today_083000_20261219225527_20261219_225527.mp4
-cutStartTime="07:30:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/movie3/華麗なる一族dorama/華麗なる一族_4_0000_today_080000_20261221000512_20261221_000512.mp4
+cutStartTime="05:50:00"
 ### CMD_VARIABLE_SECTION_END
 
 
