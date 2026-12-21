@@ -32,10 +32,10 @@ readonly PARENT_DIR_PATH=$(dirname "${0}")
 readonly CAPTURE_SHELL_DIR_PATH="${PARENT_DIR_PATH}/capture"
 readonly CAPTURE_BASE_SHELL_PATH="${CAPTURE_SHELL_DIR_PATH}/capture_base.sh"
 readonly CAPTURE_TMP_DIR_PATH="${CAPTURE_SHELL_DIR_PATH}/tmp"
-readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/クレヨンしんちゃん"
+readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/映画『信長協奏曲-NOBUNAGA-CONCERTO』"
 # "/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/fujinext"
-readonly FILE_NAME="クレヨンしんちゃん_82_0000_today_550000_20261221000345_$(date +%Y%m%d_%H%M%S).mp4"
-readonly DURATION="55:00:00"
+readonly FILE_NAME="映画『信長協奏曲-NOBUNAGA-CONCERTO』_0000_today_020800_20261221143258_$(date +%Y%m%d_%H%M%S).mp4"
+readonly DURATION="02:08:00"
 # "01:00:00"
 case "$(echo "${DURATION}" | grep -E "^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$")" in
     "") echo "DURATION is not correct :${DURATION}"

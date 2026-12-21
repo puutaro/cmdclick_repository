@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=クレヨンしんちゃん_82
+CAPTURE_NAME=サザエさん【1960～70年代】_32
 CAPTURE_DURATION=55:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/クレヨンしんちゃん
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/サザエさん【1960～70年代】
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

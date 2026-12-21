@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=華麗なる一族_4
-CAPTURE_DURATION=08:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/華麗なる一族dorama
+CAPTURE_NAME=日本沈没ー希望のひとー_7
+CAPTURE_DURATION=04:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/日本沈没ー希望のひとーdorama
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

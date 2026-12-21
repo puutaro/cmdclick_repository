@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ハロー張りネズミ
-CAPTURE_DURATION=08:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie2/ハロー張りネズミ
+CAPTURE_NAME=南くんが恋人_4t3522
+CAPTURE_DURATION=04:30:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/南くんが恋人dorama
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

@@ -27,9 +27,9 @@ scriptFileName=kamisibai_whisper.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=ALL
+mode=HTML
 srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss_first_trim.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/浅野こころ痴漢紙芝居_after30min_whisper_v3
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/防衛費「日本はそれしか出さないのか」米国の本音／それでも増税は論外・日銀利上げ【わたやなLIVE】
 prompt=ハッキングの練習動画
 lang=ja
 model=large-v3
