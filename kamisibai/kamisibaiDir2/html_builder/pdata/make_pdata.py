@@ -17,8 +17,6 @@ def make_pages_data(output_folder, p_size):
     ※ 必要な画像は自動的に img/ フォルダへ配置されます。
     """
     scenes_root = os.path.join(output_folder, "scenes")
-    # img_output_dir = os.path.join(output_folder, "img")
-    # os.makedirs(img_output_dir, exist_ok=True)
 
     if not os.path.exists(scenes_root):
         return []
@@ -70,7 +68,6 @@ def make_pages_data(output_folder, p_size):
             card_config_path = os.path.join(card_dir, "card_config.json")
             text_path = os.path.join(card_dir, "text.txt")
             src_rel_img_path = os.path.join(scene_dir_name, card_id_str, "image.webp")
-            # src_img_path = os.path.join(card_dir, "image.webp")
 
             if not os.path.exists(card_config_path) or not os.path.exists(text_path):
                 continue
@@ -89,13 +86,6 @@ def make_pages_data(output_folder, p_size):
 
             # Segment オブジェクトの作成
             s = Segment(start, end, text, bg_color=card_bg_color)
-
-            # 画像ファイルを img/ フォルダへ配置
-            # full_fn = f"full_{global_idx:04d}.webp"
-            # dest_img_path = os.path.join(img_output_dir, full_fn)
-            # if os.path.exists(src_img_path) and not os.path.exists(dest_img_path):
-            #     with open(src_img_path, "rb") as f_src, open(dest_img_path, "wb") as f_dst:
-            #         f_dst.write(f_src.read())
 
             # シーン専用リストに追加
             scene_processed_data.append((global_idx, s, src_rel_img_path, scene_title, config_bg_color, scene_bg_color))
