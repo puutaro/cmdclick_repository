@@ -29,7 +29,7 @@ scriptFileName=kamisibai_whisper.sh
 ### CMD_VARIABLE_SECTION_START
 mode=HTML
 srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss_first_trim.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/防衛費「日本はそれしか出さないのか」米国の本音／それでも増税は論外・日銀利上げ【わたやなLIVE】
+outDirPath='/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/消費税"減税"成立_でも2年後に戻る？_倉山満と渡瀬裕哉が真っ向対立｜小川清史【救国シンクタンクLIVE】'
 prompt=ハッキングの練習動画
 lang=ja
 model=large-v3

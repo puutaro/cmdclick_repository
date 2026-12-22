@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=南くんが恋人_4t3522
-CAPTURE_DURATION=04:30:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/南くんが恋人dorama
+CAPTURE_NAME=パパがも一度恋をした_4t3128
+CAPTURE_DURATION=03:40:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/パパがも一度恋をした
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

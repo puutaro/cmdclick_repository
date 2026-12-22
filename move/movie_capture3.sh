@@ -23,8 +23,8 @@ scriptFileName=movie_capture3.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=逃げるは恥だが役に立つ
-CAPTURE_DURATION=10:00:00
+CAPTURE_NAME=逃げるは恥だが役に立つ_特別編_2t2703
+CAPTURE_DURATION=07:00:00
 CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/逃げるは恥だが役に立つdorama
 START_TIME=00:00
 continueSwitch=ON

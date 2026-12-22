@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag=
+commit_tag="search index js modify about bug img fix"
 ### CMD_VARIABLE_SECTION_END
 
 

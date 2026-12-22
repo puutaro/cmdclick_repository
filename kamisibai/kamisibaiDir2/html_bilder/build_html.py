@@ -37,7 +37,7 @@ def build_html():
                 "page": math.floor(s.start / 300) + 1,
                 "time": f"{sm:02d}:{ss:02d}",
                 "text": s.text.strip(),
-                "img": f"img/{full_fn}"
+                "img": f"scene/{full_fn}"
             })
 
     data_js_path = os.path.join(output_folder, "data.js")
