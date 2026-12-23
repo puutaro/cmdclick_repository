@@ -95,7 +95,7 @@ def extract_cards(
         cap.set(cv2.CAP_PROP_POS_MSEC, s.start * 1000)
         ret, frame = cap.read()
         if ret:
-            card_id = f"{i:04d}"
+            card_id = f"{i:06d}"
             card_dir = os.path.join(scene_dir, card_id)
             os.makedirs(card_dir, exist_ok=True)
 

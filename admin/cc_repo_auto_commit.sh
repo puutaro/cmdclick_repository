@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="revolute data.js"
+commit_tag="0padding to 6 and ajsut adding"
 ### CMD_VARIABLE_SECTION_END
 
 
@@ -37,6 +37,7 @@ case "${first_arg}" in
     ;;
 esac
 
+readonly SCRIPT_REAL_PATH=$(realpath "$0")
 readonly MAX_BINARY_BYTES=3000000
 readonly GIT_REP_URL="https://github.com/puutaro/cmdclick_repository.git"
 
@@ -130,11 +131,20 @@ build_commit_message() {
   local statuses
   local action="update"
   local files
+  local summary_files
   local total_files
   local shown_files
   local extra_count
   local path_summary
   local diff_stat
+  local self_rel_path=""
+
+  # リポジトリルート基準での自分自身の相対パスを取得
+  local repo_root
+  repo_root=$(git rev-parse --show-toplevel)
+  if [[ "$SCRIPT_REAL_PATH" == "$repo_root/"* ]]; then
+    self_rel_path="${SCRIPT_REAL_PATH#"$repo_root/"}"
+  fi
 
   statuses=$(git diff --cached --name-status | awk '{print substr($1, 1, 1)}' | sort -u | tr -d '\n')
   case "$statuses" in
@@ -146,8 +156,21 @@ build_commit_message() {
   esac
 
   files=$(git diff --cached --name-only)
-  total_files=$(printf '%s\n' "$files" | grep -c .)
-  shown_files=$(printf '%s\n' "$files" | head -n 3 | paste -sd ', ' -)
+
+  # 自分自身を除外したリストを作成
+  if [ -n "$self_rel_path" ]; then
+    summary_files=$(printf '%s\n' "$files" | grep -vxF "$self_rel_path" || true)
+  else
+    summary_files="$files"
+  fi
+
+  # 自分自身「のみ」が変更された場合は自分自身を表示する（空になるのを防ぐ）
+  if [ -z "$summary_files" ]; then
+    summary_files="$files"
+  fi
+
+  total_files=$(printf '%s\n' "$summary_files" | grep -c .)
+  shown_files=$(printf '%s\n' "$summary_files" | head -n 3 | paste -sd ', ' -)
 
   if [ "$total_files" -gt 3 ]; then
     extra_count=$((total_files - 3))
@@ -163,12 +186,12 @@ build_commit_message() {
   ')
   case "${commit_tag}" in
     "")
-        commit_tag=""
+      commit_tag=""
       ;;
     *)
       commit_tag="[${commit_tag}] "
       ;;
-    esac
+  esac
   printf '%s%s(%s): %s' "${commit_tag}" "$action" "$path_summary" "$diff_stat"
 }
 

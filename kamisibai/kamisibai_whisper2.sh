@@ -28,13 +28,13 @@ scriptFileName=kamisibai_whisper2.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=HTML
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss_first_trim.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/【円安で3,000億円増】アメリカからの防衛装備品購入が割高に⁉
+srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/3時間でハッキング実践入門_45min_0000_today_040000_20260512150845_20260512_150845_end_trim.mp4
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/kami45
 prompt=ハッキングの練習動画
 lang=ja
-model=large-v3
+model=base
 onGpu=false
-vadFilter=OFF
+vadFilter=ON
 pageSize=30
 sceneTitle="first 5 minite"
 sceneDirName="scene_02"
@@ -224,14 +224,6 @@ make_image_with_capture(){
 		"${extraOptions[@]}"
 }
 
-make_scene_json(){
-	local py_script_path="${KAMISIBAI_DIR_PATH}/scene_json/make_scene_js.py"
-	time \
-		"${HOME}/venv/bin/python" \
-		"${py_script_path}" \
-		 --out-dir "${outDirPath}"
-}
-
 make_html(){
 	local py_script_path="${KAMISIBAI_DIR_PATH}/html_builder/make_html.py"
 	time \
@@ -248,15 +240,13 @@ make_html(){
 
 case "${mode}" in
 	ALL)
-		# make_image_with_capture
-		# make_scene_json
+		make_image_with_capture
 		make_html
 		;;
 	SRC)
-		# make_image_with_capture
+		make_image_with_capture
 		;;
 	HTML)
-		# make_scene_json
 		make_html
 		;;
 esac

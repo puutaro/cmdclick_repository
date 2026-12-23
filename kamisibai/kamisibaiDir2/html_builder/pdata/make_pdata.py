@@ -33,7 +33,6 @@ def make_pages_data(output_folder, p_size):
             pass
 
     pages_data = []
-    global_idx = 0
 
     # 2. scenes/ 配下のシーンフォルダを昇順で取得
     scene_dirs = sorted(os.listdir(scenes_root))
@@ -88,8 +87,7 @@ def make_pages_data(output_folder, p_size):
             s = Segment(start, end, text, bg_color=card_bg_color)
 
             # シーン専用リストに追加
-            scene_processed_data.append((global_idx, s, src_rel_img_path, scene_title, config_bg_color, scene_bg_color))
-            global_idx += 1
+            scene_processed_data.append((int(card_id_str), s, src_rel_img_path, scene_title, config_bg_color, scene_bg_color))
         
         # シーン単位で p_size ごとにチャンク分割し、pages_data に追加
         # これにより、シーンの境界で必ず新しいページ（インデックス）からスタートするようになります

@@ -23,7 +23,7 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ちびまる子ちゃん-第2期_47
+CAPTURE_NAME=ちびまる子ちゃん-第2期_60
 CAPTURE_DURATION=50:20:00
 CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ちびまる子ちゃん
 START_TIME=00:00

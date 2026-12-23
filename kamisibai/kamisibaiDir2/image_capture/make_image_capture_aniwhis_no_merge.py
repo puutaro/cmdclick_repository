@@ -196,7 +196,7 @@ def extract_cards_with_anime_whisper(
         ret, frame = cap.read()
 
         if ret:
-            card_id = f"{i:04d}"
+            card_id = f"{i:06d}"
             card_dir = os.path.join(scene_dir, card_id)
             os.makedirs(card_dir, exist_ok=True)
 
