@@ -48,7 +48,7 @@ def main() -> None:
     scenes_dir.mkdir(parents=True, exist_ok=True)
     scene_js_path = scenes_dir / "scene.js"
 
-    scene_js_path.write_text(f"const SCENE_DATA = {json_text};\n", encoding="utf-8")
+    scene_js_path.write_text(f"window.SCENE_DATA = {json_text};\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

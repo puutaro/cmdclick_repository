@@ -32,10 +32,10 @@ readonly PARENT_DIR_PATH=$(dirname "${0}")
 readonly CAPTURE_SHELL_DIR_PATH="${PARENT_DIR_PATH}/capture"
 readonly CAPTURE_BASE_SHELL_PATH="${CAPTURE_SHELL_DIR_PATH}/capture_base.sh"
 readonly CAPTURE_TMP_DIR_PATH="${CAPTURE_SHELL_DIR_PATH}/tmp"
-readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/パパとムスメの7日間-2022_dorama"
+readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ふたりエッチ-LESSON.2～キス・キス・キス～"
 # "/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/fujinext"
-readonly FILE_NAME="パパとムスメの7日間-2022_0000_today_030000_20261222101149_$(date +%Y%m%d_%H%M%S).mp4"
-readonly DURATION="03:00:00"
+readonly FILE_NAME="ふたりエッチ-2nd-SEASON-Episode.2～優良・イン・コスチューム～_0000_today_003000_20261223150943_$(date +%Y%m%d_%H%M%S).mp4"
+readonly DURATION="00:30:00"
 # "01:00:00"
 case "$(echo "${DURATION}" | grep -E "^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$")" in
     "") echo "DURATION is not correct :${DURATION}"

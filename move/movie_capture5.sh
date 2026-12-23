@@ -23,9 +23,9 @@ scriptFileName=movie_capture5.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=あそびにいくヨ
-CAPTURE_DURATION=05:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/あそびにいくヨ
+CAPTURE_NAME=ふたりエッチ-2nd-SEASON-Episode.2～優良・イン・コスチューム～
+CAPTURE_DURATION=00:30:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ふたりエッチ-LESSON.2～キス・キス・キス～
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

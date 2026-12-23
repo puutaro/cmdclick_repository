@@ -34,7 +34,7 @@ readonly CAPTURE_BASE_SHELL_PATH="${CAPTURE_SHELL_DIR_PATH}/capture_base.sh"
 readonly CAPTURE_TMP_DIR_PATH="${CAPTURE_SHELL_DIR_PATH}/tmp"
 readonly SAVE_DIR="/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/サザエさん【1960～70年代】"
 # "/home/haumi/デスクトップ/share/haumi-gp/erma-haumi/Public/娯楽/move/fujinext"
-readonly FILE_NAME="サザエさん【1960～70年代】_14t0858_0000_today_550000_20261221165744_$(date +%Y%m%d_%H%M%S).mp4"
+readonly FILE_NAME="サザエさん【1960～70年代】_115_0000_today_550000_20261223104756_$(date +%Y%m%d_%H%M%S).mp4"
 readonly DURATION="55:00:00"
 # "01:00:00"
 case "$(echo "${DURATION}" | grep -E "^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$")" in
