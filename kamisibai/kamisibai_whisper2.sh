@@ -249,14 +249,14 @@ make_html(){
 case "${mode}" in
 	ALL)
 		# make_image_with_capture
-		make_scene_json
-		# make_html
+		# make_scene_json
+		make_html
 		;;
 	SRC)
 		# make_image_with_capture
 		;;
 	HTML)
-		make_scene_json
-		# make_html
+		# make_scene_json
+		make_html
 		;;
 esac
