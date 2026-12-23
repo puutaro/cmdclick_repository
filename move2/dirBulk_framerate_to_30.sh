@@ -22,7 +22,7 @@ scriptFileName=dirBulk_framerate_to_30.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=animeCpu
-targetDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/anime_press
+targetDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/anime2
 ### CMD_VARIABLE_SECTION_END
 
 

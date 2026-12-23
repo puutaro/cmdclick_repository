@@ -225,7 +225,7 @@ make_image_with_capture(){
 }
 
 make_scene_json(){
-	local py_script_path="${KAMISIBAI_DIR_PATH}/scene_json/make_scenes_json.py"
+	local py_script_path="${KAMISIBAI_DIR_PATH}/scene_json/make_scene_js.py"
 	time \
 		"${HOME}/venv/bin/python" \
 		"${py_script_path}" \

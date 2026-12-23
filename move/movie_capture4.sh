@@ -23,9 +23,9 @@ scriptFileName=movie_capture4.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=じゃない方の彼女
-CAPTURE_DURATION=06:20:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/じゃない方の彼女
+CAPTURE_NAME=ちびまる子ちゃん-第2期
+CAPTURE_DURATION=50:20:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ちびまる子ちゃん
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

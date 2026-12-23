@@ -23,9 +23,9 @@ scriptFileName=movie_capture3.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ゴジラ-キング・オブ・モンスターズ
-CAPTURE_DURATION=02:15:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/ゴジラ
+CAPTURE_NAME=こちら葛飾区亀有公園前派出所
+CAPTURE_DURATION=52:15:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/こちら葛飾区亀有公園前派出所
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

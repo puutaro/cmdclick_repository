@@ -1,6 +1,5 @@
 import argparse
 import json
-import os
 from pathlib import Path
 
 
@@ -31,22 +30,25 @@ def build_scenes_json(root_dir: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="scenes/ 配下の連番ディレクトリ数を集計して JSON を出力します。"
+        description="scenes/ 配下の連番ディレクトリ数を集計して scene.js を出力します。"
     )
     parser.add_argument(
-        '--out-dir', 
-        type=Path, 
-        required=True, 
-        help="scenes/ フォルダがあるルートディレクトリ（デフォルト: カレントディレクトリ）",
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="scenes/ フォルダがあるルートディレクトリ",
     )
     args = parser.parse_args()
 
     out_dir_path = args.out_dir
     data = build_scenes_json(out_dir_path)
     json_text = json.dumps(data, indent=2, ensure_ascii=False)
-    scene_json_path = os.path.join(out_dir_path, "scenes", "scene.json")
-    print(out_dir_path)
-    Path(scene_json_path).write_text(json_text + "\n", encoding="utf-8")
+
+    scenes_dir = out_dir_path / "scenes"
+    scenes_dir.mkdir(parents=True, exist_ok=True)
+    scene_js_path = scenes_dir / "scene.js"
+
+    scene_js_path.write_text(f"const SCENE_DATA = {json_text};\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
