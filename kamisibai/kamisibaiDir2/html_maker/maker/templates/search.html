@@ -1,13 +1,4 @@
-<div id="search-dialog">
-    <div id="search-results-container"></div>
-    <div id="search-footer-internal">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; max-width: 900px; padding: 0 10px; box-sizing: border-box;">
-            <div id="search-res-count"></div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <button onclick="SearchColApp.changeCols(-1)" class="col-btn" style="width: 30px; height: 30px; font-size: 1.2rem;" title="列を減らす">-</button>
-                <button onclick="SearchColApp.changeCols(1)" class="col-btn" style="width: 30px; height: 30px; font-size: 1.2rem;" title="列を増やす">+</button>
-            </div>
-        </div>
-        <div id="search-pagination-box"></div>
-    </div>
+<div id="search-box">
+    <input type="text" id="search-input" placeholder="検索ワードを入力して確定..." autocomplete="off">
+    <div id="suggest-list"></div>
 </div>

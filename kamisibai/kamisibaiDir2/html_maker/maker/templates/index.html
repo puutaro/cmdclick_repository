@@ -210,6 +210,7 @@
     </style>
     <script src="js/data.js"></script>
     <script src="js/search_html.js"></script>
+    <script src="js/search_result_html.js"></script>
 </head>
 <body>
     <div id="search-overlay" onclick="if(event.target===this) history.back()"></div>
@@ -584,7 +585,9 @@
             ScrollService.setScrollPosiToSStorage(window.scrollY);
         }, { passive: true });
 
+        const searchInput = document.getElementById('search-input');
         window.addEventListener('DOMContentLoaded', () => {
+            SearchApp.ensureMountDom();
             ColApp.init();
             SearchColApp.init();
 
@@ -710,8 +713,8 @@
             const ensureSearchOverlayDom = () => {
                 const overlay = document.getElementById('search-overlay');
                 if (!overlay) return null;
-                if (!overlay.querySelector('#search-dialog') && typeof searchHtml === 'string') {
-                    overlay.innerHTML = searchHtml;
+                if (!overlay.querySelector('#search-dialog') && typeof searchResultHtml === 'string') {
+                    overlay.innerHTML = searchResultHtml;
                 }
                 return overlay;
             };
@@ -719,6 +722,18 @@
             return {
                 currentQuery: '',
                 currentPage: 1,
+
+                ensureMountDom: function() {
+                    const mount = document.getElementById('search-mount');
+                    if (mount && !mount.querySelector('#search-box') && typeof searchHtml === 'string') {
+                        mount.innerHTML = searchHtml;
+                    }
+                    const overlay = document.getElementById('search-overlay');
+                    if (overlay && !overlay.querySelector('#search-dialog') && typeof searchResultHtml === 'string') {
+                        overlay.innerHTML = searchResultHtml;
+                    }
+                    return { mount, overlay };
+                },
 
                 doSearch: function() {
                     const input = document.getElementById('search-input');
