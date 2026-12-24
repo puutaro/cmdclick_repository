@@ -29,7 +29,7 @@ scriptFileName=bulk_donwload_and_kamisibai_whisper.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-URL_LIST_PATH="${HOME}/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/yt_urls.txt"
+URL_LIST_PATH="${HOME}/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/yt_urls.py"
 DOWNLOAD_DIR_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/movie/download
 mode=ALL
 rootOutDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper
@@ -66,7 +66,7 @@ rm_and_mkdir() {
 
 DOWNLOAD_URLS=()
 if [[ -f "$URL_LIST_PATH" ]]; then
-    mapfile -t DOWNLOAD_URLS < <(tr -d '\r' < "$URL_LIST_PATH" | sed '/^[[:space:]]*$/d')
+    mapfile -t DOWNLOAD_URLS < <(tr -d '\r' < "$URL_LIST_PATH" | sed '/^[[:space:]]*$/d; /^[[:space:]]*#/d')
 fi
 
 TIMES=1

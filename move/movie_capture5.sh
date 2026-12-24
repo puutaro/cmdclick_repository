@@ -23,9 +23,9 @@ scriptFileName=movie_capture5.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=超豪華アーティストたちの珠玉のトークを凝縮した音楽インタビューSP
-CAPTURE_DURATION=01:05:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/movie3/超豪華アーティストたちの珠玉のトークを凝縮した音楽インタビューSPvariety
+CAPTURE_NAME=天下人-秀吉・家康-出世の真実2時間SP
+CAPTURE_DURATION=01:40:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/all
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

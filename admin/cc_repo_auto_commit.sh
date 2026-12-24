@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="0padding to 6 and ajsut adding"
+commit_tag="save temepalte"
 ### CMD_VARIABLE_SECTION_END
 
 

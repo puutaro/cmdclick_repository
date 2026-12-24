@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>__MOVE2IMAGE_TITLE__ - P.1</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f0f2f5; color: #1c1e21; margin: 0; padding-top: 80px; padding-bottom: 120px; overflow-x: hidden; }
+        #main-header { position: fixed; top: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.98); border-bottom: 1px solid #ddd; z-index: 5000; box-shadow: 0 2px 10px rgba(0,0,0,0.08); display: flex; justify-content: center; align-items: center; padding: 15px 0; transition: transform 0.3s ease; }
+        #main-footer { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.98); border-top: solid 1px #ddd; padding: 15px 0; z-index: 6000; display: flex; flex-direction: column; align-items: center; gap: 12px; transition: all 0.3s ease; }
+        
+        .header-hidden { transform: translateY(-100%); }
+        .footer-hidden { transform: translateY(100%); }
+
+        .header-title { font-size: 1.2rem; font-weight: bold; color: #1c1e21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
+        
+        .footer-search-area { display: flex; align-items: center; justify-content: center; gap: 12px; width: 95%; max-width: 950px; position: relative; }
+        
+        #search-box { display: flex; flex-direction: column; width: 100%; max-width: 800px; transition: all 0.3s; z-index: 8001; position: relative; }
+        #search-input { 
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px 25px; 
+            font-size: 1.5rem;
+            border: 3px solid #ddd; 
+            border-radius: 40px 40px 0 0; 
+            outline: none; 
+            background: #fff;
+            -webkit-appearance: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #suggest-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9000;
+            border: 3px solid #ddd;
+            border-top: none;
+            margin-top: -3px;
+            box-sizing: border-box;
+        }
+        body.typing-mode #suggest-list { display: flex; }
+        
+        .suggest-item { 
+            padding: 15px 25px; 
+            font-size: 1.3rem; 
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            color: #1c1e21;
+            display: flex;
+            align-items: center;
+            background: #fff;
+            transition: transform 0.1s ease-out, background-color 0.2s;
+            -webkit-tap-highlight-color: transparent !important;
+            outline: none !important;
+            user-select: none;
+        }
+        .suggest-item:active {
+            transform: scale(1.03);
+            background-color: #e7f3ff !important;
+        }
+
+        .suggest-item:last-child { border-bottom: none; }
+        .suggest-item:hover, .suggest-item.selected { background: #f0f2f5; }
+        .suggest-item.selected { border-left: 6px solid #0084ff; background: #e7f3ff; }
+        .suggest-item::before { content: '🔍'; margin-right: 15px; opacity: 0.5; }
+
+        #col-control-box { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            background: #fff; 
+            padding: 0 16px; 
+            height: 64px; 
+            border-radius: 40px 40px 0 0; 
+            border: 3px solid #ddd; 
+            flex-shrink: 0; 
+            box-sizing: border-box;
+        }
+        .col-btn { 
+            background: transparent; 
+            border: 1px solid #ddd; 
+            border-radius: 50%; 
+            width: 38px; 
+            height: 38px; 
+            font-size: 1.4rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: background 0.2s; 
+            -webkit-tap-highlight-color: transparent; 
+            outline: none; 
+        }
+        .col-btn:active { background: #e7f3ff; border-color: #0084ff; color: #0084ff; transform: scale(0.95); }
+
+        body.typing-mode #main-footer { 
+            background: rgba(0, 0, 0, 0.95); 
+            height: 100%; 
+            top: 0; 
+            justify-content: flex-start;
+            padding-top: 60px;
+            border: none;
+            z-index: 8000;
+        }
+        body.typing-mode .footer-search-area { width: 90%; max-width: 800px; flex-direction: column; }
+        body.typing-mode #search-box { width: 100%; max-width: 800px; }
+        body.typing-mode #col-control-box { display: none !important; }
+        body.typing-mode #search-input { border-color: #0084ff; box-shadow: 0 0 25px rgba(0,132,255,0.4); }
+        body.typing-mode #suggest-list { border-color: #0084ff; }
+        body.typing-mode #main-footer .pagination { display: none !important; }
+
+        .container, #search-results-container { 
+            margin: auto; 
+            padding: 0 15px; 
+            display: grid;
+            grid-template-columns: repeat(var(--grid-cols, 1), 1fr);
+            grid-auto-rows: max-content;
+            align-items: start;
+            gap: 20px;
+            transition: max-width 0.3s ease;
+        }
+        .container.cols-1, #search-results-container.cols-1 {
+            max-width: 1000px;
+        }
+        .container:not(.cols-1), #search-results-container:not(.cols-1) {
+            max-width: 1400px;
+        }
+
+        body.typing-mode .container {
+            visibility: hidden;    
+            position: absolute;   
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            pointer-events: none; 
+        }
+        
+        .card { 
+            background: #fff; 
+            border: 1px solid #ddd; 
+            margin-bottom: 0; 
+            display: flex; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            scroll-margin-top: 100px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+            -webkit-focus-ring-color: rgba(0,0,0,0) !important;    
+        }
+
+        .container.cols-1 .card, #search-results-container.cols-1 .card { flex-direction: row; align-items: flex-start; }
+        .container:not(.cols-1) .card, #search-results-container:not(.cols-1) .card { flex-direction: column; align-items: stretch; }
+        
+        .container.cols-1 .img-link, #search-results-container.cols-1 .img-link { flex: 0 0 45%; width: 45%; aspect-ratio: 16 / 9; align-self: flex-start; }
+        .container:not(.cols-1) .img-link, #search-results-container:not(.cols-1) .img-link { flex: none; width: 100%; aspect-ratio: 16 / 9; }
+
+        .card:target, .card.target-highlight {
+            border: 3px solid #0084ff;
+            box-shadow: 0 0 20px rgba(0, 132, 255, 0.5);
+            transform: scale(1.02);
+        }
+
+        #search-results-container .card {
+            transition: all 0.2s ease-out; 
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #search-results-container .card:active {
+            transform: scale(1.03) !important;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .img-link { background: #000; display: flex; align-items: center; justify-content: center; text-decoration: none; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+        img.thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+        
+        .content { padding: 20px; flex: 1; min-width: 0; min-height: 0; height: auto; } 
+        .timestamp { color: #0084ff; font-size: 1.1rem; margin-bottom: 8px; font-weight: bold; font-family: monospace; }
+        .text { font-size: 1.4rem; line-height: 1.4; color: #050505; word-break: break-all; overflow-wrap: break-word; }
+        
+        #search-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9000; display: none; justify-content: center; }
+        #search-dialog { background: #f0f2f5; width: 100%; max-width: 1000px; height: 100%; display: flex; flex-direction: column; }
+        #search-results-container { flex: 1; overflow-y: auto; padding: 20px; }
+        #search-footer-internal { background: #fff; border-top: 1px solid #ddd; display: flex; flex-direction: column; align-items: center; padding: 15px 10px; gap: 10px; flex-shrink: 0; }
+        #search-res-count { font-weight: bold; color: #0084ff; }
+        
+        .pagination { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+        .page-link { text-decoration: none; color: #333; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; font-weight: bold; cursor: pointer; min-width: 35px; text-align: center; font-size: 0.9rem; }
+        .page-link.active { background: #0084ff; color: #fff; border-color: #0084ff; }
+        .dots { padding: 8px 12px; color: #888; font-weight: bold; }
+        
+        @media (max-width: 768px) { 
+            body { padding-top: 70px; padding-bottom: 160px; }
+            .container.cols-1 .card, #search-results-container.cols-1 .card { flex-direction: column; } 
+            .container.cols-1 .img-link, #search-results-container.cols-1 .img-link { flex: none; width: 100%; aspect-ratio: 16 / 9; }
+            .text { font-size: 1.8rem; }
+        }
+    </style>
+    <script src="js/data.js"></script>
+</head>
+<body>
+    <div id="search-overlay" onclick="if(event.target===this) history.back()">
+        <div id="search-dialog">
+            <div id="search-results-container"></div>
+            <div id="search-footer-internal">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; max-width: 900px; padding: 0 10px; box-sizing: border-box;">
+                    <div id="search-res-count"></div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <button onclick="SearchColApp.changeCols(-1)" class="col-btn" style="width: 30px; height: 30px; font-size: 1.2rem;" title="列を減らす">-</button>
+                        <button onclick="SearchColApp.changeCols(1)" class="col-btn" style="width: 30px; height: 30px; font-size: 1.2rem;" title="列を増やす">+</button>
+                    </div>
+                </div>
+                <div id="search-pagination-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <header id="main-header">
+        <div class="header-title">__MOVE2IMAGE_TITLE__</div>
+    </header>
+
+    <div class="container cols-1" id="card-container"></div>
+
+    <footer id="main-footer">
+        <div class="footer-search-area">
+            <div id="search-box">
+                <input type="text" id="search-input" placeholder="検索ワードを入力して確定..." 
+                       onkeypress="if(event.key==='Enter' && SuggestApp.currentSuggestIndex === -1) SearchApp.doSearch()" autocomplete="off">
+                <div id="suggest-list"></div>
+            </div>
+            <div id="col-control-box">
+                <button onclick="ColApp.changeCols(-1)" class="col-btn" title="列を減らす">-</button>
+                <button onclick="ColApp.changeCols(1)" class="col-btn" title="列を増やす">+</button>
+            </div>
+        </div>
+        <div class="pagination" id="main-pagination"></div>
+    </footer>
+
+    <script>
+        const BASE_TITLE = __MOVE2IMAGE_TITLE_JSON__;
+
+        const SUGGEST_STORAGE_KEY = (() => {
+            const p = window.location.pathname;
+            const base = p.substring(0, p.lastIndexOf('/'));
+            return 'search_history_' + (base || 'root');
+        })();
+
+        const escapeHtml = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+        const flattenAllData = (raw) => {
+            if (!Array.isArray(raw)) return [];
+            const out = [];
+            for (const entry of raw) {
+                if (entry && Array.isArray(entry.cards)) {
+                    const parentDir = String(entry.parentDir || '').replace(/^\/+|\/+$/g, '');
+                    for (const card of entry.cards) {
+                        const padId = String(card.id ?? '').padStart(6, '0');
+                        out.push({
+                            ...card,
+                            id: padId,
+                            parentDir,
+                            img: card.img
+                                ? String(card.img).replace(/^\/+/, '')
+                                : `scenes/${parentDir}/${padId}/image.webp`,
+                        });
+                    }
+                } else if (entry && entry.id !== undefined) {
+                    const padId = String(entry.id).padStart(6, '0');
+                    const img = String(entry.img || '').replace(/^\/+/, '');
+                    const parts = img.split('/');
+                    const parentDir = parts[0] === 'scenes' && parts.length > 1 ? parts[1] : '';
+                    out.push({ ...entry, id: padId, parentDir, img });
+                }
+            }
+            return out;
+        };
+
+        const PageApp = (() => {
+            const getData = () => (typeof allData !== 'undefined') ? flattenAllData(allData) : [];
+
+            const getTotalPages = () => {
+                const data = getData();
+                if (data.length === 0) return 1;
+                return Math.max(1, ...data.map(d => Number(d.page) || 1));
+            };
+
+            const getPageFromUrl = () => {
+                const params = new URLSearchParams(window.location.search);
+                const p = parseInt(params.get('page'), 10);
+                return Number.isFinite(p) && p >= 1 ? p : 1;
+            };
+
+            const getScrollKey = () => window.location.pathname + '?page=' + getPageFromUrl() + '_scroll';
+
+            return {
+                currentPage: 1,
+                getData,
+                getTotalPages,
+                getPageFromUrl,
+                getScrollKey,
+
+                renderPage: function(page, options = {}) {
+                    const { updateUrl = true, push = false, scrollTop = false, targetHash = '' } = options;
+                    const data = getData();
+                    const totalPages = getTotalPages();
+                    const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+                    this.currentPage = safePage;
+
+                    if (updateUrl) {
+                        const url = '?page=' + safePage + (targetHash || '');
+                        if (push) {
+                            history.pushState({ mode: 'page', page: safePage }, '', url);
+                        } else {
+                            history.replaceState({ mode: 'page', page: safePage }, '', url);
+                        }
+                    }
+
+                    document.title = BASE_TITLE + ' - P.' + safePage;
+
+                    const container = document.getElementById('card-container');
+                    const items = data.filter(d => (Number(d.page) || 1) === safePage);
+
+                    container.innerHTML = items.map(d => {
+                        const padId = String(d.id).padStart(6, '0');
+                        const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
+                        const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
+                        const domId = (d.parentDir ? d.parentDir + '-' : '') + padId;
+                        const imgSrc = d.img || '';
+                        const startText = d.startTime || '';
+                        const endText = d.endTime || '';
+                        const timeText = (startText && endText) ? `${startText} - ${endText}` : (startText || endText || d.time || '');
+                        const bodyText = d.text || '';
+                        return (
+                            '<div class="card" id="card-' + escapeHtml(domId) + '">' +
+                                '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="if(window.innerWidth > 768){ window.open(\'' + escapeHtml(zoomUrl) + '\', \'_blank\'); return false; }">' +
+                                    '<img src="' + escapeHtml(imgSrc) + '" class="thumb" loading="lazy">' +
+                                '</a>' +
+                                '<div class="content">' +
+                                    '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
+                                    '<div class="text">' + escapeHtml(bodyText) + '</div>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join('');
+
+                    this.renderPagination(safePage, totalPages);
+
+                    if (targetHash) {
+                        this.scrollToHash(targetHash);
+                    } else if (scrollTop) {
+                        window.scrollTo({ top: 0, behavior: 'instant' });
+                        ScrollService.lastScrollY = 0;
+                    }
+                },
+
+                renderPagination: function(page, totalPages) {
+                    const el = document.getElementById('main-pagination');
+                    if (!el) return;
+
+                    let html = '';
+                    const win = 5;
+                    const start = Math.max(1, page - win);
+                    const end = Math.min(totalPages, page + win);
+
+                    if (start > 1) {
+                        html += '<a href="?page=1" class="page-link" onclick="return PageApp.goToPage(1);">1</a>';
+                        if (start > 2) html += '<span class="dots">..</span>';
+                    }
+                    for (let i = start; i <= end; i++) {
+                        const active = (i === page) ? ' active' : '';
+                        html += '<a href="?page=' + i + '" class="page-link' + active + '" onclick="return PageApp.goToPage(' + i + ');">' + i + '</a>';
+                    }
+                    if (end < totalPages) {
+                        if (end < totalPages - 1) html += '<span class="dots">..</span>';
+                        html += '<a href="?page=' + totalPages + '" class="page-link" onclick="return PageApp.goToPage(' + totalPages + ');">' + totalPages + '</a>';
+                    }
+                    el.innerHTML = html;
+                },
+
+                goToPage: function(page) {
+                    ScrollService.setScrollPosiToSStorage(window.scrollY);
+                    this.renderPage(page, { updateUrl: true, push: true, scrollTop: true });
+                    return false;
+                },
+
+                scrollToHash: function(hash) {
+                    const id = hash.replace(/^#/, '');
+                    if (!id) return;
+                    document.querySelectorAll('.card.target-highlight').forEach(el => el.classList.remove('target-highlight'));
+                    setTimeout(() => {
+                        const targetEl = document.getElementById(id);
+                        if (targetEl) {
+                            targetEl.classList.add('target-highlight');
+                            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 50);
+                }
+            };
+        })();
+
+        const ColApp = (() => {
+            const STORAGE_KEY = 'storyboard_grid_cols';
+            return {
+                cols: 1,
+                init: function() {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        this.cols = parseInt(saved, 10) || 1;
+                    }
+                    this.applyCols(this.cols);
+                },
+                changeCols: function(delta) {
+                    ScrollService.lockUntil = Date.now() + 800;
+                    let newCols = this.cols + delta;
+                    if (newCols < 1) newCols = 1;
+                    if (newCols > 10) newCols = 10;
+                    this.cols = newCols;
+                    localStorage.setItem(STORAGE_KEY, this.cols);
+                    this.applyCols(this.cols);
+                },
+                applyCols: function(cols) {
+                    const container = document.querySelector('.container');
+                    if (container) {
+                        container.style.setProperty('--grid-cols', cols);
+                        for (let i = 1; i <= 10; i++) {
+                            container.classList.remove('cols-' + i);
+                        }
+                        container.classList.add('cols-' + cols);
+                    }
+                }
+            };
+        })();
+
+        const SearchColApp = (() => {
+            const STORAGE_KEY = 'storyboard_search_grid_cols';
+            return {
+                cols: 2,
+                init: function() {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        this.cols = Math.max(2, parseInt(saved, 10) || 2);
+                    } else {
+                        this.cols = 2;
+                    }
+                    this.applyCols(this.cols);
+                },
+                changeCols: function(delta) {
+                    let newCols = this.cols + delta;
+                    if (newCols < 2) newCols = 2;
+                    if (newCols > 10) newCols = 10;
+                    this.cols = newCols;
+                    localStorage.setItem(STORAGE_KEY, this.cols);
+                    this.applyCols(this.cols);
+                },
+                applyCols: function(cols) {
+                    const container = document.getElementById('search-results-container');
+                    if (container) {
+                        container.style.setProperty('--grid-cols', cols);
+                        for (let i = 1; i <= 10; i++) {
+                            container.classList.remove('cols-' + i);
+                        }
+                        container.classList.add('cols-' + cols);
+                    }
+                }
+            };
+        })();
+
+        const ScrollService = (() => {
+            let isRunning = false;
+
+            return {
+                lastScrollY: 0,
+                isProcessingScroll: true,
+                lockUntil: 0,
+
+                getScrollPosiFromSStorage: function() {
+                    return sessionStorage.getItem(PageApp.getScrollKey());
+                },
+                setScrollPosiToSStorage: function(scrollYPosi) {
+                    sessionStorage.setItem(PageApp.getScrollKey(), scrollYPosi);
+                },
+                scrollInOpenPage: function() {
+                    const pos = parseFloat(ScrollService.getScrollPosiFromSStorage());
+                    if (!Number.isNaN(pos)) {
+                        window.scrollTo({ top: pos, behavior: 'instant' });
+                    }
+                },
+                handleScroll: function() {
+                    const searchOverlay = document.getElementById('search-overlay');
+                    const isSearchOpen = searchOverlay && searchOverlay.style.display === 'flex';
+
+                    if (
+                        isRunning
+                        || !ScrollService.isProcessingScroll
+                        || document.body.classList.contains('typing-mode')
+                        || isSearchOpen
+                        || Date.now() < ScrollService.lockUntil
+                    ) {
+                        return;
+                    }
+
+                    isRunning = true;
+
+                    window.requestAnimationFrame(() => {
+                        try {
+                            const header = document.getElementById('main-header');
+                            const footer = document.getElementById('main-footer');
+                            const curY = window.scrollY;
+                            const diff = curY - ScrollService.lastScrollY;
+
+                            if (curY <= 50) {
+                                header.classList.remove('header-hidden');
+                                footer.classList.remove('footer-hidden');
+                                ScrollService.lastScrollY = curY;
+                            } else if (diff > 20) {
+                                header.classList.remove('header-hidden');
+                                footer.classList.add('footer-hidden');
+                                ScrollService.lastScrollY = curY;
+                            } else if (diff <= -20) {
+                                header.classList.add('header-hidden');
+                                footer.classList.remove('footer-hidden');
+                                ScrollService.lastScrollY = curY;
+                            }
+                        } finally {
+                            isRunning = false;
+                        }
+                    });
+                }
+            };
+        })();
+
+        window.addEventListener('scroll', ScrollService.handleScroll, true);
+
+        const SuggestApp = (() => {
+            return {
+                currentSuggestIndex: -1,
+
+                getSuggestHistory: function() {
+                    try {
+                        const data = localStorage.getItem(SUGGEST_STORAGE_KEY);
+                        return data ? JSON.parse(data) : [];
+                    } catch (e) { return []; }
+                },
+                updateSuggest: function() {
+                    const input = document.getElementById('search-input');
+                    const suggestList = document.getElementById('suggest-list');
+                    if (!input || !suggestList) return;
+                    const query = input.value.trim().toLowerCase();
+                    const suggestHistory = SuggestApp.getSuggestHistory();
+                    const filtered = (query === "")
+                        ? suggestHistory.slice(0, 5)
+                        : suggestHistory.filter(item => item.toLowerCase().includes(query)).slice(0, 5);
+
+                    SuggestApp.currentSuggestIndex = -1;
+
+                    if (filtered.length > 0) {
+                        suggestList.innerHTML = filtered.map((item, idx) =>
+                            '<div class="suggest-item" id="suggest-item-' + idx + '" onmousedown="SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')">' + escapeHtml(item) + '</div>'
+                        ).join('');
+                    } else {
+                        suggestList.innerHTML = '';
+                    }
+                },
+                updateSuggestSelection: function(items) {
+                    for (let i = 0; i < items.length; i++) {
+                        if (i === SuggestApp.currentSuggestIndex) {
+                            items[i].classList.add('selected');
+                            document.getElementById('search-input').value = items[i].innerText;
+                            continue;
+                        }
+                        items[i].classList.remove('selected');
+                    }
+                },
+            };
+        })();
+
+        window.addEventListener('scroll', () => {
+            if (document.body.classList.contains('typing-mode')) return;
+            ScrollService.setScrollPosiToSStorage(window.scrollY);
+        }, { passive: true });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            ColApp.init();
+            SearchColApp.init();
+
+            const initialPage = PageApp.getPageFromUrl();
+            PageApp.renderPage(initialPage, {
+                updateUrl: false,
+                targetHash: window.location.hash
+            });
+
+            const navType = window.performance.getEntriesByType("navigation")[0]?.type;
+            const savedPos = ScrollService.getScrollPosiFromSStorage();
+            if (!window.location.hash && navType === 'back_forward' && savedPos) {
+                setTimeout(() => {
+                    ScrollService.scrollInOpenPage();
+                }, 50);
+            }
+
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('focus', SearchApp.enterSearchMode);
+            searchInput.addEventListener('click', SearchApp.enterSearchMode);
+            searchInput.addEventListener('input', SuggestApp.updateSuggest);
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                const isSearchRes = document.getElementById('search-overlay').style.display === 'flex';
+                const isTyping = document.body.classList.contains('typing-mode');
+                if (!isSearchRes && !isTyping) return;
+                e.preventDefault();
+                if (document.activeElement === searchInput) {
+                    searchInput.blur();
+                }
+                history.back();
+            });
+
+            document.getElementById('main-footer').addEventListener('mousedown', (e) => {
+                if (!document.body.classList.contains('typing-mode')) return;
+                if (e.target !== e.currentTarget) return;
+                history.back();
+            });
+
+            searchInput.addEventListener('keydown', (e) => {
+                const keySignal = e.key;
+                if (keySignal !== 'ArrowDown' && keySignal !== 'ArrowUp' && keySignal !== 'Enter') return;
+                const suggestList = document.getElementById('suggest-list');
+                const items = suggestList.getElementsByClassName('suggest-item');
+                const currentSuggestIndex = SuggestApp.currentSuggestIndex;
+                if (items.length <= 0) return;
+                switch (keySignal) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        SuggestApp.currentSuggestIndex = (currentSuggestIndex + 1) % items.length;
+                        SuggestApp.updateSuggestSelection(items);
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        SuggestApp.currentSuggestIndex = (currentSuggestIndex - 1 + items.length) % items.length;
+                        SuggestApp.updateSuggestSelection(items);
+                        break;
+                    case 'Enter':
+                        if (currentSuggestIndex < 0) break;
+                        e.preventDefault();
+                        SearchApp.applySuggest(items[currentSuggestIndex].innerText);
+                        break;
+                }
+            });
+
+            window.addEventListener('popstate', () => {
+                ScrollService.isProcessingScroll = false;
+                const isTyping = document.body.classList.contains('typing-mode');
+                const overlay = document.getElementById('search-overlay');
+                const isOverlayVisible = overlay && overlay.style.display === 'flex';
+
+                if (isTyping || isOverlayVisible) {
+                    SearchApp.exitSearchMode();
+                    const savedPos = ScrollService.getScrollPosiFromSStorage();
+                    if (savedPos) {
+                        setTimeout(() => {
+                            ScrollService.scrollInOpenPage();
+                        }, 50);
+                    }
+                } else {
+                    const urlPage = PageApp.getPageFromUrl();
+                    if (urlPage !== PageApp.currentPage) {
+                        PageApp.renderPage(urlPage, { updateUrl: false, targetHash: window.location.hash });
+                    } else if (window.location.hash) {
+                        PageApp.scrollToHash(window.location.hash);
+                    }
+                }
+                setTimeout(() => {
+                    ScrollService.isProcessingScroll = true;
+                    ScrollService.lastScrollY = window.scrollY;
+                }, 100);
+            });
+        });
+
+        const SearchApp = (() => {
+            const saveSuggestHistory = (query) => {
+                if (!query || query.length < 1) return;
+                let suggestHistory = SuggestApp.getSuggestHistory();
+                suggestHistory = [query, ...suggestHistory.filter(item => item !== query)];
+                localStorage.setItem(SUGGEST_STORAGE_KEY, JSON.stringify(suggestHistory.slice(0, 50)));
+            };
+
+            return {
+                currentQuery: '',
+                currentPage: 1,
+
+                doSearch: function() {
+                    const input = document.getElementById('search-input');
+                    const q = input.value.trim();
+                    if (!q) return;
+                    input.blur();
+                    saveSuggestHistory(q);
+                    history.replaceState({ mode: 'search_res', query: q }, "");
+                    SearchApp.renderSearch(q, 1);
+                },
+                applySuggest: function(word) {
+                    const input = document.getElementById('search-input');
+                    input.value = word;
+                    SearchApp.doSearch();
+                },
+                enterSearchMode: function() {
+                    if (document.body.classList.contains('typing-mode')) return;
+                    const curScrollY = window.scrollY;
+                    ScrollService.lastScrollY = curScrollY;
+                    ScrollService.setScrollPosiToSStorage(curScrollY);
+                    document.body.classList.add('typing-mode');
+                    document.getElementById('main-header').style.display = 'none';
+                    history.pushState({ mode: 'typing' }, "");
+                    SuggestApp.updateSuggest();
+                },
+                exitSearchMode: function() {
+                    document.body.classList.remove('typing-mode');
+                    const container = document.querySelector('.container');
+                    if (container) {
+                        container.style.visibility = 'visible';
+                        container.style.position = 'static';
+                    }
+                    const header = document.getElementById('main-header');
+                    if (header) header.style.display = 'flex';
+                    const overlay = document.getElementById('search-overlay');
+                    if (overlay) overlay.style.display = 'none';
+
+                    document.body.style.overflow = 'auto';
+                    document.body.style.height = '';
+
+                    const input = document.getElementById('search-input');
+                    if (input) {
+                        input.value = '';
+                        input.blur();
+                        document.body.focus();
+                    }
+
+                    SuggestApp.updateSuggest();
+                },
+                renderSearch: function(query, page) {
+                    this.currentQuery = query;
+                    this.currentPage = page;
+
+                    const overlay = document.getElementById('search-overlay');
+                    const container = document.getElementById('search-results-container');
+                    const resCount = document.getElementById('search-res-count');
+                    const paginationBox = document.getElementById('search-pagination-box');
+                    const data = PageApp.getData();
+                    if (data.length === 0) return;
+
+                    const cols = SearchColApp.cols || 2;
+                    container.style.setProperty('--grid-cols', cols);
+                    for (let i = 1; i <= 10; i++) {
+                        container.classList.remove('cols-' + i);
+                    }
+                    container.classList.add('cols-' + cols);
+
+                    const hits = data.filter(d => String(d.text || '').toLowerCase().includes(query.toLowerCase()));
+                    const perPage = 15;
+                    const totalSearchPages = Math.ceil(hits.length / perPage);
+                    const startIdx = (page - 1) * perPage;
+                    const pagedHits = hits.slice(startIdx, startIdx + perPage);
+
+                    resCount.innerText = '「' + query + '」の検索結果: ' + hits.length + '件';
+                    const regex = new RegExp('(' + escapeRegExp(query) + ')', 'gi');
+                    container.innerHTML = pagedHits.map(d => {
+                        const hText = escapeHtml(d.text || '').replace(regex, '<b style="color:#0084ff">$1</b>');
+                        const padId = String(d.id).padStart(6, '0');
+                        const domId = (d.parentDir ? d.parentDir + '-' : '') + padId;
+                        const targetPage = Number(d.page) || 1;
+                        const timeLabel = d.startTime || d.time || '';
+                        return (
+                            '<div class="card" style="cursor:pointer" onclick="SearchApp.closeSearchBeforeNav(' + targetPage + ', \'#card-' + escapeHtml(domId) + '\')">' +
+                                '<div class="img-link"><img src="' + escapeHtml(d.img || '') + '" class="thumb" loading="lazy"></div>' +
+                                '<div class="content">' +
+                                    '<div class="timestamp">PAGE ' + targetPage + ' | ' + escapeHtml(timeLabel) + '</div>' +
+                                    '<div class="text">' + hText + '</div>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join('');
+
+                    let sNav = '<div class="pagination">';
+                    const win = 3;
+                    const start = Math.max(1, page - win);
+                    const end = Math.min(totalSearchPages, page + win);
+
+                    if (totalSearchPages > 1) {
+                        const safeQ = query.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                        if (start > 1) {
+                            sNav += '<a onclick="SearchApp.renderSearch(\'' + safeQ + '\', 1)" class="page-link">1</a>';
+                            if (start > 2) sNav += '<span class="dots">..</span>';
+                        }
+                        for (let i = start; i <= end; i++) {
+                            const active = (i === page) ? 'active' : '';
+                            sNav += '<a onclick="SearchApp.renderSearch(\'' + safeQ + '\', ' + i + ')" class="page-link ' + active + '">' + i + '</a>';
+                        }
+                        if (end < totalSearchPages) {
+                            if (end < totalSearchPages - 1) sNav += '<span class="dots">..</span>';
+                            sNav += '<a onclick="SearchApp.renderSearch(\'' + safeQ + '\', ' + totalSearchPages + ')" class="page-link">' + totalSearchPages + '</a>';
+                        }
+                    }
+                    sNav += '</div>';
+
+                    overlay.style.display = 'flex';
+                    paginationBox.innerHTML = sNav;
+                    document.body.style.overflow = 'hidden';
+                    container.scrollTop = 0;
+                },
+                closeSearchBeforeNav: function(targetPage, hash) {
+                    history.back();
+                    setTimeout(() => {
+                        SearchApp.exitSearchMode();
+                        PageApp.renderPage(targetPage, {
+                            updateUrl: true,
+                            push: false,
+                            targetHash: hash
+                        });
+                    }, 100);
+                },
+            };
+        })();
+    </script>
+</body>
+</html>

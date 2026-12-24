@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拡大表示</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; overflow: auto; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .zoom-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    </style>
+    <script src="../js/data.js"></script>
+</head>
+<body onclick="closeOrBack();">
+    <img id="zoom-img" class="zoom-img" alt="Zoomed Image">
+    <script>
+        function closeOrBack() {
+            if (window.history.length <= 1) {
+                window.close();
+                return;
+            }
+            window.history.back();
+        }
+        window.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape') return;
+            e.preventDefault();
+            closeOrBack();
+        });
+
+        const flattenAllData = (raw) => {
+            if (!Array.isArray(raw)) return [];
+            const out = [];
+            for (const entry of raw) {
+                if (entry && Array.isArray(entry.cards)) {
+                    const parentDir = String(entry.parentDir || '').replace(/^\/+|\/+$/g, '');
+                    for (const card of entry.cards) {
+                        const padId = String(card.id ?? '').padStart(6, '0');
+                        out.push({
+                            ...card,
+                            id: padId,
+                            parentDir,
+                            img: card.img
+                                ? String(card.img).replace(/^\/+/, '')
+                                : `scenes/${parentDir}/${padId}/image.webp`,
+                        });
+                    }
+                } else if (entry && entry.id !== undefined) {
+                    const padId = String(entry.id).padStart(6, '0');
+                    const img = String(entry.img || '').replace(/^\/+/, '');
+                    const parts = img.split('/');
+                    const parentDir = parts[0] === 'scenes' && parts.length > 1 ? parts[1] : '';
+                    out.push({ ...entry, id: padId, parentDir, img });
+                }
+            }
+            return out;
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedScene = String(params.get('scene') || '').replace(/^\/+|\/+$/g, '');
+        const requestedId = String(params.get('id') || '').padStart(6, '0');
+        const data = (typeof allData !== 'undefined') ? flattenAllData(allData) : [];
+
+        const item =
+            (requestedScene && data.find(d => d.parentDir === requestedScene && d.id === requestedId)) ||
+            data.find(d => d.id === requestedId);
+
+        if (item && item.img) {
+            const cleanImg = String(item.img).replace(/^\/+/, '');
+            document.getElementById('zoom-img').src = '../' + cleanImg;
+            document.title = '拡大表示 - ' + cleanImg.replace(/^scenes\//, '');
+        }
+    </script>
+</body>
+</html>
