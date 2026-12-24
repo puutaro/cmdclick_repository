@@ -593,6 +593,7 @@
                 updateUrl: false,
                 targetHash: window.location.hash
             });
+            history.replaceState({ mode: 'page', page: initialPage }, '', window.location.href);
 
             const navType = window.performance.getEntriesByType("navigation")[0]?.type;
             const savedPos = ScrollService.getScrollPosiFromSStorage();
@@ -652,35 +653,52 @@
                 }
             });
 
-            window.addEventListener('popstate', () => {
+            window.addEventListener('popstate', (e) => {
                 ScrollService.isProcessingScroll = false;
                 const isTyping = document.body.classList.contains('typing-mode');
                 const overlay = document.getElementById('search-overlay');
                 const isOverlayVisible = overlay && overlay.style.display === 'flex';
 
                 if (isTyping || isOverlayVisible) {
+                    const nav = pendingSearchNav;
+                    pendingSearchNav = null;
                     SearchApp.exitSearchMode();
-                    const savedPos = ScrollService.getScrollPosiFromSStorage();
-                    if (savedPos) {
-                        setTimeout(() => {
-                            ScrollService.scrollInOpenPage();
-                        }, 50);
+
+                    if (nav) {
+                        // [P.2, search_res] -> back で [P.2] に戻ったあと、P.5 を push して [P.2, P.5] にする
+                        PageApp.renderPage(nav.targetPage, {
+                            updateUrl: true,
+                            push: true,
+                            scrollTop: true,
+                            targetHash: nav.hash
+                        });
+                    } else {
+                        const savedPos = ScrollService.getScrollPosiFromSStorage();
+                        if (savedPos) {
+                            setTimeout(() => ScrollService.scrollInOpenPage(), 50);
+                        }
                     }
                 } else {
-                    const urlPage = PageApp.getPageFromUrl();
+                    const statePage = e.state && e.state.mode === 'page' ? e.state.page : null;
+                    const urlPage = statePage || PageApp.getPageFromUrl();
                     if (urlPage !== PageApp.currentPage) {
-                        PageApp.renderPage(urlPage, { updateUrl: false, targetHash: window.location.hash });
+                        PageApp.renderPage(urlPage, {
+                            updateUrl: false,
+                            targetHash: window.location.hash
+                        });
                     } else if (window.location.hash) {
                         PageApp.scrollToHash(window.location.hash);
                     }
                 }
+
                 setTimeout(() => {
                     ScrollService.isProcessingScroll = true;
                     ScrollService.lastScrollY = window.scrollY;
                 }, 100);
-            });
+        });
         });
 
+        let pendingSearchNav = null;
         const SearchApp = (() => {
             const saveSuggestHistory = (query) => {
                 if (!query || query.length < 1) return;
@@ -823,15 +841,8 @@
                     container.scrollTop = 0;
                 },
                 closeSearchBeforeNav: function(targetPage, hash) {
+                    pendingSearchNav = { targetPage, hash };
                     history.back();
-                    setTimeout(() => {
-                        SearchApp.exitSearchMode();
-                        PageApp.renderPage(targetPage, {
-                            updateUrl: true,
-                            push: false,
-                            targetHash: hash
-                        });
-                    }, 100);
                 },
             };
         })();
