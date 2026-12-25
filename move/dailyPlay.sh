@@ -20,7 +20,7 @@ scriptFileName=dailyPlay.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=build_videoIdsjs
+mode=launch
 ### CMD_VARIABLE_SECTION_END
 
 
@@ -31,10 +31,14 @@ readonly CUR_DIR_PATH=$(dirname "${0}")
 readonly FANNEL_DIR_PATH="${CUR_DIR_PATH}/dailyPlayDir"
 readonly PLAY_URL_PATH="${FANNEL_DIR_PATH}/txt/videoUrls.txt"
 readonly PLAY_URL_JS_PATH="${FANNEL_DIR_PATH}/js/videoIds.js"
-readonly META_CACHE_PATH="${FANNEL_DIR_PATH}/cache/videoMeta.jsonl"
 readonly PORT=8000
 readonly PID_FILE="${FANNEL_DIR_PATH}/pid/.server.pid"
 readonly MAX_JOBS=10
+
+if [ -f "${HOME}/venv/bin/activate" ]; then
+	# shellcheck disable=SC1091
+	source "${HOME}/venv/bin/activate"
+fi
 
 sort_and_uniq(){
 	cat "${PLAY_URL_PATH}" \
@@ -55,17 +59,25 @@ format_hms(){
 
 fetch_meta_with_ytdlp(){
 	local video_id="$1"
+	local err_file="$2"
 	local url="https://www.dailymotion.com/video/${video_id}"
-	local raw title duration_sec hms
+	local title duration_sec hms
 
-	raw=$(yt-dlp --no-warnings --no-playlist --skip-download \
-		--print "%(title)s\t%(duration)s" \
-		"${url}" 2>/dev/null | head -n 1)
+	{
+		IFS= read -r title
+		IFS= read -r duration_sec
+	} < <(yt-dlp --no-warnings --no-playlist --skip-download \
+		--print "%(title)s" \
+		--print "%(duration)s" \
+		"${url}" 2>>"${err_file}")
 
-	title=$(printf '%s' "${raw}" | cut -f1)
-	duration_sec=$(printf '%s' "${raw}" | cut -f2)
+	# 念のため末尾に \t数字 が残っていた場合の保険
+	if [ -z "${duration_sec}" ] && [[ "${title}" =~ ^(.*)\\t([0-9]+(\.[0-9]+)?)$ ]]; then
+		title="${BASH_REMATCH[1]}"
+		duration_sec="${BASH_REMATCH[2]}"
+	fi
 
-	if [ -z "${title}" ]; then
+	if [ -z "${title}" ] || [ "${title}" = "NA" ]; then
 		title="${video_id}"
 	fi
 	if ! [[ "${duration_sec}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
@@ -85,76 +97,63 @@ wait_for_slot(){
 }
 
 build_video_ids_js(){
-	mkdir -p "$(dirname "${PLAY_URL_JS_PATH}")" "$(dirname "${META_CACHE_PATH}")"
-	touch "${META_CACHE_PATH}"
+	if ! command -v yt-dlp >/dev/null 2>&1; then
+		echo "yt-dlp が見つかりません。" >&2
+		return 1
+	fi
+	if ! command -v jq >/dev/null 2>&1; then
+		echo "jq が見つかりません。" >&2
+		return 1
+	fi
+
+	mkdir -p "$(dirname "${PLAY_URL_JS_PATH}")"
 
 	local work_dir
-	work_dir=$(mktemp -d "${FANNEL_DIR_PATH}/cache/.build.XXXXXX")
+	work_dir=$(mktemp -d "${TMPDIR:-/tmp}/daily_build.XXXXXX")
 	trap 'rm -rf "${work_dir}"' RETURN
 
-	local cache_tsv="${work_dir}/cache.tsv"
-	local ordered_jsonl="${work_dir}/ordered.jsonl"
-	local missing_list="${work_dir}/missing.tsv"
-	local tmp_cache="${META_CACHE_PATH}.tmp.$$"
+	local err_file="${work_dir}/ytdlp.err"
 	local tmp_out="${PLAY_URL_JS_PATH}.tmp.$$"
-
-	: > "${cache_tsv}"
-	: > "${ordered_jsonl}"
-	: > "${missing_list}"
-
-	# 既存キャッシュを id -> compact JSON の TSV に変換（重複IDは先頭優先）
-	jq -rc 'select(.id != null and .id != "") | [.id, (tojson)] | @tsv' \
-		"${META_CACHE_PATH}" 2>/dev/null \
-		| awk -F'\t' '!seen[$1]++ { print $1 "\t" $2 }' > "${cache_tsv}"
+	: > "${err_file}"
 
 	local ids
-	ids=$(sort_and_uniq | sed 's/https\:\/\/www\.dailymotion\.com\/video\///g')
+	ids=$(sort_and_uniq | sed 's|https\://www\.dailymotion\.com/video/||g')
+	local ids_total=$(echo "${ids}" | wc -l)
 
 	local idx=0
-	local vid cached_json
+	local vid seq part_file
 	while IFS= read -r vid; do
 		[ -z "${vid}" ] && continue
 		idx=$((idx + 1))
-
-		cached_json=$(awk -F'\t' -v target="${vid}" '$1 == target { print $2; exit }' "${cache_tsv}")
-		if [ -n "${cached_json}" ]; then
-			printf '%06d\t%s\n' "${idx}" "${cached_json}" >> "${ordered_jsonl}"
-		else
-			printf '%06d\t%s\n' "${idx}" "${vid}" >> "${missing_list}"
-		fi
-	done <<EOF
-${ids}
-EOF
-
-	local seq vid_job part_file
-	while IFS=$'\t' read -r seq vid_job; do
-		[ -z "${vid_job}" ] && continue
+		seq=$(printf '%06d' "${idx}")
 		wait_for_slot "${MAX_JOBS}"
 
 		part_file="${work_dir}/part_${seq}.jsonl"
 		(
-			echo "Fetching metadata: ${vid_job}" >&2
-			meta_json=$(fetch_meta_with_ytdlp "${vid_job}")
+			echo "Fetching metadata [${seq}/${ids_total}]: ${vid}" >&2
+			meta_json=$(fetch_meta_with_ytdlp "${vid}" "${err_file}")
 			printf '%s\t%s\n' "${seq}" "${meta_json}" > "${part_file}"
 		) &
-	done < "${missing_list}"
+	done <<EOF
+${ids}
+EOF
 
 	wait
 
-	cat "${work_dir}"/part_*.jsonl 2>/dev/null >> "${ordered_jsonl}" || true
-
-	LC_ALL=C sort -t$'\t' -k1,1 "${ordered_jsonl}" \
-		| cut -f2- > "${tmp_cache}"
-
-	mv "${tmp_cache}" "${META_CACHE_PATH}"
-
 	{
 		printf 'window.videoIds = '
-		jq -s '.' "${META_CACHE_PATH}"
+		LC_ALL=C sort -t$'\t' -k1,1 "${work_dir}"/part_*.jsonl 2>/dev/null \
+			| cut -f2- \
+			| jq -s '.'
 		printf ';\n'
 	} > "${tmp_out}"
 
 	mv "${tmp_out}" "${PLAY_URL_JS_PATH}"
+
+	if [ -s "${err_file}" ]; then
+		echo "--- yt-dlp warnings/errors (tail) ---" >&2
+		tail -n 20 "${err_file}" >&2
+	fi
 }
 
 launch(){

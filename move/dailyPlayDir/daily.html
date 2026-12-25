@@ -34,7 +34,7 @@
       margin: 0 auto;
       padding: 12px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-columns: minmax(0, 1fr) 360px;
       gap: 12px;
       align-items: start;
     }
@@ -144,7 +144,7 @@
     .playlist-item {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       padding: 8px;
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -154,6 +154,25 @@
     .playlist-item.active {
       border-color: var(--accent);
       background: #17253b;
+    }
+
+    .item-index {
+      flex: 0 0 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background: #1d232d;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .playlist-item.active .item-index {
+      background: var(--accent);
+      color: #fff;
     }
 
     .play-btn {
@@ -185,6 +204,14 @@
       color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-duration {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
@@ -265,23 +292,69 @@
       return `https://www.dailymotion.com/video/${videoId}`;
     }
 
+    function normalizeVideoEntry(raw, idx) {
+      if (raw && typeof raw === "object") {
+        const id = extractVideoId(raw.id) || String(raw.id || "").trim();
+        const title = String(raw.title || raw.label || "").trim() || `動画 ${idx + 1}`;
+        const duration = String(raw.time || raw.duration || "").trim();
+        return {
+          id,
+          url: buildWatchUrl(id),
+          title,
+          label: title,
+          duration
+        };
+      }
+
+      const id = extractVideoId(raw) || String(raw || "").trim();
+      const title = `動画 ${idx + 1}`;
+      return {
+        id,
+        url: /^https?:\/\//.test(String(raw)) ? String(raw) : buildWatchUrl(id),
+        title,
+        label: title,
+        duration: ""
+      };
+    }
+
+    function buildSourceMetaMap() {
+      const map = new Map();
+      const sourceList = Array.isArray(window.videoIds) ? window.videoIds : [];
+      sourceList.forEach((raw, idx) => {
+        const entry = normalizeVideoEntry(raw, idx);
+        if (entry.id) {
+          map.set(entry.id, entry);
+        }
+      });
+      return map;
+    }
+
     function loadInitialPlaylist() {
+      const sourceList = Array.isArray(window.videoIds) ? window.videoIds : [];
+      const metaMap = buildSourceMetaMap();
+
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.playlist) || "null");
         if (Array.isArray(saved) && saved.length > 0) {
-          return saved;
+          return saved.map((item, idx) => {
+            const id = extractVideoId(item && item.id) || String((item && item.id) || "");
+            const meta = metaMap.get(id);
+            const title = (meta && meta.title) || (item && (item.title || item.label)) || `動画 ${idx + 1}`;
+            const duration = (meta && meta.duration) || (item && item.duration) || "";
+            return {
+              id,
+              url: (item && item.url) || buildWatchUrl(id),
+              title,
+              label: title,
+              duration
+            };
+          });
         }
       } catch (_) {}
 
-      const baseIds = Array.isArray(window.videoIds) ? window.videoIds : [];
-      return baseIds.map((raw, idx) => {
-        const id = extractVideoId(raw) || String(raw);
-        return {
-          id,
-          url: /^https?:\/\//.test(String(raw)) ? String(raw) : buildWatchUrl(id),
-          label: `動画 ${idx + 1}`
-        };
-      });
+      return sourceList
+        .map((raw, idx) => normalizeVideoEntry(raw, idx))
+        .filter((item) => item.id);
     }
 
     function savePlaylist(items) {
@@ -329,7 +402,9 @@
         playlist.unshift({
           id: lastState.videoId,
           url: lastState.url || buildWatchUrl(lastState.videoId),
-          label: "前回再生"
+          title: lastState.title || "前回再生",
+          label: lastState.title || "前回再生",
+          duration: lastState.duration || ""
         });
         currentIndex = 0;
         savePlaylist(playlist);
@@ -345,7 +420,9 @@
         return;
       }
       const savedSec = lastState && lastState.videoId === current.id ? Number(lastState.time) || 0 : 0;
-      statusText.textContent = `再生中: ${current.url} (保存位置: ${formatTime(savedSec)})`;
+      const title = current.title || current.label || current.id;
+      const durText = current.duration ? ` [${current.duration}]` : "";
+      statusText.textContent = `再生中: #${currentIndex + 1} ${title}${durText} — ${current.url} (保存位置: ${formatTime(savedSec)})`;
     }
 
     function renderPlaylist() {
@@ -356,6 +433,10 @@
         const li = document.createElement("li");
         li.className = "playlist-item" + (idx === currentIndex ? " active" : "");
 
+        const indexBadge = document.createElement("span");
+        indexBadge.className = "item-index";
+        indexBadge.textContent = String(idx + 1);
+
         const playBtn = document.createElement("button");
         playBtn.type = "button";
         playBtn.className = "play-btn";
@@ -365,7 +446,7 @@
 
         const title = document.createElement("span");
         title.className = "item-title";
-        title.textContent = `${idx + 1}. ${item.label || item.id}`;
+        title.textContent = item.title || item.label || item.id;
 
         const url = document.createElement("span");
         url.className = "item-url";
@@ -383,7 +464,16 @@
           removeAtIndex(idx);
         });
 
+        li.appendChild(indexBadge);
         li.appendChild(playBtn);
+
+        if (item.duration) {
+          const duration = document.createElement("span");
+          duration.className = "item-duration";
+          duration.textContent = item.duration;
+          li.appendChild(duration);
+        }
+
         li.appendChild(removeBtn);
         playlistEl.appendChild(li);
       });
@@ -423,6 +513,8 @@
         saveLastState({
           videoId: item.id,
           url: item.url,
+          title: item.title,
+          duration: item.duration,
           time: seekSeconds
         });
         renderPlaylist();
@@ -457,11 +549,18 @@
         return;
       }
 
+      const metaMap = buildSourceMetaMap();
+      const meta = metaMap.get(id);
       const url = /^https?:\/\//.test(raw) ? raw : buildWatchUrl(id);
+      const title = (meta && meta.title) || `動画 ${playlist.length + 1}`;
+      const duration = (meta && meta.duration) || "";
+
       playlist.push({
         id,
         url,
-        label: `動画 ${playlist.length + 1}`
+        title,
+        label: title,
+        duration
       });
       savePlaylist(playlist);
       urlInput.value = "";
@@ -496,6 +595,8 @@
         saveLastState({
           videoId: current.id,
           url: current.url,
+          title: current.title,
+          duration: current.duration,
           time
         });
       };
@@ -524,12 +625,18 @@
     renderPlaylist();
 
     const initialItem = playlist[currentIndex];
-    const initialVideo = initialItem ? initialItem.id : (Array.isArray(window.videoIds) ? window.videoIds[0] : undefined);
+    const initialVideo = initialItem
+      ? initialItem.id
+      : (Array.isArray(window.videoIds) && window.videoIds[0]
+          ? normalizeVideoEntry(window.videoIds[0], 0).id
+          : undefined);
 
     if (initialItem) {
       saveLastState({
         videoId: initialItem.id,
         url: initialItem.url,
+        title: initialItem.title,
+        duration: initialItem.duration,
         time: pendingSeekSeconds
       });
     }
@@ -560,6 +667,8 @@
             saveLastState({
               videoId: nextItem.id,
               url: nextItem.url,
+              title: nextItem.title,
+              duration: nextItem.duration,
               time: 0
             });
             renderPlaylist();
