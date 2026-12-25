@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ちびまる子ちゃん-第1期_113
-CAPTURE_DURATION=53:40:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ちびまる子ちゃん
+CAPTURE_NAME=ジュマンジ
+CAPTURE_DURATION=01:43:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/ジュマンジ
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

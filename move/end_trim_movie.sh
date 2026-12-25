@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/movie2/南くんが恋人dorama/南くんが恋人_4t3522_0000_today_043000_20261222002201_20261222_002201.mp4
-cutStartTime="03:10:00"
+srcPath=/mnt/bigvol/bigshare/娯楽/move/anime2/ちびまる子ちゃん/ちびまる子ちゃん-第1期_132_0000_today_534000_20261225022155_20261225_022155.mp4
+cutStartTime="04:25:00"
 ### CMD_VARIABLE_SECTION_END
 
 

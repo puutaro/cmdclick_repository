@@ -23,9 +23,9 @@ scriptFileName=movie_capture5.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=天下人-秀吉・家康-出世の真実2時間SP
-CAPTURE_DURATION=01:40:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/all
+CAPTURE_NAME=超変身コス∞プレイヤー
+CAPTURE_DURATION=06:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/超変身コス∞プレイヤー
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
