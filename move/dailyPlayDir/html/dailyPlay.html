@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dailymotion 連続再生</title>
+  <title>Dailymotion __PLAY_LIST_ID__</title>
   <style>
     :root {
       color-scheme: dark;
@@ -123,6 +123,7 @@
       margin: 0;
       padding: 0;
       overflow-y: auto;
+      scroll-behavior: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -227,12 +228,17 @@
   </div>
 
   <script src="https://geo.dailymotion.com/libs/player/x8lr5.js"></script>
-  <script src="./js/videoIds.js"></script>
+  <script src="../js/__VIDEO_IDS_JS__"></script>
   <script>
+    const PLAY_LIST_ID = "__PLAY_LIST_ID__";
     const STORAGE_KEYS = {
       playlist: "dm_playlist_v1",
       state: "dm_last_state_v1"
     };
+
+    function storageKey(name) {
+      return `${PLAY_LIST_ID}:${name}`;
+    }
 
     const statusText = document.getElementById("statusText");
     const countText = document.getElementById("countText");
@@ -308,7 +314,7 @@
       const metaMap = buildSourceMetaMap();
 
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.playlist) || "null");
+        const saved = JSON.parse(localStorage.getItem(storageKey(STORAGE_KEYS.playlist)) || "null");
         if (Array.isArray(saved) && saved.length > 0) {
           return saved.map((item, idx) => {
             const id = extractVideoId(item && item.id) || String((item && item.id) || "");
@@ -332,12 +338,12 @@
     }
 
     function savePlaylist(items) {
-      localStorage.setItem(STORAGE_KEYS.playlist, JSON.stringify(items));
+      localStorage.setItem(storageKey(STORAGE_KEYS.playlist), JSON.stringify(items));
     }
 
     function loadLastState() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.state) || "null");
+        return JSON.parse(localStorage.getItem(storageKey(STORAGE_KEYS.state)) || "null");
       } catch (_) {
         return null;
       }
@@ -350,7 +356,7 @@
         ...partial,
         updatedAt: Date.now()
       };
-      localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(next));
+      localStorage.setItem(storageKey(STORAGE_KEYS.state), JSON.stringify(next));
       updateStatusDisplay();
     }
 
@@ -399,7 +405,24 @@
       statusText.textContent = `再生中: #${currentIndex + 1} ${title}${durText} — ${current.url} (保存位置: ${formatTime(savedSec)})`;
     }
 
-    function renderPlaylist() {
+    function scrollActiveIntoView(alignCenter = true) {
+      const activeEl = playlistEl.querySelector(".playlist-item.active");
+      if (!activeEl) return;
+
+      const listRect = playlistEl.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      const currentTop = playlistEl.scrollTop;
+      const offsetWithinList = itemRect.top - listRect.top + currentTop;
+
+      const targetTop = alignCenter
+        ? offsetWithinList - (playlistEl.clientHeight - activeEl.clientHeight) / 2
+        : offsetWithinList;
+
+      const maxScroll = Math.max(0, playlistEl.scrollHeight - playlistEl.clientHeight);
+      playlistEl.scrollTop = Math.max(0, Math.min(maxScroll, targetTop));
+    }
+
+    function renderPlaylist(shouldScroll = false) {
       playlistEl.innerHTML = "";
       countText.textContent = `${playlist.length}件`;
 
@@ -443,6 +466,12 @@
       });
 
       updateStatusDisplay();
+
+      if (shouldScroll) {
+        requestAnimationFrame(() => {
+          scrollActiveIntoView(true);
+        });
+      }
     }
 
     async function seekPlayer(seconds) {
@@ -481,7 +510,7 @@
           duration: item.duration,
           time: seekSeconds
         });
-        renderPlaylist();
+        renderPlaylist(true);
 
         if (seekSeconds > 0) {
           await seekPlayer(seekSeconds);
@@ -504,11 +533,12 @@
         } else {
           await playAtIndex(idx, sec);
         }
+        scrollActiveIntoView(true);
       }
     });
 
     clearHistoryBtn.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEYS.state);
+      localStorage.removeItem(storageKey(STORAGE_KEYS.state));
       pendingSeekSeconds = 0;
       updateStatusDisplay();
     });
@@ -548,7 +578,11 @@
       }, 3000);
     }
 
-    renderPlaylist();
+    renderPlaylist(true);
+
+    window.addEventListener("load", () => {
+      scrollActiveIntoView(true);
+    });
 
     const initialItem = playlist[currentIndex];
     const initialVideo = initialItem
@@ -597,7 +631,7 @@
               duration: nextItem.duration,
               time: 0
             });
-            renderPlaylist();
+            renderPlaylist(true);
           } else {
             console.log("すべての動画を再生しました。");
           }
