@@ -26,7 +26,6 @@ mode=launch
 
 ### Please write bellow with shell script
 
-
 readonly CUR_DIR_PATH=$(dirname "${0}")
 readonly FANNEL_DIR_PATH="${CUR_DIR_PATH}/dailyPlayDir"
 readonly PLAY_URL_PATH="${FANNEL_DIR_PATH}/txt/videoUrls.txt"
@@ -163,7 +162,7 @@ launch(){
 	python3 -m http.server "${PORT}" &
 	echo $! > "${PID_FILE}"
 
-	local url="http://localhost:${PORT}/daily.html"
+	local url="http://127.0.0.1:${PORT}/daily.html"
 	echo "${url}"
 
 	# サーバーの立ち上がりを少し待ってからデフォルトブラウザで開く

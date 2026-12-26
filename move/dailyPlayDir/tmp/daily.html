@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dailymotion 連続再生</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --panel: #14181f;
+      --border: #262d38;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      overflow: hidden;
+      background: #000;
+      border-radius: 6px;
+    }
+
+    .status-bar {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .status-meta {
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      color: var(--text);
+      background: #1d232d;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #27303e;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .playlist-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 24px);
+    }
+
+    .playlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .playlist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #10141a;
+    }
+
+    .playlist-item.active {
+      border-color: var(--accent);
+      background: #17253b;
+    }
+
+    .item-index {
+      flex: 0 0 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background: #1d232d;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .playlist-item.active .item-index {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .play-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .play-btn:hover {
+      background: transparent;
+    }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-url {
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-duration {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main>
+      <div id="player"></div>
+      <div class="status-bar">
+        <div class="status-meta" id="statusText">初期化中...</div>
+        <div class="actions">
+          <button type="button" id="resumeBtn" class="primary">前回の位置から再開</button>
+          <button type="button" id="clearHistoryBtn">履歴クリア</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="playlist-panel">
+      <div class="playlist-header">
+        <span>再生リスト</span>
+        <span id="countText" class="status-meta">0件</span>
+      </div>
+
+      <ul class="playlist" id="playlistEl"></ul>
+    </aside>
+  </div>
+
+  <script src="https://geo.dailymotion.com/libs/player/x8lr5.js"></script>
+  <script src="./js/videoIds.js"></script>
+  <script>
+    const STORAGE_KEYS = {
+      playlist: "dm_playlist_v1",
+      state: "dm_last_state_v1"
+    };
+
+    const statusText = document.getElementById("statusText");
+    const countText = document.getElementById("countText");
+    const playlistEl = document.getElementById("playlistEl");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    function extractVideoId(input) {
+      const trimmed = (input || "").trim();
+      if (!trimmed) return null;
+
+      if (/^[a-zA-Z0-9]+$/.test(trimmed)) {
+        return trimmed;
+      }
+
+      try {
+        const u = new URL(trimmed);
+        const match = u.pathname.match(/\/(?:video|embed\/video)\/([a-zA-Z0-9]+)/);
+        if (match) return match[1];
+        if (u.hostname.includes("dai.ly")) {
+          const id = u.pathname.replace(/^\/+/, "").split("/")[0];
+          if (id) return id;
+        }
+      } catch (_) {
+        // URLとして解釈できない場合は無視
+      }
+      return null;
+    }
+
+    function buildWatchUrl(videoId) {
+      return `https://www.dailymotion.com/video/${videoId}`;
+    }
+
+    function normalizeVideoEntry(raw, idx) {
+      if (raw && typeof raw === "object") {
+        const id = extractVideoId(raw.id) || String(raw.id || "").trim();
+        const title = String(raw.title || raw.label || "").trim() || `動画 ${idx + 1}`;
+        const duration = String(raw.time || raw.duration || "").trim();
+        return {
+          id,
+          url: buildWatchUrl(id),
+          title,
+          label: title,
+          duration
+        };
+      }
+
+      const id = extractVideoId(raw) || String(raw || "").trim();
+      const title = `動画 ${idx + 1}`;
+      return {
+        id,
+        url: /^https?:\/\//.test(String(raw)) ? String(raw) : buildWatchUrl(id),
+        title,
+        label: title,
+        duration: ""
+      };
+    }
+
+    function buildSourceMetaMap() {
+      const map = new Map();
+      const sourceList = Array.isArray(window.videoIds) ? window.videoIds : [];
+      sourceList.forEach((raw, idx) => {
+        const entry = normalizeVideoEntry(raw, idx);
+        if (entry.id) {
+          map.set(entry.id, entry);
+        }
+      });
+      return map;
+    }
+
+    function loadInitialPlaylist() {
+      const sourceList = Array.isArray(window.videoIds) ? window.videoIds : [];
+      const metaMap = buildSourceMetaMap();
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.playlist) || "null");
+        if (Array.isArray(saved) && saved.length > 0) {
+          return saved.map((item, idx) => {
+            const id = extractVideoId(item && item.id) || String((item && item.id) || "");
+            const meta = metaMap.get(id);
+            const title = (meta && meta.title) || (item && (item.title || item.label)) || `動画 ${idx + 1}`;
+            const duration = (meta && meta.duration) || (item && item.duration) || "";
+            return {
+              id,
+              url: (item && item.url) || buildWatchUrl(id),
+              title,
+              label: title,
+              duration
+            };
+          });
+        }
+      } catch (_) {}
+
+      return sourceList
+        .map((raw, idx) => normalizeVideoEntry(raw, idx))
+        .filter((item) => item.id);
+    }
+
+    function savePlaylist(items) {
+      localStorage.setItem(STORAGE_KEYS.playlist, JSON.stringify(items));
+    }
+
+    function loadLastState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.state) || "null");
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLastState(partial) {
+      const current = loadLastState() || {};
+      const next = {
+        ...current,
+        ...partial,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(next));
+      updateStatusDisplay();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    let playlist = loadInitialPlaylist();
+    let lastState = loadLastState();
+    let currentIndex = 0;
+    let switching = false;
+    let playerInstance = null;
+    let pendingSeekSeconds = 0;
+
+    if (lastState && lastState.videoId) {
+      const foundIdx = playlist.findIndex((item) => item.id === lastState.videoId);
+      if (foundIdx >= 0) {
+        currentIndex = foundIdx;
+      } else {
+        playlist.unshift({
+          id: lastState.videoId,
+          url: lastState.url || buildWatchUrl(lastState.videoId),
+          title: lastState.title || "前回再生",
+          label: lastState.title || "前回再生",
+          duration: lastState.duration || ""
+        });
+        currentIndex = 0;
+        savePlaylist(playlist);
+      }
+      pendingSeekSeconds = Math.max(0, Number(lastState.time) || 0);
+    }
+
+    function updateStatusDisplay() {
+      lastState = loadLastState();
+      const current = playlist[currentIndex];
+      if (!current) {
+        statusText.textContent = "再生リストが空です。";
+        return;
+      }
+      const savedSec = lastState && lastState.videoId === current.id ? Number(lastState.time) || 0 : 0;
+      const title = current.title || current.label || current.id;
+      const durText = current.duration ? ` [${current.duration}]` : "";
+      statusText.textContent = `再生中: #${currentIndex + 1} ${title}${durText} — ${current.url} (保存位置: ${formatTime(savedSec)})`;
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      countText.textContent = `${playlist.length}件`;
+
+      playlist.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.className = "playlist-item" + (idx === currentIndex ? " active" : "");
+
+        const indexBadge = document.createElement("span");
+        indexBadge.className = "item-index";
+        indexBadge.textContent = String(idx + 1);
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "play-btn";
+        playBtn.addEventListener("click", () => {
+          playAtIndex(idx, 0);
+        });
+
+        const title = document.createElement("span");
+        title.className = "item-title";
+        title.textContent = item.title || item.label || item.id;
+
+        const url = document.createElement("span");
+        url.className = "item-url";
+        url.textContent = item.url;
+
+        playBtn.appendChild(title);
+        playBtn.appendChild(url);
+
+        li.appendChild(indexBadge);
+        li.appendChild(playBtn);
+
+        if (item.duration) {
+          const duration = document.createElement("span");
+          duration.className = "item-duration";
+          duration.textContent = item.duration;
+          li.appendChild(duration);
+        }
+
+        playlistEl.appendChild(li);
+      });
+
+      updateStatusDisplay();
+    }
+
+    async function seekPlayer(seconds) {
+      if (!playerInstance) return;
+      const target = Math.max(0, Number(seconds) || 0);
+      if (target <= 0) return;
+
+      try {
+        if (typeof playerInstance.seek === "function") {
+          await playerInstance.seek(target);
+        } else if (playerInstance.state && "currentTime" in playerInstance.state) {
+          playerInstance.state.currentTime = target;
+        }
+      } catch (e) {
+        console.warn("シークに失敗しました:", e);
+      }
+    }
+
+    async function playAtIndex(idx, seekSeconds = 0) {
+      if (idx < 0 || idx >= playlist.length || !playerInstance || switching) return;
+      switching = true;
+
+      try {
+        currentIndex = idx;
+        const item = playlist[currentIndex];
+        pendingSeekSeconds = seekSeconds;
+
+        await playerInstance.loadContent({
+          video: item.id
+        });
+
+        saveLastState({
+          videoId: item.id,
+          url: item.url,
+          title: item.title,
+          duration: item.duration,
+          time: seekSeconds
+        });
+        renderPlaylist();
+
+        if (seekSeconds > 0) {
+          await seekPlayer(seekSeconds);
+        }
+      } catch (e) {
+        console.error("動画の読み込みに失敗しました:", e);
+      } finally {
+        switching = false;
+      }
+    }
+
+    resumeBtn.addEventListener("click", async () => {
+      const state = loadLastState();
+      if (!state || !state.videoId) return;
+      const idx = playlist.findIndex((item) => item.id === state.videoId);
+      const sec = Math.max(0, Number(state.time) || 0);
+      if (idx >= 0) {
+        if (idx === currentIndex) {
+          await seekPlayer(sec);
+        } else {
+          await playAtIndex(idx, sec);
+        }
+      }
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.state);
+      pendingSeekSeconds = 0;
+      updateStatusDisplay();
+    });
+
+    function attachTimeTracking(player) {
+      const recordCurrentTime = (sec) => {
+        const current = playlist[currentIndex];
+        if (!current) return;
+        const time = Math.max(0, Number(sec) || 0);
+        saveLastState({
+          videoId: current.id,
+          url: current.url,
+          title: current.title,
+          duration: current.duration,
+          time
+        });
+      };
+
+      if (dailymotion.events && dailymotion.events.VIDEO_TIMECHANGE) {
+        player.on(dailymotion.events.VIDEO_TIMECHANGE, (ev) => {
+          const t = ev && typeof ev.time === "number"
+            ? ev.time
+            : (player.state && player.state.currentTime);
+          if (typeof t === "number") recordCurrentTime(t);
+        });
+      }
+
+      setInterval(() => {
+        try {
+          const t = player.state && typeof player.state.currentTime === "number"
+            ? player.state.currentTime
+            : null;
+          if (typeof t === "number" && t > 0) {
+            recordCurrentTime(t);
+          }
+        } catch (_) {}
+      }, 3000);
+    }
+
+    renderPlaylist();
+
+    const initialItem = playlist[currentIndex];
+    const initialVideo = initialItem
+      ? initialItem.id
+      : (Array.isArray(window.videoIds) && window.videoIds[0]
+          ? normalizeVideoEntry(window.videoIds[0], 0).id
+          : undefined);
+
+    if (initialItem) {
+      saveLastState({
+        videoId: initialItem.id,
+        url: initialItem.url,
+        title: initialItem.title,
+        duration: initialItem.duration,
+        time: pendingSeekSeconds
+      });
+    }
+
+    dailymotion.createPlayer("player", {
+      video: initialVideo
+    }).then((player) => {
+      playerInstance = player;
+      attachTimeTracking(player);
+
+      if (dailymotion.events && dailymotion.events.VIDEO_START && pendingSeekSeconds > 0) {
+        player.on(dailymotion.events.VIDEO_START, async () => {
+          await seekPlayer(pendingSeekSeconds);
+          pendingSeekSeconds = 0;
+        });
+      }
+
+      player.on(dailymotion.events.VIDEO_END, async () => {
+        if (switching) return;
+        switching = true;
+
+        try {
+          const nextIndex = currentIndex + 1;
+          if (nextIndex < playlist.length) {
+            currentIndex = nextIndex;
+            const nextItem = playlist[currentIndex];
+            await player.loadContent({ video: nextItem.id });
+            saveLastState({
+              videoId: nextItem.id,
+              url: nextItem.url,
+              title: nextItem.title,
+              duration: nextItem.duration,
+              time: 0
+            });
+            renderPlaylist();
+          } else {
+            console.log("すべての動画を再生しました。");
+          }
+        } catch (e) {
+          console.error("次の動画の読み込みに失敗しました:", e);
+        } finally {
+          switching = false;
+        }
+      });
+    }).catch((e) => {
+      console.error("プレイヤーの作成に失敗しました:", e);
+      statusText.textContent = "プレイヤーの作成に失敗しました。";
+    });
+  </script>
+</body>
+</html>

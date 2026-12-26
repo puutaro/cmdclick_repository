@@ -79,16 +79,13 @@
       flex-wrap: wrap;
     }
 
-    button, input {
+    button {
       font: inherit;
       color: var(--text);
       background: #1d232d;
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 6px 10px;
-    }
-
-    button {
       cursor: pointer;
     }
 
@@ -119,16 +116,6 @@
       align-items: center;
       font-weight: 600;
       font-size: 14px;
-    }
-
-    .add-form {
-      display: flex;
-      gap: 6px;
-    }
-
-    .add-form input {
-      flex: 1;
-      min-width: 0;
     }
 
     .playlist {
@@ -214,12 +201,6 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-
-    .remove-btn {
-      padding: 4px 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
   </style>
 </head>
 <body>
@@ -241,11 +222,6 @@
         <span id="countText" class="status-meta">0件</span>
       </div>
 
-      <form class="add-form" id="addForm">
-        <input type="text" id="urlInput" placeholder="Dailymotion URL または動画IDを追加">
-        <button type="submit">追加</button>
-      </form>
-
       <ul class="playlist" id="playlistEl"></ul>
     </aside>
   </div>
@@ -261,8 +237,6 @@
     const statusText = document.getElementById("statusText");
     const countText = document.getElementById("countText");
     const playlistEl = document.getElementById("playlistEl");
-    const addForm = document.getElementById("addForm");
-    const urlInput = document.getElementById("urlInput");
     const resumeBtn = document.getElementById("resumeBtn");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
@@ -455,15 +429,6 @@
         playBtn.appendChild(title);
         playBtn.appendChild(url);
 
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "remove-btn";
-        removeBtn.textContent = "削除";
-        removeBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          removeAtIndex(idx);
-        });
-
         li.appendChild(indexBadge);
         li.appendChild(playBtn);
 
@@ -474,7 +439,6 @@
           li.appendChild(duration);
         }
 
-        li.appendChild(removeBtn);
         playlistEl.appendChild(li);
       });
 
@@ -528,44 +492,6 @@
         switching = false;
       }
     }
-
-    function removeAtIndex(idx) {
-      playlist.splice(idx, 1);
-      if (idx < currentIndex) {
-        currentIndex = Math.max(0, currentIndex - 1);
-      } else if (idx === currentIndex) {
-        currentIndex = Math.min(currentIndex, Math.max(0, playlist.length - 1));
-      }
-      savePlaylist(playlist);
-      renderPlaylist();
-    }
-
-    addForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const raw = urlInput.value.trim();
-      const id = extractVideoId(raw);
-      if (!id) {
-        alert("有効なDailymotionのURLまたは動画IDを入力してください。");
-        return;
-      }
-
-      const metaMap = buildSourceMetaMap();
-      const meta = metaMap.get(id);
-      const url = /^https?:\/\//.test(raw) ? raw : buildWatchUrl(id);
-      const title = (meta && meta.title) || `動画 ${playlist.length + 1}`;
-      const duration = (meta && meta.duration) || "";
-
-      playlist.push({
-        id,
-        url,
-        title,
-        label: title,
-        duration
-      });
-      savePlaylist(playlist);
-      urlInput.value = "";
-      renderPlaylist();
-    });
 
     resumeBtn.addEventListener("click", async () => {
       const state = loadLastState();
