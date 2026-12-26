@@ -29,7 +29,7 @@ scriptFileName=kamisibai_whisper2.sh
 ### CMD_VARIABLE_SECTION_START
 mode=HTML
 srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/3時間でハッキング実践入門_45min_0000_today_040000_20260512150845_20260512_150845_end_trim.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/【緊急解説】痛みに耐えれば精神力は育つのか？松本で5年教えた元レンジャー教官が語る陸自「私的訓練」事件【小川清史】
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/kami45
 prompt=ハッキングの練習動画
 lang=ja
 model=base

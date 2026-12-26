@@ -257,25 +257,16 @@
             if (!Array.isArray(raw)) return [];
             const out = [];
             for (const entry of raw) {
-                if (entry && Array.isArray(entry.cards)) {
-                    const parentDir = String(entry.parentDir || '').replace(/^\/+|\/+$/g, '');
-                    for (const card of entry.cards) {
-                        const padId = String(card.id ?? '').padStart(6, '0');
-                        out.push({
-                            ...card,
-                            id: padId,
-                            parentDir,
-                            img: card.img
-                                ? String(card.img).replace(/^\/+/, '')
-                                : `scenes/${parentDir}/${padId}/image.webp`,
-                        });
-                    }
-                } else if (entry && entry.id !== undefined) {
-                    const padId = String(entry.id).padStart(6, '0');
-                    const img = String(entry.img || '').replace(/^\/+/, '');
-                    const parts = img.split('/');
-                    const parentDir = parts[0] === 'scenes' && parts.length > 1 ? parts[1] : '';
-                    out.push({ ...entry, id: padId, parentDir, img });
+                if (!entry || !Array.isArray(entry.cards)) continue;
+                const parentDir = String(entry.parentDir || '').replace(/^\/+|\/+$/g, '');
+                for (const card of entry.cards) {
+                    const padId = String(card.id ?? '').padStart(6, '0');
+                    out.push({
+                        ...card,
+                        id: padId,
+                        parentDir,
+                        img: `scenes/${parentDir}/${padId}/image.webp`,
+                    });
                 }
             }
             return out;

@@ -21,7 +21,7 @@ scriptFileName=dailyPlay2.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=launch
-PLAY_URL_PATH=$HOME/デスクトップ/share/shell/cmdclick/move/dailyPlayDir/playList/doraemon.txt
+PLAY_URL_PATH=/home/vubabu/デスクトップ/share/shell/cmdclick/move/dailyPlayDir/playList/kureyonShinchan.txt
 ### CMD_VARIABLE_SECTION_END
 
 
