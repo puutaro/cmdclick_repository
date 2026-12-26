@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ジュマンジ
-CAPTURE_DURATION=01:43:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/ジュマンジ
+CAPTURE_NAME=全日本ジュニアフィギュアスケート選手権2026
+CAPTURE_DURATION=01:20:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/全日本ジュニアフィギュアスケート選手権2026
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a
