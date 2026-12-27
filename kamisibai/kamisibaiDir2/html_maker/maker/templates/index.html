@@ -637,12 +637,6 @@
                 history.back();
             });
 
-            document.getElementById('main-footer').addEventListener('mousedown', (e) => {
-                if (!document.body.classList.contains('typing-mode')) return;
-                if (e.target !== e.currentTarget) return;
-                history.back();
-            });
-
             searchInput.addEventListener('keydown', (e) => {
                 if (e.isComposing || e.keyCode === 229) return;
                 const keySignal = e.key;
@@ -712,6 +706,5 @@
                 }, 100);
             });
         });
-
         </script>
     </body>

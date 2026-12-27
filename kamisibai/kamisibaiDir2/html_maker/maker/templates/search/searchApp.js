@@ -27,12 +27,12 @@
                 input.blur();
                 saveSuggestHistory(q);
                 history.replaceState({ mode: 'search_res', query: q }, "");
-                SearchApp.renderSearch(q, 1);
+                this.renderSearch(q, 1);
             },
             applySuggest: function(word) {
                 const input = document.getElementById('search-input');
                 input.value = word;
-                SearchApp.doSearch();
+                this.doSearch();
             },
             enterSearchMode: function() {
                 if (document.body.classList.contains('typing-mode')) return;
