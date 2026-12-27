@@ -419,12 +419,9 @@
                     const container = document.querySelector('.container');
                     if (container) {
                         container.style.setProperty('--grid-cols', cols);
-                        for (let i = 1; i <= 10; i++) {
-                            container.classList.remove('cols-' + i);
-                        }
-                        container.classList.add('cols-' + cols);
+                        container.classList.toggle('cols-1', cols === 1);
                     }
-                }
+                },
             };
         })();
 
