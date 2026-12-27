@@ -548,51 +548,6 @@
 
         window.addEventListener('scroll', ScrollService.handleScroll, true);
 
-        const SuggestApp = (() => {
-            return {
-                currentSuggestIndex: -1,
-
-                getSuggestHistory: function() {
-                    try {
-                        console.log(`SUGGEST_STORAGE_KEY: ${SUGGEST_STORAGE_KEY}`);
-                        const data = localStorage.getItem(SUGGEST_STORAGE_KEY);
-                        console.log(`data: ${data}`);
-                        return data ? JSON.parse(data) : [];
-                    } catch (e) { return []; }
-                },
-                updateSuggest: function() {
-                    const input = document.getElementById('search-input');
-                    const suggestList = document.getElementById('suggest-list');
-                    if (!input || !suggestList) return;
-                    const query = input.value.trim().toLowerCase();
-                    const suggestHistory = SuggestApp.getSuggestHistory();
-                    const filtered = (query === "")
-                        ? suggestHistory.slice(0, 5)
-                        : suggestHistory.filter(item => item.toLowerCase().includes(query)).slice(0, 5);
-
-                    SuggestApp.currentSuggestIndex = -1;
-
-                    if (filtered.length > 0) {
-                        suggestList.innerHTML = filtered.map((item, idx) =>
-                            '<div class="suggest-item" id="suggest-item-' + idx + '" onmousedown="SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')">' + escapeHtml(item) + '</div>'
-                        ).join('');
-                    } else {
-                        suggestList.innerHTML = '';
-                    }
-                },
-                updateSuggestSelection: function(items) {
-                    for (let i = 0; i < items.length; i++) {
-                        if (i === SuggestApp.currentSuggestIndex) {
-                            items[i].classList.add('selected');
-                            document.getElementById('search-input').value = items[i].innerText;
-                            continue;
-                        }
-                        items[i].classList.remove('selected');
-                    }
-                },
-            };
-        })();
-
         window.addEventListener('scroll', () => {
             if (document.body.classList.contains('typing-mode')) return;
             ScrollService.setScrollPosiToSStorage(window.scrollY);
@@ -600,6 +555,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             SearchApp.ensureMountDom();
+            SearchApp.bindInputEvents();
             ColApp.init();
             SearchColApp.init();
 
@@ -620,9 +576,6 @@
 
             const searchInput = document.getElementById('search-input');
             if (!searchInput) return;
-            searchInput.addEventListener('focus', SearchApp.enterSearchMode);
-            searchInput.addEventListener('click', SearchApp.enterSearchMode);
-            searchInput.addEventListener('input', SuggestApp.updateSuggest);
 
             window.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
@@ -635,32 +588,6 @@
                     searchInput.blur();
                 }
                 history.back();
-            });
-
-            searchInput.addEventListener('keydown', (e) => {
-                if (e.isComposing || e.keyCode === 229) return;
-                const keySignal = e.key;
-                const suggestList = document.getElementById('suggest-list');
-                const items = suggestList ? suggestList.getElementsByClassName('suggest-item') : [];
-                const currentSuggestIndex = SuggestApp.currentSuggestIndex;
-
-                if ((keySignal === 'ArrowDown' || keySignal === 'ArrowUp') && items.length > 0) {
-                    e.preventDefault();
-                    SuggestApp.currentSuggestIndex = (keySignal === 'ArrowDown')
-                        ? (currentSuggestIndex + 1) % items.length
-                        : (currentSuggestIndex - 1 + items.length) % items.length;
-                    SuggestApp.updateSuggestSelection(items);
-                    return;
-                }
-
-                if (keySignal === 'Enter') {
-                    e.preventDefault();
-                    if (currentSuggestIndex >= 0 && items[currentSuggestIndex]) {
-                        SearchApp.applySuggest(items[currentSuggestIndex].innerText);
-                    } else {
-                        SearchApp.doSearch();
-                    }
-                }
             });
 
             window.addEventListener('popstate', (e) => {
