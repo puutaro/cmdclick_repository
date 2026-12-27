@@ -11,19 +11,28 @@ def _fmt_mmss(sec):
     return f"{mm:02d}:{ss:02d}"
 
 def _write_search_html_js(template_dir, js_dir):
-    search_template = template_dir / "search.html"
-    search_html_js_path = js_dir / "search_html.js"
-    if not search_template.exists():
-        print(f"[!] 警告: search.html が見つからないためスキップします: {search_template}")
+    search_dir_name = "search"
+    search_html_template = template_dir / search_dir_name / "search.html"
+    search_app_js_template = template_dir / search_dir_name / "searchApp.js"
+    search_html_and_js_path = js_dir / "search.js"
+    if not search_html_template.exists():
+        print(f"[!] 警告: search.html が見つからないためスキップします: {search_html_template}")
         return None
+    search_html_text = search_html_template.read_text(encoding="utf-8")
 
-    search_html_text = search_template.read_text(encoding="utf-8")
-    search_html_js_path.write_text(
+    if not search_app_js_template.exists():
+        print(f"[!] 警告: searchApp.js が見つからないためスキップします: {search_app_js_template}")
+        return None
+    search_app_js_text = search_app_js_template.read_text(encoding="utf-8")
+
+    search_html_and_js_path.write_text(
         "// GENERATED FROM templates/search.html - DO NOT EDIT\n"
         f"const searchHtml = {json.dumps(search_html_text, ensure_ascii=False)};\n",
+        f"{search_app_js_text}\n",
+        search_app_js_text,
         encoding="utf-8",
     )
-    return search_html_js_path
+    return search_html_and_js_path
 
 
 def exec_make_html(output_folder, page_size):
