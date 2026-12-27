@@ -1,4 +1,3 @@
-
 const SearchApp = (() => {
     let pendingNav = null;
     const saveSuggestHistory = (query) => {
@@ -12,12 +11,17 @@ const SearchApp = (() => {
         currentQuery: '',
         currentPage: 1,
 
+        isActive: function() {
+            return document.body.classList.contains('typing-mode')
+                || document.body.classList.contains('search-results-mode');
+        },
+
         ensureMountDom: function() {
-            const overlay = document.getElementById('search-overlay');
-            if (overlay && !overlay.querySelector('#search-dialog') && typeof searchHtml === 'string') {
-                overlay.innerHTML = searchHtml;
+            const overlayBox = document.getElementById('overlay-box');
+            if (overlayBox && !overlayBox.querySelector('#search-dialog') && typeof searchHtml === 'string') {
+                overlayBox.innerHTML = searchHtml;
             }
-            return overlay;
+            return overlayBox;
         },
 
         doSearch: function() {
@@ -39,7 +43,9 @@ const SearchApp = (() => {
             const curScrollY = window.scrollY;
             ScrollService.lastScrollY = curScrollY;
             ScrollService.setScrollPosiToSStorage(curScrollY);
+            document.body.classList.remove('search-results-mode');
             document.body.classList.add('typing-mode');
+            document.body.style.overflow = 'hidden';
             history.pushState({ mode: 'typing' }, "");
             SuggestApp.updateSuggest();
             const input = document.getElementById('search-input');
@@ -48,14 +54,12 @@ const SearchApp = (() => {
             }
         },
         exitSearchMode: function() {
-            document.body.classList.remove('typing-mode');
+            document.body.classList.remove('typing-mode', 'search-results-mode');
             const container = document.querySelector('.container');
             if (container) {
                 container.style.visibility = 'visible';
                 container.style.position = 'static';
             }
-            const overlay = document.getElementById('search-overlay');
-            if (overlay) overlay.style.display = 'none';
 
             document.body.style.overflow = 'auto';
             document.body.style.height = '';
@@ -73,9 +77,9 @@ const SearchApp = (() => {
             this.currentQuery = query;
             this.currentPage = page;
 
-            const overlay = this.ensureMountDom();
+            const overlayBox = this.ensureMountDom();
             const data = PageApp.getData();
-            if (!overlay || data.length === 0) return;
+            if (!overlayBox || data.length === 0) return;
 
             const container = document.getElementById('search-results-container');
             const resCount = document.getElementById('search-res-count');
@@ -131,7 +135,8 @@ const SearchApp = (() => {
             }
             sNav += '</div>';
 
-            overlay.style.display = 'flex';
+            document.body.classList.remove('typing-mode');
+            document.body.classList.add('search-results-mode');
             paginationBox.innerHTML = sNav;
             document.body.style.overflow = 'hidden';
             container.scrollTop = 0;
@@ -145,7 +150,6 @@ const SearchApp = (() => {
             pendingNav = null;
             return nav;
         },
-        // searchApp.js 側（SearchApp 内）
         bindInputEvents: function() {
             const searchInput = document.getElementById('search-input');
             if (!searchInput || searchInput.dataset.searchKeyBound === '1') return;
