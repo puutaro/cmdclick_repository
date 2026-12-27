@@ -17,6 +17,30 @@
         .footer-search-area { display: flex; align-items: center; justify-content: center; gap: 12px; width: 95%; max-width: 950px; position: relative; }
 
         #search-box { display: flex; flex-direction: column; width: 100%; max-width: 800px; transition: all 0.3s; z-index: 8001; position: relative; }
+
+        #search-open-btn {
+            background: #fff;
+            border: 3px solid #ddd;
+            border-radius: 40px 40px 0 0;
+            height: 64px;
+            padding: 0 24px;
+            font-size: 1.6rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+        #search-open-btn:active {
+            background: #e7f3ff;
+            border-color: #0084ff;
+        }
+
+        #search-box { display: none; flex-direction: column; width: 100%; max-width: 800px; transition: all 0.3s; z-index: 8001; position: relative; }
+
         #search-input {
             width: 100%;
             box-sizing: border-box;
@@ -47,7 +71,10 @@
             margin-top: -3px;
             box-sizing: border-box;
         }
+
         body.typing-mode #suggest-list { display: flex; }
+        body.typing-mode #search-open-btn { display: none !important; }
+        body.typing-mode #search-box { display: flex; width: 100%; max-width: 800px; }
 
         .suggest-item {
             padding: 15px 25px;
@@ -223,6 +250,7 @@
 
     <footer id="main-footer">
         <div class="footer-search-area">
+            <button type="button" id="search-open-btn" title="検索を開く" onclick="SearchApp.enterSearchMode()">🔍</button>
             <div id="search-box">
                 <input type="text" id="search-input" placeholder="検索ワードを入力して確定..." autocomplete="off">
                 <div id="suggest-list"></div>
@@ -526,7 +554,9 @@
 
                 getSuggestHistory: function() {
                     try {
+                        console.log(`SUGGEST_STORAGE_KEY: ${SUGGEST_STORAGE_KEY}`);
                         const data = localStorage.getItem(SUGGEST_STORAGE_KEY);
+                        console.log(`data: ${data}`);
                         return data ? JSON.parse(data) : [];
                     } catch (e) { return []; }
                 },
@@ -728,6 +758,10 @@
                     document.getElementById('main-header').style.display = 'none';
                     history.pushState({ mode: 'typing' }, "");
                     SuggestApp.updateSuggest();
+                    const input = document.getElementById('search-input');
+                    if (input) {
+                        requestAnimationFrame(() => input.focus());
+                    }
                 },
                 exitSearchMode: function() {
                     document.body.classList.remove('typing-mode');

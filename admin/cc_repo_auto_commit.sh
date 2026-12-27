@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="simeple code by remove cols in search2"
+commit_tag="icon to musimegane mark"
 ### CMD_VARIABLE_SECTION_END
 
 

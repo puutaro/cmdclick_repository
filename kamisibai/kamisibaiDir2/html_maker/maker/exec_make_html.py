@@ -25,9 +25,9 @@ def _write_search_html_js(template_dir, js_dir):
     )
     return search_html_js_path
 
-def _write_search_html_js(template_dir, js_dir):
+def _write_search_result_html_js(template_dir, js_dir):
     search_result_template = template_dir / "searchResult.html"
-    search_result_html_js_path = js_dir / "search_html.js"
+    search_result_html_js_path = js_dir / "search_result_html.js"
     if not search_result_template.exists():
         print(f"[!] 警告: searchResult.html が見つからないためスキップします: {search_result_template}")
         return None
@@ -113,7 +113,7 @@ def exec_make_html(output_folder, page_size):
     index_path.write_text(rendered_index, encoding="utf-8")
 
     search_html_js_path = _write_search_html_js(template_dir, js_dir)
-    search_result_html_js_path = _write_search_html_js(template_dir, js_dir)
+    search_result_html_js_path = _write_search_result_html_js(template_dir, js_dir)
 
     zoom_dir = out_dir / "html"
     zoom_dir.mkdir(parents=True, exist_ok=True)
@@ -125,6 +125,6 @@ def exec_make_html(output_folder, page_size):
         f"    出力先: {index_path}\n"
         f"    ズーム: {zoom_path}\n"
         f"    データ: {data_js_path}\n"
-        f"    検索UI: {search_html_js_path or '(skipped)'}"
-        f"    検索Result UI: {search_result_html_js_path or '(skipped)'}"
+        f"    検索UI: {search_html_js_path or '(skipped)'}\n"
+        f"    検索Result UI: {search_result_html_js_path or '(skipped)'}\n"
     )
