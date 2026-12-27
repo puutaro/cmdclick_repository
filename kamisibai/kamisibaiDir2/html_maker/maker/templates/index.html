@@ -18,12 +18,12 @@
 
         #search-box { display: flex; flex-direction: column; width: 100%; max-width: 800px; transition: all 0.3s; z-index: 8001; position: relative; }
 
-        #search-open-btn {
+#search-open-btn {
             background: #fff;
             border: 3px solid #ddd;
-            border-radius: 40px 40px 0 0;
+            border-radius: 40px;
+            width: 64px;
             height: 64px;
-            padding: 0 24px;
             font-size: 1.6rem;
             cursor: pointer;
             display: flex;
@@ -34,13 +34,9 @@
             -webkit-tap-highlight-color: transparent;
             outline: none;
         }
-        #search-open-btn:active {
-            background: #e7f3ff;
-            border-color: #0084ff;
-        }
+        #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
 
         #search-box { display: none; flex-direction: column; width: 100%; max-width: 800px; transition: all 0.3s; z-index: 8001; position: relative; }
-
         #search-input {
             width: 100%;
             box-sizing: border-box;
@@ -53,7 +49,6 @@
             -webkit-appearance: none;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-
         #suggest-list {
             position: absolute;
             top: 100%;
@@ -71,10 +66,24 @@
             margin-top: -3px;
             box-sizing: border-box;
         }
-
-        body.typing-mode #suggest-list { display: flex; }
         body.typing-mode #search-open-btn { display: none !important; }
         body.typing-mode #search-box { display: flex; width: 100%; max-width: 800px; }
+        body.typing-mode #suggest-list { display: flex; }
+
+        body.typing-mode #main-footer {
+            background: rgba(0, 0, 0, 0.95);
+            height: 100%;
+            top: 0;
+            justify-content: flex-start;
+            padding-top: 60px;
+            border: none;
+            z-index: 8000;
+        }
+        body.typing-mode .footer-search-area { width: 90%; max-width: 800px; flex-direction: column; }
+        body.typing-mode #col-control-box { display: none !important; }
+        body.typing-mode #search-input { border-color: #0084ff; box-shadow: 0 0 25px rgba(0,132,255,0.4); }
+        body.typing-mode #suggest-list { border-color: #0084ff; }
+        body.typing-mode #main-footer .pagination { display: none !important; }
 
         .suggest-item {
             padding: 15px 25px;
@@ -237,7 +246,6 @@
     </style>
     <script src="js/data.js"></script>
     <script src="js/search_html.js"></script>
-    <script src="js/search_result_html.js"></script>
 </head>
 <body>
     <div id="search-overlay" onclick="if(event.target===this) history.back()"></div>
@@ -729,8 +737,8 @@
 
                 ensureMountDom: function() {
                     const overlay = document.getElementById('search-overlay');
-                    if (overlay && !overlay.querySelector('#search-dialog') && typeof searchResultHtml === 'string') {
-                        overlay.innerHTML = searchResultHtml;
+                    if (overlay && !overlay.querySelector('#search-dialog') && typeof searchHtml === 'string') {
+                        overlay.innerHTML = searchHtml;
                     }
                     return overlay;
                 },
