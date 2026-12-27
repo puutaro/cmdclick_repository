@@ -211,7 +211,11 @@ const SuggestApp = (() => {
 
             if (filtered.length > 0) {
                 suggestList.innerHTML = filtered.map((item, idx) =>
-                    '<div class="suggest-item" id="suggest-item-' + idx + '" onmousedown="SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')">' + escapeHtml(item) + '</div>'
+                    '<div class="suggest-item" id="suggest-item-' + idx + '" ' +
+                    'onmousedown="event.preventDefault(); event.stopPropagation(); SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')" ' +
+                    'onclick="event.stopPropagation()">' +
+                    escapeHtml(item) +
+                '</div>'
                 ).join('');
             } else {
                 suggestList.innerHTML = '';

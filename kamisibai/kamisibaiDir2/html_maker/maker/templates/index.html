@@ -248,7 +248,7 @@
     <script src="js/search.js"></script>
 </head>
 <body>
-    <div id="overlay-box" onclick="if(event.target===this) history.back()"></div>
+    <div id="overlay-box" ></div>
 
     <header id="main-header">
         <div class="header-title">__MOVE2IMAGE_TITLE__</div>
@@ -575,6 +575,13 @@
                 setTimeout(() => {
                     ScrollService.scrollInOpenPage();
                 }, 50);
+            }
+            const overlayBox = document.getElementById('overlay-box');
+            if (overlayBox) {
+                overlayBox.addEventListener('mousedown', (e) => {
+                    if (e.target !== e.currentTarget) return;
+                    history.back();
+                });
             }
 
             window.addEventListener('keydown', (e) => {
