@@ -766,12 +766,7 @@
                     const paginationBox = document.getElementById('search-pagination-box');
                     if (!container || !resCount || !paginationBox) return;
 
-                    const cols = SearchColApp.cols || 2;
-                    container.style.setProperty('--grid-cols', cols);
-                    for (let i = 1; i <= 10; i++) {
-                        container.classList.remove('cols-' + i);
-                    }
-                    container.classList.add('cols-' + cols);
+                    SearchColApp.applyCols(SearchColApp.cols || 2);
 
                     const hits = data.filter(d => String(d.text || '').toLowerCase().includes(query.toLowerCase()));
                     const perPage = 15;
