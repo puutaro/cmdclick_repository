@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="save prj new app"
+commit_tag="integrate search resutl input"
 ### CMD_VARIABLE_SECTION_END
 
 

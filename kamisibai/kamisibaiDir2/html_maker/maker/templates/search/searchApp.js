@@ -7,6 +7,17 @@ const SearchApp = (() => {
         localStorage.setItem(SUGGEST_STORAGE_KEY, JSON.stringify(suggestHistory.slice(0, 50)));
     };
 
+    const syncBoxClasses = () => {
+        const box = document.getElementById('search-box');
+        const suggestList = document.getElementById('suggest-list');
+        const dialog = document.getElementById('search-dialog');
+        if (!box) return;
+        const hasSuggest = !!(suggestList && suggestList.style.display !== 'none' && suggestList.childElementCount > 0);
+        const hasResults = !!(dialog && dialog.style.display !== 'none');
+        box.classList.toggle('has-suggest', hasSuggest);
+        box.classList.toggle('has-results', hasResults);
+    };
+
     return {
         currentQuery: '',
         currentPage: 1,
@@ -35,20 +46,40 @@ const SearchApp = (() => {
             return overlayBox;
         },
 
+        clearResults: function() {
+            this.currentQuery = '';
+            this.currentPage = 1;
+            const dialog = document.getElementById('search-dialog');
+            const container = document.getElementById('search-results-container');
+            const resCount = document.getElementById('search-res-count');
+            const paginationBox = document.getElementById('search-pagination-box');
+            if (container) container.innerHTML = '';
+            if (resCount) resCount.innerText = '';
+            if (paginationBox) paginationBox.innerHTML = '';
+            if (dialog) dialog.style.display = 'none';
+            syncBoxClasses();
+        },
+
         doSearch: function() {
             const input = document.getElementById('search-input');
-            const q = input.value.trim();
-            if (!q) return;
-            input.blur();
+            const q = input ? input.value.trim() : '';
+            if (!q) {
+                this.clearResults();
+                return;
+            }
             saveSuggestHistory(q);
+            SuggestApp.updateSuggest();
             history.replaceState({ mode: 'search_res', query: q }, "");
             this.renderSearch(q, 1);
         },
+
         applySuggest: function(word) {
             const input = document.getElementById('search-input');
+            if (!input) return;
             input.value = word;
             this.doSearch();
         },
+
         enterSearchMode: function() {
             if (document.body.classList.contains('typing-mode')) return;
             const curScrollY = window.scrollY;
@@ -60,12 +91,21 @@ const SearchApp = (() => {
             history.pushState({ mode: 'typing' }, "");
             SuggestApp.updateSuggest();
             const input = document.getElementById('search-input');
+            const q = input ? input.value.trim() : '';
+            if (q) {
+                this.renderSearch(q, 1);
+            } else {
+                this.clearResults();
+            }
             if (input) {
                 requestAnimationFrame(() => input.focus());
             }
         },
+
         exitSearchMode: function() {
             document.body.classList.remove('typing-mode', 'search-results-mode');
+            this.clearResults();
+
             const container = document.querySelector('.container');
             if (container) {
                 container.style.visibility = 'visible';
@@ -84,29 +124,37 @@ const SearchApp = (() => {
 
             SuggestApp.updateSuggest();
         },
+
         renderSearch: function(query, page) {
-            this.currentQuery = query;
+            const q = String(query ?? '').trim();
+            if (!q) {
+                this.clearResults();
+                return;
+            }
+
+            this.currentQuery = q;
             this.currentPage = page;
 
             const overlayBox = this.ensureMountDom();
             const data = PageApp.getData();
             if (!overlayBox || data.length === 0) return;
 
+            const dialog = document.getElementById('search-dialog');
             const container = document.getElementById('search-results-container');
             const resCount = document.getElementById('search-res-count');
             const paginationBox = document.getElementById('search-pagination-box');
-            if (!container || !resCount || !paginationBox) return;
+            if (!dialog || !container || !resCount || !paginationBox) return;
 
             SearchColApp.applyCols(SearchColApp.cols || 2);
 
-            const hits = data.filter(d => String(d.text || '').toLowerCase().includes(query.toLowerCase()));
+            const hits = data.filter(d => String(d.text || '').toLowerCase().includes(q.toLowerCase()));
             const perPage = 15;
             const totalSearchPages = Math.ceil(hits.length / perPage);
             const startIdx = (page - 1) * perPage;
             const pagedHits = hits.slice(startIdx, startIdx + perPage);
 
-            resCount.innerText = '「' + query + '」の検索結果: ' + hits.length + '件';
-            const regex = new RegExp('(' + escapeRegExp(query) + ')', 'gi');
+            resCount.innerText = '「' + q + '」の検索結果: ' + hits.length + '件';
+            const regex = new RegExp('(' + escapeRegExp(q) + ')', 'gi');
             container.innerHTML = pagedHits.map(d => {
                 const hText = escapeHtml(d.text || '').replace(regex, '<b style="color:#0084ff">$1</b>');
                 const padId = String(d.id).padStart(6, '0');
@@ -130,7 +178,7 @@ const SearchApp = (() => {
             const end = Math.min(totalSearchPages, page + win);
 
             if (totalSearchPages > 1) {
-                const safeQ = query.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeQ = q.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 if (start > 1) {
                     sNav += '<a onclick="SearchApp.renderSearch(\'' + safeQ + '\', 1)" class="page-link">1</a>';
                     if (start > 2) sNav += '<span class="dots">..</span>';
@@ -146,12 +194,15 @@ const SearchApp = (() => {
             }
             sNav += '</div>';
 
+            dialog.style.display = 'flex';
             document.body.classList.remove('typing-mode');
             document.body.classList.add('search-results-mode');
             paginationBox.innerHTML = sNav;
             document.body.style.overflow = 'hidden';
             container.scrollTop = 0;
+            syncBoxClasses();
         },
+
         closeSearchBeforeNav: function(targetPage, hash) {
             pendingNav = { targetPage, hash };
             history.back();
@@ -161,6 +212,7 @@ const SearchApp = (() => {
             pendingNav = null;
             return nav;
         },
+
         bindInputEvents: function() {
             const searchInput = document.getElementById('search-input');
             if (!searchInput || searchInput.dataset.searchKeyBound === '1') return;
@@ -168,7 +220,15 @@ const SearchApp = (() => {
 
             searchInput.addEventListener('focus', SearchApp.enterSearchMode);
             searchInput.addEventListener('click', SearchApp.enterSearchMode);
-            searchInput.addEventListener('input', SuggestApp.updateSuggest);
+            searchInput.addEventListener('input', () => {
+                SuggestApp.updateSuggest();
+                const q = searchInput.value.trim();
+                if (!q) {
+                    SearchApp.clearResults();
+                    return;
+                }
+                SearchApp.renderSearch(q, 1);
+            });
             searchInput.addEventListener('keydown', (e) => {
                 if (e.isComposing || e.keyCode === 229) return;
                 const keySignal = e.key;
@@ -211,16 +271,18 @@ const SuggestApp = (() => {
         updateSuggest: function() {
             const input = document.getElementById('search-input');
             const suggestList = document.getElementById('suggest-list');
+            const box = document.getElementById('search-box');
             if (!input || !suggestList) return;
             const query = input.value.trim().toLowerCase();
             const suggestHistory = SuggestApp.getSuggestHistory();
             const filtered = (query === "")
-                ? suggestHistory.slice(0, 5)
-                : suggestHistory.filter(item => item.toLowerCase().includes(query)).slice(0, 5);
+                ? suggestHistory.slice(0, 10)
+                : suggestHistory.filter(item => item.toLowerCase().includes(query)).slice(0, 10);
 
             SuggestApp.currentSuggestIndex = -1;
 
             if (filtered.length > 0) {
+                suggestList.style.display = 'flex';
                 suggestList.innerHTML = filtered.map((item, idx) =>
                     '<div class="suggest-item" id="suggest-item-' + idx + '" ' +
                     'onmousedown="event.preventDefault(); event.stopPropagation(); SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')" ' +
@@ -230,6 +292,14 @@ const SuggestApp = (() => {
                 ).join('');
             } else {
                 suggestList.innerHTML = '';
+                suggestList.style.display = 'none';
+            }
+
+            if (box) {
+                const dialog = document.getElementById('search-dialog');
+                const hasResults = !!(dialog && dialog.style.display !== 'none');
+                box.classList.toggle('has-suggest', filtered.length > 0);
+                box.classList.toggle('has-results', hasResults);
             }
         },
         updateSuggestSelection: function(items) {
