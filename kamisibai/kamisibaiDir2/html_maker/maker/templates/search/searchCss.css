@@ -156,3 +156,16 @@ body.search-results-mode .container {
     #search-results-container.cols-1 .card { flex-direction: column; }
     #search-results-container.cols-1 .img-link { flex: none; width: 100%; aspect-ratio: 16 / 9; }
 }
+
+#search-col-control-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    padding: 0 12px;
+    height: 44px;
+    border-radius: 999px;
+    border: 2px solid #ddd;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}

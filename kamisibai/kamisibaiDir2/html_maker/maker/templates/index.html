@@ -16,6 +16,21 @@
 
         .footer-search-area { display: flex; align-items: center; justify-content: center; gap: 12px; width: 95%; max-width: 950px; position: relative; }
 
+        .footer-control-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .control-label {
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: #555;
+            line-height: 1;
+            user-select: none;
+        }
+
         #col-control-box {
             display: flex;
             align-items: center;
@@ -23,11 +38,12 @@
             background: #fff;
             padding: 0 16px;
             height: 64px;
-            border-radius: 40px 40px 40px 40px;
+            border-radius: 40px;
             border: 3px solid #ddd;
             flex-shrink: 0;
             box-sizing: border-box;
         }
+
         .col-btn {
             background: transparent;
             border: 1px solid #ddd;
@@ -141,10 +157,16 @@
 
     <footer id="main-footer">
         <div class="footer-search-area">
-            <button type="button" id="search-open-btn" title="検索を開く" onclick="SearchApp.enterSearchMode()">🔍</button>
-            <div id="col-control-box">
-                <button onclick="ColApp.changeCols(-1)" class="col-btn" title="列を減らす">-</button>
-                <button onclick="ColApp.changeCols(1)" class="col-btn" title="列を増やす">+</button>
+            <div class="footer-control-item">
+                <button type="button" id="search-open-btn" title="検索を開く" onclick="SearchApp.enterSearchMode()">🔍</button>
+                <span class="control-label">検索</span>
+            </div>
+            <div class="footer-control-item">
+                <div id="col-control-box">
+                    <button onclick="ColApp.changeCols(-1)" class="col-btn" title="列を減らす">-</button>
+                    <button onclick="ColApp.changeCols(1)" class="col-btn" title="列を増やす">+</button>
+                </div>
+                <span class="control-label">列数</span>
             </div>
         </div>
         <div class="pagination" id="main-pagination"></div>
