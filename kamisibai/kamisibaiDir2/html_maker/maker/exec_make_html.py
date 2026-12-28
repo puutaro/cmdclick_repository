@@ -10,10 +10,9 @@ def _fmt_mmss(sec):
     mm, ss = divmod(total, 60)
     return f"{mm:02d}:{ss:02d}"
 
-def _write_search_html_js(template_dir, js_dir):
-    search_dir_name = "search"
-    search_html_template = template_dir / search_dir_name / "search.html"
-    search_app_js_template = template_dir / search_dir_name / "searchApp.js"
+def _write_search_html_js(search_dir_path, js_dir):
+    search_html_template = search_dir_path / "search.html"
+    search_app_js_template = search_dir_path / "searchApp.js"
     search_html_and_js_path = js_dir / "search.js"
 
     if not search_html_template.exists():
@@ -34,6 +33,20 @@ def _write_search_html_js(template_dir, js_dir):
     search_html_and_js_path.write_text(content, encoding="utf-8")
     return search_html_and_js_path
 
+def _write_search_css(search_dir_path, js_dir):
+    search_css_template = search_dir_path / "searchCss.css"
+
+    if not search_css_template.exists():
+        print(f"[!] 警告: searchCss.css が見つからないためスキップします: {search_css_template}")
+        return None
+
+    search_css_text = search_css_template.read_text(encoding="utf-8")
+
+    content = (
+        f"{search_css_text}\n"
+    )
+    search_css_template.write_text(content, encoding="utf-8")
+    return search_css_template
 
 def exec_make_html(output_folder, page_size):
     out_dir = Path(output_folder)
@@ -106,7 +119,10 @@ def exec_make_html(output_folder, page_size):
     index_path = out_dir / "index.html"
     index_path.write_text(rendered_index, encoding="utf-8")
 
-    search_html_js_path = _write_search_html_js(template_dir, js_dir)
+    search_dir_name = "search"
+    search_dir_path = template_dir / search_dir_name
+    search_html_js_path = _write_search_html_js(search_dir_path, js_dir)
+    search_css_path = _write_search_css(search_dir_path, js_dir)
 
     zoom_dir = out_dir / "html"
     zoom_dir.mkdir(parents=True, exist_ok=True)
@@ -119,4 +135,5 @@ def exec_make_html(output_folder, page_size):
         f"    ズーム: {zoom_path}\n"
         f"    データ: {data_js_path}\n"
         f"    検索UI: {search_html_js_path or '(skipped)'}\n"
+        f"    検索UI CSS: {search_css_path or '(skipped)'}\n"
     )
