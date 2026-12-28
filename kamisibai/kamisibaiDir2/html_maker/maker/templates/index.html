@@ -93,11 +93,14 @@
             -webkit-focus-ring-color: rgba(0,0,0,0) !important;
         }
 
-        .container.cols-1 .card { flex-direction: row; align-items: flex-start; }
-        .container:not(.cols-1) .card { flex-direction: column; align-items: stretch; }
-
-        .container.cols-1 .img-link { flex: 0 0 45%; width: 45%; aspect-ratio: 16 / 9; align-self: flex-start; }
-        .container:not(.cols-1) .img-link { flex: none; width: 100%; aspect-ratio: 16 / 9; }
+        .container.cols-1 .card {
+            flex-direction: row;
+            align-items: stretch;
+        }
+        .container:not(.cols-1) .card {
+            flex-direction: column;
+            align-items: stretch;
+        }
 
         .card:target, .card.target-highlight {
             border: 3px solid #0084ff;
@@ -132,28 +135,33 @@
         }
 
         .container.cols-1 .img-link {
-            flex: 0 0 45%;
-            width: 45%;
-            align-self: flex-start;
+            flex: 0 0 var(--img-slot-width, 45%);
+            width: var(--img-slot-width, 45%);
+            min-width: 0;
+            align-self: center;
             aspect-ratio: auto;
             height: auto;
+            justify-content: center;
+            align-items: center;
         }
+
         .container:not(.cols-1) .img-link {
             flex: none;
             width: 100%;
             aspect-ratio: auto;
             height: auto;
+            justify-content: center;
+            align-items: flex-end;
         }
 
         .img-link {
             background: #fff;
             display: flex;
-            align-items: flex-end;
-            justify-content: center;
             text-decoration: none;
             -webkit-tap-highlight-color: transparent;
             overflow: hidden;
         }
+
         img.thumb {
             width: calc(100% * var(--img-scale, 1));
             height: auto;
@@ -181,7 +189,7 @@
         }
         .card-progress {
             color: #0084ff;
-            font-size: 1.1rem; /* 同じサイズにすると視覚的な重心も完全一致 */
+            font-size: 1.1rem;
             font-weight: bold;
             font-family: monospace;
             line-height: 1;
@@ -214,7 +222,6 @@
         }
         #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
 
-
         .pagination { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
         .page-link { text-decoration: none; color: #333; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; font-weight: bold; cursor: pointer; min-width: 35px; text-align: center; font-size: 0.9rem; }
         .page-link.active { background: #0084ff; color: #fff; border-color: #0084ff; }
@@ -222,8 +229,16 @@
 
         @media (max-width: 768px) {
             body { padding-top: 70px; padding-bottom: 160px; }
-            .container.cols-1 .card { flex-direction: column; }
-            .container.cols-1 .img-link { flex: none; width: 100%; aspect-ratio: 16 / 9; }
+            .container.cols-1 .card { flex-direction: column; align-items: stretch; }
+            .container.cols-1 .img-link {
+                flex: none;
+                width: 100%;
+                align-self: stretch;
+                aspect-ratio: auto;
+                height: auto;
+                justify-content: center;
+                align-items: flex-end;
+            }
             .text { font-size: calc(1.8rem * var(--text-scale, 1)); }
         }
     </style>
@@ -618,6 +633,11 @@
         });
         const createImgScaleApp = (storageKey, options = {}) => {
             const ORDER = [1, 0.5, 0.25]; // 100% -> 50% -> 25% -> 50% -> 100%
+            const SLOT_WIDTH_MAP = {
+                1: '45%',
+                0.5: '30%',
+                0.25: '10%',
+            };
             let idx = 0;
             let dir = -1; // -1: 縮小側, +1: 拡大側
 
@@ -687,6 +707,7 @@
                     const target = resolveTarget();
                     if (target) {
                         target.style.setProperty('--img-scale', String(safe));
+                        target.style.setProperty('--img-slot-width', SLOT_WIDTH_MAP[safe] || '45%');
                     }
                     syncButtons(safe, currentDir);
                 },
