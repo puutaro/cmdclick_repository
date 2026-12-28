@@ -20,8 +20,8 @@ scriptFileName=yt_dlp_by_list4.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-PLAY_LIST_PATH=/home/haumi/デスクトップ/share/shell/cmdclick/move/okPlayer/playList/creyonSinchan4.txt
-SAVE_DIR=/mnt/bigvol/bigshare/娯楽/move/anime2/クレヨンしんちゃん2
+PLAY_LIST_PATH=/mnt/bigvol/bigshare/娯楽/move/variety2/三国志_高希希dorama/play_list/sanngokusi_p4.txt
+SAVE_DIR=/mnt/bigvol/bigshare/娯楽/move/variety2/三国志_高希希dorama
 ### CMD_VARIABLE_SECTION_END
 
 

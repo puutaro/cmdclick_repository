@@ -225,7 +225,7 @@ make_image_with_capture(){
 }
 
 make_html(){
-	local py_script_path="${KAMISIBAI_DIR_PATH}/html_builder/make_html.py"
+	local py_script_path="${KAMISIBAI_DIR_PATH}/html_maker/make_html.py"
 	time \
 		${HOME}/venv/bin/python \
 		"${py_script_path}" \

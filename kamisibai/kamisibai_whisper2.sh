@@ -30,14 +30,14 @@ scriptFileName=kamisibai_whisper2.sh
 mode=HTML
 srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/3時間でハッキング実践入門_45min_0000_today_040000_20260512150845_20260512_150845_end_trim.mp4
 outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/kami45
-prompt=ハッキングの練習動画
+prompt=
 lang=ja
-model=base
+model=tiny
 onGpu=false
 vadFilter=ON
-pageSize=30
-sceneTitle="first 5 minite"
-sceneDirName="scene_02"
+pageSize=50
+sceneTitle=
+sceneDirName=
 ### CMD_VARIABLE_SECTION_END
 
 

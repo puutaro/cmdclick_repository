@@ -233,3 +233,33 @@ const SuggestApp = (() => {
         },
     };
 })();
+
+const SearchColApp = (() => {
+    const STORAGE_KEY = 'storyboard_search_grid_cols';
+    return {
+        cols: 2,
+        init: function() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                this.cols = Math.max(2, parseInt(saved, 10) || 2);
+            } else {
+                this.cols = 2;
+            }
+            this.applyCols(this.cols);
+        },
+        changeCols: function(delta) {
+            let newCols = this.cols + delta;
+            if (newCols < 2) newCols = 2;
+            if (newCols > 10) newCols = 10;
+            this.cols = newCols;
+            localStorage.setItem(STORAGE_KEY, this.cols);
+            this.applyCols(this.cols);
+        },
+        applyCols: function(cols) {
+            const container = document.getElementById('search-results-container');
+            if (!container) return;
+            container.style.setProperty('--grid-cols', cols);
+            container.classList.toggle('cols-1', cols === 1);
+        }
+    };
+})();
