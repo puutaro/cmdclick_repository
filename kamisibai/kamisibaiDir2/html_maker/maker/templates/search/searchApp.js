@@ -1,3 +1,4 @@
+
 const SearchApp = (() => {
     let pendingNav = null;
     const saveSuggestHistory = (query) => {
@@ -7,15 +8,14 @@ const SearchApp = (() => {
         localStorage.setItem(SUGGEST_STORAGE_KEY, JSON.stringify(suggestHistory.slice(0, 50)));
     };
 
-    const syncBoxClasses = () => {
+    const setSuggestState = (hasSuggest) => {
         const box = document.getElementById('search-box');
-        const suggestList = document.getElementById('suggest-list');
-        const dialog = document.getElementById('search-dialog');
-        if (!box) return;
-        const hasSuggest = !!(suggestList && suggestList.style.display !== 'none' && suggestList.childElementCount > 0);
-        const hasResults = !!(dialog && dialog.style.display !== 'none');
-        box.classList.toggle('has-suggest', hasSuggest);
-        box.classList.toggle('has-results', hasResults);
+        if (box) box.dataset.suggest = hasSuggest ? '1' : '0';
+    };
+
+    const setResultsState = (hasResults) => {
+        const box = document.getElementById('search-box');
+        if (box) box.dataset.results = hasResults ? '1' : '0';
     };
 
     return {
@@ -49,15 +49,13 @@ const SearchApp = (() => {
         clearResults: function() {
             this.currentQuery = '';
             this.currentPage = 1;
-            const dialog = document.getElementById('search-dialog');
             const container = document.getElementById('search-results-container');
             const resCount = document.getElementById('search-res-count');
             const paginationBox = document.getElementById('search-pagination-box');
             if (container) container.innerHTML = '';
             if (resCount) resCount.innerText = '';
             if (paginationBox) paginationBox.innerHTML = '';
-            if (dialog) dialog.style.display = 'none';
-            syncBoxClasses();
+            setResultsState(false);
         },
 
         doSearch: function() {
@@ -194,13 +192,12 @@ const SearchApp = (() => {
             }
             sNav += '</div>';
 
-            dialog.style.display = 'flex';
+            setResultsState(true);
             document.body.classList.remove('typing-mode');
             document.body.classList.add('search-results-mode');
             paginationBox.innerHTML = sNav;
             document.body.style.overflow = 'hidden';
             container.scrollTop = 0;
-            syncBoxClasses();
         },
 
         closeSearchBeforeNav: function(targetPage, hash) {
@@ -255,6 +252,8 @@ const SearchApp = (() => {
                 }
             });
         },
+        setSuggestState,
+        setResultsState,
     };
 })();
 
@@ -271,7 +270,6 @@ const SuggestApp = (() => {
         updateSuggest: function() {
             const input = document.getElementById('search-input');
             const suggestList = document.getElementById('suggest-list');
-            const box = document.getElementById('search-box');
             if (!input || !suggestList) return;
             const query = input.value.trim().toLowerCase();
             const suggestHistory = SuggestApp.getSuggestHistory();
@@ -282,7 +280,6 @@ const SuggestApp = (() => {
             SuggestApp.currentSuggestIndex = -1;
 
             if (filtered.length > 0) {
-                suggestList.style.display = 'flex';
                 suggestList.innerHTML = filtered.map((item, idx) =>
                     '<div class="suggest-item" id="suggest-item-' + idx + '" ' +
                     'onmousedown="event.preventDefault(); event.stopPropagation(); SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')" ' +
@@ -290,16 +287,10 @@ const SuggestApp = (() => {
                     escapeHtml(item) +
                 '</div>'
                 ).join('');
+                SearchApp.setSuggestState(true);
             } else {
                 suggestList.innerHTML = '';
-                suggestList.style.display = 'none';
-            }
-
-            if (box) {
-                const dialog = document.getElementById('search-dialog');
-                const hasResults = !!(dialog && dialog.style.display !== 'none');
-                box.classList.toggle('has-suggest', filtered.length > 0);
-                box.classList.toggle('has-results', hasResults);
+                SearchApp.setSuggestState(false);
             }
         },
         updateSuggestSelection: function(items) {

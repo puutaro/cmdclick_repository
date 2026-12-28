@@ -39,16 +39,16 @@ body.search-results-mode #overlay-box {
     transition: border-color 0.2s, box-shadow 0.2s;
     flex-shrink: 0;
 }
-#search-box.has-suggest #search-input,
-#search-box.has-results #search-input {
+#search-box[data-suggest="1"] #search-input,
+#search-box[data-results="1"] #search-input {
     border-radius: 28px 28px 0 0;
 }
 
 #suggest-list {
+    display: none;
     width: 100%;
     background: #fff;
     box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-    display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
@@ -61,7 +61,10 @@ body.search-results-mode #overlay-box {
     box-sizing: border-box;
     flex-shrink: 0;
 }
-#search-box:not(.has-results) #suggest-list {
+#search-box[data-suggest="1"] #suggest-list {
+    display: flex;
+}
+#search-box[data-results="0"] #suggest-list {
     border-radius: 0 0 20px 20px;
 }
 
@@ -90,17 +93,20 @@ body.search-results-mode #overlay-box {
 .suggest-item::before { content: '🔍'; margin-right: 6px; opacity: 0.6; font-size: 0.9rem; }
 
 #search-dialog {
+    display: none;
     background: #f0f2f5;
     width: 100%;
     flex: 1;
     min-height: 0;
-    display: flex;
     flex-direction: column;
     border: 3px solid #0084ff;
     border-top: 1px solid #ddd;
     border-radius: 0 0 20px 20px;
     overflow: hidden;
     box-sizing: border-box;
+}
+#search-box[data-results="1"] #search-dialog {
+    display: flex;
 }
 #search-results-container {
     flex: 1;
@@ -117,9 +123,7 @@ body.search-results-mode #overlay-box {
     box-sizing: border-box;
 }
 #search-results-container.cols-1 { max-width: none; }
-#search-results-c    padding-top: 8px;
-    padding-bottom: 8px;
-ontainer.cols-1 .card { flex-direction: row; align-items: flex-start; }
+#search-results-container.cols-1 .card { flex-direction: row; align-items: flex-start; }
 #search-results-container:not(.cols-1) .card { flex-direction: column; align-items: stretch; }
 #search-results-container.cols-1 .img-link { flex: 0 0 45%; width: 45%; aspect-ratio: 16 / 9; align-self: flex-start; }
 #search-results-container:not(.cols-1) .img-link { flex: none; width: 100%; aspect-ratio: 16 / 9; }
