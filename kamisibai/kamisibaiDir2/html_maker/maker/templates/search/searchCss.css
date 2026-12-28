@@ -108,7 +108,8 @@ body.search-results-mode #overlay-box {
 #search-box[data-results="1"] #search-dialog {
     display: flex;
 }
-.search-img-size-btn {
+.search-img-size-btn,
+.search-text-size-btn {
     height: 44px;
     padding: 0 12px;
     border-width: 2px;

@@ -1,5 +1,7 @@
 
 let searchImgScaleInitialized = false;
+let searchTextSizeInitialized = false;
+
 const SearchApp = (() => {
     let pendingNav = null;
     const saveSuggestHistory = (query) => {
@@ -50,6 +52,15 @@ const SearchApp = (() => {
                     searchImgScaleInitialized = true;
                 } else {
                     SearchImgScaleApp.apply(SearchImgScaleApp.scale);
+                }
+            }
+
+            if (overlayBox.querySelector('#search-dialog') && typeof SearchTextSizeApp !== 'undefined' && SearchTextSizeApp) {
+                if (!searchTextSizeInitialized) {
+                    SearchTextSizeApp.init();
+                    searchTextSizeInitialized = true;
+                } else {
+                    SearchTextSizeApp.apply(SearchTextSizeApp.key);
                 }
             }
             return overlayBox;
@@ -362,5 +373,24 @@ const SearchImgScaleApp = (() => {
         init() { return getInstance()?.init(); },
         cycle() { return getInstance()?.cycle(); },
         apply(s) { return getInstance()?.apply(s); },
+    };
+})();
+const SearchTextSizeApp = (() => {
+    let instance = null;
+    const getInstance = () => {
+        if (!instance && typeof createTextSizeApp === 'function') {
+            instance = createTextSizeApp('storyboard_search_text_size', {
+                defaultKey: 'lg',
+                targetSelector: '#search-box',
+                buttonSelector: '#search-box [data-text-size-btn]',
+            });
+        }
+        return instance;
+    };
+    return {
+        get key() { return getInstance()?.key ?? 'lg'; },
+        init() { return getInstance()?.init(); },
+        cycle() { return getInstance()?.cycle(); },
+        apply(k) { return getInstance()?.apply(k); },
     };
 })();
