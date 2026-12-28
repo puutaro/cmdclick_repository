@@ -96,6 +96,25 @@
         .timestamp { color: #0084ff; font-size: 1.1rem; margin-bottom: 8px; font-weight: bold; font-family: monospace; }
         .text { font-size: 1.4rem; line-height: 1.4; color: #050505; word-break: break-all; overflow-wrap: break-word; }
 
+        #search-open-btn {
+            background: #fff;
+            border: 3px solid #ddd;
+            border-radius: 40px;
+            width: 64px;
+            height: 64px;
+            font-size: 1.6rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+        #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
+
+
         .pagination { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
         .page-link { text-decoration: none; color: #333; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; font-weight: bold; cursor: pointer; min-width: 35px; text-align: center; font-size: 0.9rem; }
         .page-link.active { background: #0084ff; color: #fff; border-color: #0084ff; }

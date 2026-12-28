@@ -1,22 +1,4 @@
 
-#search-open-btn {
-    background: #fff;
-    border: 3px solid #ddd;
-    border-radius: 40px;
-    width: 64px;
-    height: 64px;
-    font-size: 1.6rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    outline: none;
-}
-#search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
-
 #overlay-box {
     position: fixed;
     inset: 0;
