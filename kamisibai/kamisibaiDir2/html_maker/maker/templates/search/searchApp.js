@@ -18,9 +18,20 @@ const SearchApp = (() => {
 
         ensureMountDom: function() {
             const overlayBox = document.getElementById('overlay-box');
-            if (overlayBox && !overlayBox.querySelector('#search-dialog') && typeof searchHtml === 'string') {
-                overlayBox.innerHTML = searchHtml;
+            if (!overlayBox) return null;
+
+            if (!document.getElementById('search-style')) {
+                const link = document.createElement('link');
+                link.id = 'search-style';
+                link.rel = 'stylesheet';
+                link.href = 'css/searchCss.css';
+                document.head.appendChild(link);
             }
+
+            if (!overlayBox.querySelector('#search-dialog') && typeof searchHtml === 'string') {
+                overlayBox.innerHTML = searchHtml.replace(/<style[\s\S]*?<\/style>/gi, '');
+            }
+
             return overlayBox;
         },
 

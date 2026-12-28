@@ -13,7 +13,6 @@ def _fmt_mmss(sec):
 def _write_search_html_js(search_dir_path, js_dir):
     search_html_template = search_dir_path / "search.html"
     search_app_js_template = search_dir_path / "searchApp.js"
-    search_html_and_js_path = js_dir / "search.js"
 
     if not search_html_template.exists():
         print(f"[!] 警告: search.html が見つからないためスキップします: {search_html_template}")
@@ -30,11 +29,13 @@ def _write_search_html_js(search_dir_path, js_dir):
         f"const searchHtml = {json.dumps(search_html_text, ensure_ascii=False)};\n"
         f"{search_app_js_text}\n"
     )
+    search_html_and_js_path = js_dir / "search.js"
     search_html_and_js_path.write_text(content, encoding="utf-8")
     return search_html_and_js_path
 
-def _write_search_css(search_dir_path, js_dir):
-    search_css_template = search_dir_path / "searchCss.css"
+def _write_search_css(search_dir_path, css_dir):
+    search_css_name = "searchCss.css"
+    search_css_template = search_dir_path / search_css_name
 
     if not search_css_template.exists():
         print(f"[!] 警告: searchCss.css が見つからないためスキップします: {search_css_template}")
@@ -45,7 +46,8 @@ def _write_search_css(search_dir_path, js_dir):
     content = (
         f"{search_css_text}\n"
     )
-    search_css_template.write_text(content, encoding="utf-8")
+    search_css_path = css_dir / search_css_name
+    search_css_path.write_text(content, encoding="utf-8")
     return search_css_template
 
 def exec_make_html(output_folder, page_size):
@@ -122,7 +124,9 @@ def exec_make_html(output_folder, page_size):
     search_dir_name = "search"
     search_dir_path = template_dir / search_dir_name
     search_html_js_path = _write_search_html_js(search_dir_path, js_dir)
-    search_css_path = _write_search_css(search_dir_path, js_dir)
+    css_dir = out_dir / "css"
+    css_dir.mkdir(parents=True, exist_ok=True)
+    search_css_path = _write_search_css(search_dir_path, css_dir)
 
     zoom_dir = out_dir / "html"
     zoom_dir.mkdir(parents=True, exist_ok=True)
