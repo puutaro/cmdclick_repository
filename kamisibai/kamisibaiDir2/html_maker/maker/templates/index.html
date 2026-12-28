@@ -627,9 +627,17 @@
                 return ORDER.includes(num) ? num : 1;
             };
 
-            const syncButtons = (scale) => {
+            const formatLabel = (scale, currentDir) => {
+                const pct = Math.round(scale * 100);
+                if (scale === 0.5) {
+                    return pct + '%' + (currentDir < 0 ? '⬆️' : '⬇️');
+                }
+                return pct + '%';
+            };
+
+            const syncButtons = (scale, currentDir = dir) => {
                 const safe = normalizeScale(scale);
-                const label = Math.round(safe * 100) + '%';
+                const label = formatLabel(safe, currentDir);
                 Array.from(resolveButtons() || []).forEach(btn => {
                     btn.textContent = label;
                 });
@@ -662,14 +670,14 @@
                     localStorage.setItem(storageKey, String(this.scale));
                     this.apply(this.scale);
                 },
-                apply: function(scale) {
+                apply: function(scale, currentDir = dir) {
                     const safe = normalizeScale(scale);
                     this.scale = safe;
                     const target = resolveTarget();
                     if (target) {
                         target.style.setProperty('--img-scale', String(safe));
                     }
-                    syncButtons(safe);
+                    syncButtons(safe, currentDir);
                 },
             };
         };
