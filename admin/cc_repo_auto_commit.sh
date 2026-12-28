@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="integrate search out searchCss2"
+commit_tag="save prj new app"
 ### CMD_VARIABLE_SECTION_END
 
 
