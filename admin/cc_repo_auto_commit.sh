@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="add ajust rubi aparance"
+commit_tag="add progress"
 ### CMD_VARIABLE_SECTION_END
 
 

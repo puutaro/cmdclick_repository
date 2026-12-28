@@ -109,26 +109,49 @@
         img.thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         .content { padding: 20px; flex: 1; min-width: 0; min-height: 0; height: auto; }
-        .timestamp { color: #0084ff; font-size: 1.1rem; margin-bottom: 8px; font-weight: bold; font-family: monospace; }
-        .text { font-size: 1.4rem; line-height: 1.4; color: #050505; word-break: break-all; overflow-wrap: break-word; }
-
-        #search-open-btn {
-            background: #fff;
-            border: 3px solid #ddd;
-            border-radius: 40px;
-            width: 64px;
-            height: 64px;
-            font-size: 1.6rem;
-            cursor: pointer;
+        .timestamp-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            outline: none;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
         }
-        #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
+        .timestamp {
+            color: #0084ff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            font-family: monospace;
+            line-height: 1;
+            min-width: 0;
+        }
+        .card-progress {
+            color: #0084ff;
+            font-size: 1.1rem; /* 同じサイズにすると視覚的な重心も完全一致 */
+            font-weight: bold;
+            font-family: monospace;
+            line-height: 1;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+            .text { font-size: 1.4rem; line-height: 1.4; color: #050505; word-break: break-all; overflow-wrap: break-word; }
+
+            #search-open-btn {
+                background: #fff;
+                border: 3px solid #ddd;
+                border-radius: 40px;
+                width: 64px;
+                height: 64px;
+                font-size: 1.6rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                box-sizing: border-box;
+                -webkit-tap-highlight-color: transparent;
+                outline: none;
+            }
+            #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
 
 
         .pagination { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
@@ -254,7 +277,10 @@
                     const container = document.getElementById('card-container');
                     const items = data.filter(d => (Number(d.page) || 1) === safePage);
 
-                    container.innerHTML = items.map(d => {
+                    const totalAll = data.length || 1;
+                    const totalPageCards = items.length || 1;
+
+                    container.innerHTML = items.map((d, idx) => {
                         const padId = String(d.id).padStart(6, '0');
                         const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
                         const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
@@ -264,13 +290,22 @@
                         const endText = d.endTime || '';
                         const timeText = (startText && endText) ? `${startText} - ${endText}` : (startText || endText || d.time || '');
                         const bodyText = d.text || '';
+
+                        const globalIdx = data.indexOf(d);
+                        const pagePct = Math.round(((idx + 1) / totalPageCards) * 100);
+                        const totalPct = Math.round(((globalIdx + 1) / totalAll) * 100);
+                        const progressLabel = `${pagePct}%|${totalPct}%`;
+
                         return (
                             '<div class="card" id="card-' + escapeHtml(domId) + '">' +
                                 '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="if(window.innerWidth > 768){ window.open(\'' + escapeHtml(zoomUrl) + '\', \'_blank\'); return false; }">' +
                                     '<img src="' + escapeHtml(imgSrc) + '" class="thumb" loading="lazy">' +
                                 '</a>' +
                                 '<div class="content">' +
-                                    '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
+                                    '<div class="timestamp-row">' +
+                                        '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
+                                        '<span class="card-progress">' + escapeHtml(progressLabel) + '</span>' +
+                                    '</div>' +
                                     '<div class="text">' + escapeHtml(bodyText) + '</div>' +
                                 '</div>' +
                             '</div>'
