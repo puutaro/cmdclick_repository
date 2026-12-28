@@ -151,7 +151,9 @@ const SearchApp = (() => {
             const startIdx = (page - 1) * perPage;
             const pagedHits = hits.slice(startIdx, startIdx + perPage);
 
-            resCount.innerText = '「' + q + '」の検索結果: ' + hits.length + '件';
+            resCount.innerHTML =
+                '<span class="search-res-num">' + escapeHtml(hits.length) + '件</span>' +
+                '<span class="search-res-query">「' + escapeHtml(q) + '」の検索結果</span>';
             const regex = new RegExp('(' + escapeRegExp(q) + ')', 'gi');
             container.innerHTML = pagedHits.map(d => {
                 const hText = escapeHtml(d.text || '').replace(regex, '<b style="color:#0084ff">$1</b>');

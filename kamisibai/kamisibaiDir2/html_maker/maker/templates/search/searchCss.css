@@ -139,7 +139,48 @@ body.search-results-mode #overlay-box {
 }
 
 #search-footer-internal { background: #fff; border-top: 1px solid #ddd; display: flex; flex-direction: column; align-items: center; padding: 15px 10px; gap: 10px; flex-shrink: 0; }
-#search-res-count { font-weight: bold; color: #0084ff; }
+.search-footer-summary {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 900px;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+#search-res-count {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #0084ff;
+    text-align: center;
+}
+.search-res-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px; /* #search-col-control-box と同じ高さ */
+    font-size: 1.15rem;
+    line-height: 1;
+}
+.search-res-query {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 12px;
+    font-size: 0.72rem;
+    color: #555;
+    font-weight: bold;
+    line-height: 1;
+    user-select: none;
+    max-width: 60vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 body.typing-mode .container,
 body.search-results-mode .container {
