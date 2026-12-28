@@ -1,4 +1,5 @@
 
+let searchImgScaleInitialized = false;
 const SearchApp = (() => {
     let pendingNav = null;
     const saveSuggestHistory = (query) => {
@@ -43,6 +44,14 @@ const SearchApp = (() => {
                 overlayBox.innerHTML = searchHtml.replace(/<style[\s\S]*?<\/style>/gi, '');
             }
 
+            if (overlayBox.querySelector('#search-dialog') && typeof SearchImgScaleApp !== 'undefined' && SearchImgScaleApp) {
+                if (!searchImgScaleInitialized) {
+                    SearchImgScaleApp.init();
+                    searchImgScaleInitialized = true;
+                } else {
+                    SearchImgScaleApp.apply(SearchImgScaleApp.scale);
+                }
+            }
             return overlayBox;
         },
 
@@ -335,5 +344,23 @@ const SearchColApp = (() => {
             container.style.setProperty('--grid-cols', cols);
             container.classList.toggle('cols-1', cols === 1);
         }
+    };
+})();
+const SearchImgScaleApp = (() => {
+    let instance = null;
+    const getInstance = () => {
+        if (!instance && typeof createImgScaleApp === 'function') {
+            instance = createImgScaleApp('storyboard_search_img_scale', {
+                targetSelector: '#search-box',
+                buttonSelector: '#search-box [data-img-scale-btn]',
+            });
+        }
+        return instance;
+    };
+    return {
+        get scale() { return getInstance()?.scale ?? 1; },
+        init() { return getInstance()?.init(); },
+        cycle() { return getInstance()?.cycle(); },
+        apply(s) { return getInstance()?.apply(s); },
     };
 })();
