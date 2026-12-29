@@ -317,11 +317,6 @@
         #main-footer.addon-mode #addon-toolbar {
             display: flex;
         }
-        .addon-btn-active {
-            background: #e7f3ff;
-            border-color: #0084ff;
-            color: #0084ff;
-        }
 
         .pagination { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
         .page-link { text-decoration: none; color: #333; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; font-weight: bold; cursor: pointer; min-width: 35px; text-align: center; font-size: 0.9rem; }
@@ -366,7 +361,7 @@
                     <span class="control-label" id="shuffle-capacity-label">カード数：-</span>
                 </div>
                 <div class="footer-control-item">
-                    <button type="button" class="img-size-btn addon-btn-active" title="閉じる" onclick="ShuffleApp.close()">✕</button>
+                    <button type="button" class="img-size-btn" title="閉じる" onclick="ShuffleApp.close()">✕</button>
                     <span class="control-label">閉じる</span>
                 </div>
             </div>
@@ -403,7 +398,7 @@
         </div>
         <div id="addon-toolbar" aria-label="アドオンツールバー">
             <div class="footer-control-item">
-                <button type="button" class="img-size-btn addon-btn-active" title="通常フッターに戻る" onclick="AddonBarApp.toggle(false)">✕</button>
+                <button type="button" class="img-size-btn" title="通常フッターに戻る" onclick="AddonBarApp.toggle(false)">✕</button>
                 <span class="control-label">戻る</span>
             </div>
             <div class="footer-control-item">
