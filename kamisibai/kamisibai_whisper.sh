@@ -27,17 +27,17 @@ scriptFileName=kamisibai_whisper.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=HTML
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/ero_move/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ/キレかわ清楚の女子●生を我慢できずにメチャクチャ痴●してやったら…彼氏よりも俺のテクの虜に_浅野こころ_0000_today_022500_20260421070551_20260421_070551_pressss_first_trim.mp4
-outDirPath='/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/消費税"減税"成立_でも2年後に戻る？_倉山満と渡瀬裕哉が真っ向対立｜小川清史【救国シンクタンクLIVE】'
-prompt=ハッキングの練習動画
+mode=ALL
+srcMp4Path="/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/民間の提言で政治が変わる！ 皇室典範改正・減税が実現 外国人政策も前進｜柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史【救国シンクタンクLIVE】_end_trim_30min.mp4"
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper_exp
+prompt="民間の提言で政治が変わる 皇室典範改正・減税が実現 外国人政策も前進 柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史 救国シンクタンク"
 lang=ja
 model=large-v3
 onGpu=false
-vadFilter=OFF
-pageSize=30
-sceneTitle="first 5 minite"
-sceneDirName="scene_02"
+vadFilter=ON
+pageSize=50
+sceneTitle=
+sceneDirName=
 ### CMD_VARIABLE_SECTION_END
 
 
@@ -181,6 +181,13 @@ while [ $# -gt 0 ]; do
 			;;
 	esac
 done
+
+prompt=$(
+	basename "${srcMp4Path}" \
+	| sed 's/_end_trim_.*\.mp4$//g' \
+	| sed -E "s/([%'])|[[:punct:]]/\1 /g" \
+	| sed -E "s/([%']) /\1/g"
+)
 
 aku iro "bold,green" -i "mp4: $(basename "${srcMp4Path}")"
 aku iro  "blue" -i "outDirPath: ${outDirPath}"
