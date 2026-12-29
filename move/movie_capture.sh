@@ -23,9 +23,9 @@ scriptFileName=movie_capture.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=ドラえもん_大山版_131order
-CAPTURE_DURATION=01:10:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/ドラえもん
+CAPTURE_NAME=全日本フィギュア・アイスダンス-予選会
+CAPTURE_DURATION=00:25:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/全日本フィギュア・アイスダンス-予選会
 START_TIME=00:00
 continueSwitch=OFF
 continueTypeStr=a

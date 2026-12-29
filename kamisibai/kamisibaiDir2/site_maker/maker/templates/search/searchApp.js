@@ -353,7 +353,6 @@ const SearchColApp = (() => {
             const container = document.getElementById('search-results-container');
             if (!container) return;
             container.style.setProperty('--grid-cols', cols);
-            container.classList.toggle('cols-1', cols === 1);
         }
     };
 })();

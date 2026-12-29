@@ -430,11 +430,11 @@
                         <span class="control-label" id="shuffle-cols-label">列数：1</span>
                     </div>
                     <div class="footer-control-item">
-                        <button type="button" class="img-size-btn" data-shuffle-img-scale-btn title="画像サイズを切り替え" onclick="ShuffleApp.cycleImgScale()">100%</button>
+                        <button type="button" class="img-size-btn" data-shuffle-img-scale-btn title="画像サイズを切り替え" onclick="ShuffleImgScaleApp.cycle()">100%</button>
                         <span class="control-label">画像サイズ</span>
                     </div>
                     <div class="footer-control-item">
-                        <button type="button" class="img-size-btn" data-shuffle-text-scale-btn title="文字サイズを切り替え" onclick="ShuffleApp.cycleTextSize()">大</button>
+                        <button type="button" class="img-size-btn" data-shuffle-text-scale-btn title="文字サイズを切り替え" onclick="ShuffleTextSizeApp.cycle()">大</button>
                         <span class="control-label">文字サイズ</span>
                     </div>
                 </div>
@@ -895,6 +895,22 @@
             targetSelector: '#card-container',
             buttonSelector: '#text-size-btn',
         });
+        const SHUFFLE_PATH_BASE = (() => {
+            const p = window.location.pathname;
+            const base = p.substring(0, p.lastIndexOf('/'));
+            return base || 'root';
+        })();
+
+        const ShuffleImgScaleApp = createImgScaleApp('storyboard_shuffle_img_scale_' + SHUFFLE_PATH_BASE, {
+            targetSelector: '#shuffle-cards-container',
+            buttonSelector: '#shuffle-footer [data-shuffle-img-scale-btn]',
+        });
+
+        const ShuffleTextSizeApp = createTextSizeApp('storyboard_shuffle_text_scale_' + SHUFFLE_PATH_BASE, {
+            defaultKey: 'lg',
+            targetSelector: '#shuffle-cards-container',
+            buttonSelector: '#shuffle-footer [data-shuffle-text-scale-btn]',
+        });
         const AddonBarApp = (() => {
             const getFooter = () => document.getElementById('main-footer');
             return {
@@ -926,8 +942,6 @@
             let reversed = false;
             let toolbarOpen = false;
             let cols = 1;
-            let imgScaleKey = '100';
-            let textScaleKey = 'lg';
 
             const pathBase = (() => {
                 const p = window.location.pathname;
@@ -939,25 +953,9 @@
             const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + pathBase;
             const TOOLBAR_OPEN_KEY = 'storyboard_shuffle_toolbar_open_' + pathBase;
             const COLS_KEY = 'storyboard_shuffle_cols_' + pathBase;
-            const IMG_SCALE_KEY = 'storyboard_shuffle_img_scale_' + pathBase;
-            const TEXT_SCALE_KEY = 'storyboard_shuffle_text_scale_' + pathBase;
 
             const MIN_CAPACITY = 1;
             const MAX_CAPACITY = 500;
-
-            const IMG_SCALES = {
-                '100': { label: '100%', scale: 1, slotWidth: '45%' },
-                '50':  { label: '50%',  scale: 0.5, slotWidth: '28%' },
-                '25':  { label: '25%',  scale: 0.25, slotWidth: '15%' },
-            };
-            const IMG_SCALE_ORDER = Object.keys(IMG_SCALES);
-
-            const TEXT_SCALES = {
-                'sm': { label: '小', scale: 0.85 },
-                'md': { label: '中', scale: 1.0 },
-                'lg': { label: '大', scale: 1.2 },
-            };
-            const TEXT_SCALE_ORDER = ['lg', 'md', 'sm'];
 
             const getDefaultCapacity = () => {
                 if (typeof PageApp === 'undefined') return 30;
@@ -1007,26 +1005,11 @@
             const syncScaleButtons = () => {
                 const colsLabel = document.getElementById('shuffle-cols-label');
                 if (colsLabel) colsLabel.textContent = '列数：' + cols;
-
-                const imgCfg = IMG_SCALES[imgScaleKey] || IMG_SCALES['100'];
-                document.querySelectorAll('#shuffle-footer [data-shuffle-img-scale-btn]').forEach((btn) => {
-                    btn.textContent = imgCfg.label;
-                });
-
-                const txtCfg = TEXT_SCALES[textScaleKey] || TEXT_SCALES['lg'];
-                document.querySelectorAll('#shuffle-footer [data-shuffle-text-scale-btn]').forEach((btn) => {
-                    btn.textContent = txtCfg.label;
-                });
             };
 
             const syncLayoutVars = (container) => {
-                const imgCfg = IMG_SCALES[imgScaleKey] || IMG_SCALES['100'];
-                const txtCfg = TEXT_SCALES[textScaleKey] || TEXT_SCALES['lg'];
                 container.style.setProperty('--grid-cols', String(cols));
                 container.classList.toggle('cols-1', cols === 1);
-                container.style.setProperty('--img-scale', String(imgCfg.scale));
-                container.style.setProperty('--img-slot-width', imgCfg.slotWidth);
-                container.style.setProperty('--text-scale', String(txtCfg.scale));
             };
 
             const pickByIntervals = (data, slots) => {
@@ -1137,17 +1120,13 @@
                     const savedCols = parseInt(localStorage.getItem(COLS_KEY) || '', 10);
                     cols = Number.isFinite(savedCols) ? Math.min(Math.max(1, savedCols), 10) : 1;
 
-                    const savedImg = localStorage.getItem(IMG_SCALE_KEY);
-                    if (savedImg && IMG_SCALES[savedImg]) imgScaleKey = savedImg;
-
-                    const savedTxt = localStorage.getItem(TEXT_SCALE_KEY);
-                    if (savedTxt && TEXT_SCALES[savedTxt]) textScaleKey = savedTxt;
-
                     syncCapacityLabel();
                     syncReverseButton();
                     syncToolbarUi();
                     syncScaleButtons();
                     bindCapacityButtons();
+                    ShuffleImgScaleApp.init()
+                    ShuffleTextSizeApp.init()
                 },
 
                 toggleToolbar: function(forceOpen) {
@@ -1159,24 +1138,6 @@
                 changeCols: function(delta) {
                     cols = Math.min(Math.max(1, cols + delta), 10);
                     localStorage.setItem(COLS_KEY, String(cols));
-                    syncScaleButtons();
-                    const container = document.getElementById('shuffle-cards-container');
-                    if (container) syncLayoutVars(container);
-                },
-
-                cycleImgScale: function() {
-                    const idx = IMG_SCALE_ORDER.indexOf(imgScaleKey);
-                    imgScaleKey = IMG_SCALE_ORDER[(idx + 1) % IMG_SCALE_ORDER.length];
-                    localStorage.setItem(IMG_SCALE_KEY, imgScaleKey);
-                    syncScaleButtons();
-                    const container = document.getElementById('shuffle-cards-container');
-                    if (container) syncLayoutVars(container);
-                },
-
-                cycleTextSize: function() {
-                    const idx = TEXT_SCALE_ORDER.indexOf(textScaleKey);
-                    textScaleKey = TEXT_SCALE_ORDER[(idx + 1) % TEXT_SCALE_ORDER.length];
-                    localStorage.setItem(TEXT_SCALE_KEY, textScaleKey);
                     syncScaleButtons();
                     const container = document.getElementById('shuffle-cards-container');
                     if (container) syncLayoutVars(container);
@@ -1274,6 +1235,7 @@
                     if (!this.isOpen()) return;
                     document.body.classList.remove('shuffle-mode');
                     if (typeof SearchApp === 'undefined' || !SearchApp.isActive()) {
+                        document.body.style.overflow = '';
                     }
                     currentPicked = [];
                     const container = document.getElementById('shuffle-cards-container');
