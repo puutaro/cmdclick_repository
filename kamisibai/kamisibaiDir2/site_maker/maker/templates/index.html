@@ -47,6 +47,9 @@
             color: #555;
             line-height: 1;
             user-select: none;
+            paint-order: stroke fill;
+            -webkit-text-stroke: 3.5px #fff;
+            stroke-linejoin: round;
         }
 
         .col-control-box,
@@ -164,10 +167,6 @@
         .img-size-btn:active,
         #search-open-btn:active {
             box-shadow: 0 3px 10px rgba(0, 132, 255, 0.38), 0 1px 4px rgba(0, 0, 0, 0.25);
-        }
-
-        .control-label {
-            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.85);
         }
 
         .container.cols-1 .img-link {
@@ -453,7 +452,7 @@
                         <span class="control-label" id="shuffle-capacity-label">カード数：-</span>
                     </div>
                     <div class="footer-control-item">
-                        <button type="button" class="img-size-btn" data-shuffle-reverse aria-pressed="false" title="並び順を反転" onclick="ShuffleApp.reverse()">⇅</button>
+                        <button type="button" class="img-size-btn" data-shuffle-reverse aria-pressed="false" title="並び順を反転" onclick="ShuffleApp.reverse()">↕️</button>
                         <span class="control-label">逆順</span>
                     </div>
                     <div class="footer-control-item">
@@ -948,8 +947,8 @@
 
             const IMG_SCALES = {
                 '100': { label: '100%', scale: 1, slotWidth: '45%' },
-                '75':  { label: '75%',  scale: 0.75, slotWidth: '36%' },
                 '50':  { label: '50%',  scale: 0.5, slotWidth: '28%' },
+                '25':  { label: '25%',  scale: 0.25, slotWidth: '15%' },
             };
             const IMG_SCALE_ORDER = Object.keys(IMG_SCALES);
 
@@ -997,7 +996,7 @@
                 const label = document.getElementById('shuffle-toolbar-toggle-label');
                 if (dialog) dialog.classList.toggle('toolbar-open', toolbarOpen);
                 if (btn) {
-                    btn.textContent = toolbarOpen ? '非表示' : '表示';
+                    btn.textContent = toolbarOpen ? '🔽' : '🔼';
                     btn.setAttribute('aria-expanded', toolbarOpen ? 'true' : 'false');
                     btn.style.borderColor = toolbarOpen ? '#0084ff' : '#ddd';
                     btn.style.background = toolbarOpen ? '#e7f3ff' : '#fff';
@@ -1275,7 +1274,6 @@
                     if (!this.isOpen()) return;
                     document.body.classList.remove('shuffle-mode');
                     if (typeof SearchApp === 'undefined' || !SearchApp.isActive()) {
-                        document.body.style.overflow = '';
                     }
                     currentPicked = [];
                     const container = document.getElementById('shuffle-cards-container');

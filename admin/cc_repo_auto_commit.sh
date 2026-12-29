@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="switch size just button"
+commit_tag="ajust botton "
 ### CMD_VARIABLE_SECTION_END
 
 
