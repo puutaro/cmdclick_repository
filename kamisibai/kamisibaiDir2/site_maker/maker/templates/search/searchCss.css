@@ -93,7 +93,7 @@ body.search-results-mode #overlay-box {
 .suggest-item::before { content: '🔍'; margin-right: 6px; opacity: 0.6; font-size: 0.9rem; }
 
 #search-dialog {
-    : relative;
+    position : relative;
     display: none;
     background: #f0f2f5;
     width: 100%;
