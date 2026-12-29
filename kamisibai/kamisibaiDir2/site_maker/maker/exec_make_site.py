@@ -28,10 +28,12 @@ def make_addon(template_dir, out_dir, js_dir):
     zoom_dir = out_dir / "html"
     zoom_path = fromTemplates.copy(template_dir, zoom_dir, "zoom.html")
     img_scale_js_path = fromTemplates.copy(template_dir / "imgScale", js_dir, "imgScale.js")
+    txt_scale_js_path = fromTemplates.copy(template_dir / "txtScale", js_dir, "txtScale.js")
     print(
         f"    ズーム: {zoom_path}\n"
         f"    検索: {search_paths or '(skipped)'}\n"
         f"    imgScale: {img_scale_js_path or '(skipped)'}\n"
+        f"    txtScale: {txt_scale_js_path or '(skipped)'}\n"
     )
 
 def exec_make_site(output_folder, page_size):
