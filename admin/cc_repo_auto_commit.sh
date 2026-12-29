@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="footer scketton2 and pagenation drop shadow"
+commit_tag="modify shuffle percent"
 ### CMD_VARIABLE_SECTION_END
 
 

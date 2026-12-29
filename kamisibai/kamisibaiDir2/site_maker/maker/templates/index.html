@@ -1074,14 +1074,26 @@
 
                     syncLayoutVars(container);
 
-                    container.innerHTML = picked.map((d, idx) => {
+                    const totalAll = all.length || 1;
+                    const indexByKey = new Map();
+                    all.forEach((item, i) => {
+                        const key = `${item.parentDir || ''}\0${String(item.id).padStart(6, '0')}`;
+                        if (!indexByKey.has(key)) indexByKey.set(key, i);
+                    });
+
+                    container.innerHTML = picked.map((d) => {
                         const padId = String(d.id).padStart(6, '0');
                         const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
                         const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
                         const timeText = (d.startTime && d.endTime)
                             ? `${d.startTime} - ${d.endTime}`
                             : (d.startTime || d.endTime || d.time || '');
-                        const slotPct = Math.round(((idx + 1) / Math.max(1, picked.length)) * 100);
+
+                        const key = `${d.parentDir || ''}\0${padId}`;
+                        const globalIdx = indexByKey.get(key);
+                        const totalPct = (typeof globalIdx === 'number')
+                            ? Math.round(((globalIdx + 1) / totalAll) * 100)
+                            : 0;
 
                         return (
                             '<div class="card">' +
@@ -1091,7 +1103,7 @@
                                 '<div class="content">' +
                                     '<div class="timestamp-row">' +
                                         '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
-                                        '<span class="card-progress">#' + padId + ' | ' + slotPct + '%</span>' +
+                                        '<span class="card-progress">' + totalPct + '%</span>' +
                                     '</div>' +
                                     '<div class="text">' + escapeHtml(d.text || '') + '</div>' +
                                 '</div>' +
