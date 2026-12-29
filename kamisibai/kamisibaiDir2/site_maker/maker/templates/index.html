@@ -399,7 +399,7 @@
             <div id="shuffle-footer">
                 <div class="footer-control-item">
                     <button type="button" class="img-size-btn" title="再シャッフル" onclick="ShuffleApp.shuffle()">🔀</button>
-                    <span class="control-label">shuffle</span>
+                    <span class="control-label">シャッフル</span>
                 </div>
                 <div class="footer-control-item">
                     <div id="col-control-box" style="height: 64px; touch-action: manipulation; user-select: none;">
@@ -409,8 +409,8 @@
                     <span class="control-label" id="shuffle-capacity-label">カード数：-</span>
                 </div>
                 <div class="footer-control-item">
-                    <button type="button" class="img-size-btn" title="閉じる" onclick="ShuffleApp.close()">✕</button>
-                    <span class="control-label">閉じる</span>
+                    <button type="button" class="img-size-btn" data-shuffle-reverse aria-pressed="false" title="並び順を反転" onclick="ShuffleApp.reverse()">⇅</button>
+                    <span class="control-label">逆順</span>
                 </div>
             </div>
         </div>
@@ -873,14 +873,22 @@
         })();
 
         const ShuffleApp = (() => {
+            let capacity = null;
+            let currentPicked = [];
+            let reversed = false;
+
             const STORAGE_KEY = (() => {
                 const p = window.location.pathname;
                 const base = p.substring(0, p.lastIndexOf('/'));
                 return 'storyboard_shuffle_capacity_' + (base || 'root');
             })();
+            const REVERSE_STORAGE_KEY = (() => {
+                const p = window.location.pathname;
+                const base = p.substring(0, p.lastIndexOf('/'));
+                return 'storyboard_shuffle_reverse_' + (base || 'root');
+            })();
             const MIN_CAPACITY = 1;
             const MAX_CAPACITY = 500;
-            let capacity = null;
 
             const getDefaultCapacity = () => {
                 if (typeof PageApp === 'undefined') return 30;
@@ -1017,6 +1025,14 @@
                 });
             };
 
+            const syncReverseButton = () => {
+                const btn = document.querySelector('#shuffle-footer [data-shuffle-reverse]');
+                if (!btn) return;
+                btn.setAttribute('aria-pressed', reversed ? 'true' : 'false');
+                btn.style.borderColor = reversed ? '#0084ff' : '#ddd';
+                btn.style.background = reversed ? '#e7f3ff' : '#fff';
+            };
+
             return {
                 isOpen: () => document.body.classList.contains('shuffle-mode'),
 
@@ -1028,7 +1044,9 @@
                         capacity = clampCapacity(getDefaultCapacity());
                         localStorage.setItem(STORAGE_KEY, String(capacity));
                     }
+                    reversed = localStorage.getItem(REVERSE_STORAGE_KEY) === 'true';
                     syncCapacityLabel();
+                    syncReverseButton();
                     bindCapacityButtons();
                 },
 
@@ -1064,13 +1082,9 @@
                     this.shuffle();
                 },
 
-                shuffle: function() {
+                renderPicked: function(all, picked) {
                     const container = document.getElementById('shuffle-cards-container');
-                    if (!container || typeof PageApp === 'undefined') return;
-
-                    const all = PageApp.getData();
-                    const slots = this.getCapacity(all.length || 1);
-                    const picked = pickByIntervals(all, slots);
+                    if (!container) return;
 
                     syncLayoutVars(container);
 
@@ -1113,12 +1127,37 @@
                     container.scrollTop = 0;
                 },
 
+                shuffle: function() {
+                    if (typeof PageApp === 'undefined') return;
+
+                    const all = PageApp.getData();
+                    const slots = this.getCapacity(all.length || 1);
+                    const picked = pickByIntervals(all, slots).slice();
+                    currentPicked = reversed ? picked.reverse() : picked;
+                    this.renderPicked(all, currentPicked);
+                },
+
+                reverse: function() {
+                    if (typeof PageApp === 'undefined') return;
+                    reversed = !reversed;
+                    localStorage.setItem(REVERSE_STORAGE_KEY, String(reversed));
+                    syncReverseButton();
+
+                    if (!currentPicked.length) {
+                        this.shuffle();
+                        return;
+                    }
+                    currentPicked = currentPicked.slice().reverse();
+                    this.renderPicked(PageApp.getData(), currentPicked);
+                },
+
                 close: function(fromPopstate = false) {
                     if (!this.isOpen()) return;
                     document.body.classList.remove('shuffle-mode');
                     if (typeof SearchApp === 'undefined' || !SearchApp.isActive()) {
                         document.body.style.overflow = '';
                     }
+                    currentPicked = [];
                     const container = document.getElementById('shuffle-cards-container');
                     if (container) container.innerHTML = '';
                     if (!fromPopstate && history.state && history.state.mode === 'shuffle') {
