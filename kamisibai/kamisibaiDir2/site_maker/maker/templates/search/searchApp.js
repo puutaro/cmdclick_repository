@@ -124,13 +124,7 @@ const SearchApp = (() => {
             document.body.classList.remove('typing-mode', 'search-results-mode');
             this.clearResults();
 
-            const container = document.querySelector('.container');
-            if (container) {
-                container.style.visibility = 'visible';
-                container.style.position = 'static';
-            }
-
-            document.body.style.overflow = 'auto';
+            document.body.style.overflow = '';
             document.body.style.height = '';
 
             const input = document.getElementById('search-input');
