@@ -298,13 +298,13 @@
             box-sizing: border-box;
             overscroll-behavior: contain;
         }
-        @keyframes shuffleCardFadeIn {
+        @keyframes shuffleImgFadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
         }
-        #shuffle-cards-container.is-fading .card {
+        #shuffle-cards-container.is-fading img.thumb {
             opacity: 0;
-            animation: shuffleCardFadeIn 0.26s ease-out forwards;
+            animation: shuffleImgFadeIn 0.26s ease-out forwards;
         }
         #shuffle-cards-container.cols-1 {
             max-width: 1000px;
