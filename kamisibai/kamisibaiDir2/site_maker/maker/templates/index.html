@@ -359,9 +359,9 @@
                     <span class="control-label">shuffle</span>
                 </div>
                 <div class="footer-control-item">
-                    <div id="col-control-box" style="height: 64px;">
-                        <button type="button" onclick="ShuffleApp.changeCapacity(-1)" class="col-btn" title="積載数を減らす">-</button>
-                        <button type="button" onclick="ShuffleApp.changeCapacity(1)" class="col-btn" title="積載数を増やす">+</button>
+                    <div id="col-control-box" style="height: 64px; touch-action: manipulation; user-select: none;">
+                        <button type="button" data-shuffle-delta="-1" class="col-btn" title="積載数を減らす">-</button>
+                        <button type="button" data-shuffle-delta="1" class="col-btn" title="積載数を増やす">+</button>
                     </div>
                     <span class="control-label" id="shuffle-capacity-label">カード数：-</span>
                 </div>
@@ -891,6 +891,89 @@
                 }
             };
 
+            const HOLD_DELAY_MS = 350;
+            const HOLD_INTERVAL_MS = 80;
+            let holdDelayTimer = null;
+            let holdIntervalTimer = null;
+            let holdTriggered = false;
+            let activePointerId = null;
+            let activeBtn = null;
+
+            const stopHold = () => {
+                if (holdDelayTimer !== null) {
+                    clearTimeout(holdDelayTimer);
+                    holdDelayTimer = null;
+                }
+                if (holdIntervalTimer !== null) {
+                    clearInterval(holdIntervalTimer);
+                    holdIntervalTimer = null;
+                }
+                if (activeBtn && activePointerId !== null && activeBtn.hasPointerCapture?.(activePointerId)) {
+                    activeBtn.releasePointerCapture(activePointerId);
+                }
+                activePointerId = null;
+                activeBtn = null;
+            };
+
+            const applyCapacityDelta = (delta, { redraw = true } = {}) => {
+                const all = (typeof PageApp !== 'undefined') ? PageApp.getData() : [];
+                const current = ShuffleApp.getCapacity(all.length || MAX_CAPACITY);
+                const next = clampCapacity(current + delta, all.length || MAX_CAPACITY);
+                const changed = next !== capacity;
+                capacity = next;
+                localStorage.setItem(STORAGE_KEY, String(capacity));
+                syncCapacityLabel();
+                if (redraw && changed && ShuffleApp.isOpen()) {
+                    ShuffleApp.shuffle();
+                }
+            };
+
+            const bindCapacityButtons = () => {
+                const buttons = document.querySelectorAll('#shuffle-footer [data-shuffle-delta]');
+                buttons.forEach((btn) => {
+                    if (btn.dataset.holdBound === '1') return;
+                    btn.dataset.holdBound = '1';
+                    const delta = parseInt(btn.dataset.shuffleDelta, 10) || 0;
+
+                    btn.addEventListener('pointerdown', (e) => {
+                        if (e.button !== 0 && e.pointerType === 'mouse') return;
+                        e.preventDefault();
+                        stopHold();
+                        holdTriggered = false;
+                        activePointerId = e.pointerId;
+                        activeBtn = btn;
+                        btn.setPointerCapture?.(e.pointerId);
+
+                        // 初回タップ分は即反映（長押し中は再描画を控えて軽くする）
+                        applyCapacityDelta(delta, { redraw: false });
+
+                        holdDelayTimer = setTimeout(() => {
+                            holdTriggered = true;
+                            holdIntervalTimer = setInterval(() => {
+                                applyCapacityDelta(delta, { redraw: false });
+                            }, HOLD_INTERVAL_MS);
+                        }, HOLD_DELAY_MS);
+                    });
+
+                    const finish = () => {
+                        if (activeBtn !== btn) return;
+                        const wasHeld = holdTriggered;
+                        stopHold();
+                        if (ShuffleApp.isOpen()) {
+                            // 単発でも長押し後でも、指を離したタイミングで最終件数に合わせて再描画
+                            ShuffleApp.shuffle();
+                        } else if (!wasHeld) {
+                            syncCapacityLabel();
+                        }
+                    };
+
+                    btn.addEventListener('pointerup', finish);
+                    btn.addEventListener('pointercancel', finish);
+                    btn.addEventListener('lostpointercapture', stopHold);
+                    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+                });
+            };
+
             return {
                 isOpen: () => document.body.classList.contains('shuffle-mode'),
 
@@ -903,6 +986,7 @@
                         localStorage.setItem(STORAGE_KEY, String(capacity));
                     }
                     syncCapacityLabel();
+                    bindCapacityButtons();
                 },
 
                 getCapacity: function(totalHint) {
