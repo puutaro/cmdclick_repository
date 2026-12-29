@@ -222,6 +222,85 @@
         }
         #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
 
+
+        #shuffle-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.72);
+            padding: 0px;
+            box-sizing: border-box;
+        }
+        body.shuffle-mode #shuffle-overlay {
+            display: flex;
+        }
+        #shuffle-dialog {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: none;
+            height: 100%;
+            background: #e6f4ea;
+            border: 3px solid #2e7d5b;
+            border-radius: 20px;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        #shuffle-cards-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(var(--grid-cols, 1), 1fr);
+            grid-auto-rows: max-content;
+            align-items: start;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+        #shuffle-cards-container.cols-1 {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        #shuffle-cards-container.cols-1 .card { flex-direction: row; align-items: stretch; }
+        #shuffle-cards-container:not(.cols-1) .card { flex-direction: column; align-items: stretch; }
+        #shuffle-cards-container.cols-1 .img-link {
+            flex: 0 0 var(--img-slot-width, 45%);
+            width: var(--img-slot-width, 45%);
+            min-width: 0;
+            align-self: center;
+            aspect-ratio: auto;
+            height: auto;
+            justify-content: center;
+            align-items: center;
+        }
+        #shuffle-cards-container:not(.cols-1) .img-link {
+            flex: none;
+            width: 100%;
+            aspect-ratio: auto;
+            height: auto;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        #shuffle-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 12px 16px;
+            background: #dceee3;
+            border-top: 1px solid #b7d6c2;
+            flex-shrink: 0;
+        }
+
+
+
+
+
         #addon-toolbar {
             display: none;
             align-items: center;
@@ -262,7 +341,7 @@
                 align-items: flex-end;
             }
             .text { font-size: calc(1.8rem * var(--text-scale, 1)); }
-        }
+    }
     </style>
     <script src="js/data.js"></script>
     <script src="js/search.js"></script>
@@ -271,6 +350,28 @@
 </head>
 <body>
     <div id="overlay-box" ></div>
+    <div id="shuffle-overlay">
+        <div id="shuffle-dialog" role="dialog" aria-label="シャッフル表示">
+            <div id="shuffle-cards-container" class="cols-1"></div>
+            <div id="shuffle-footer">
+                <div class="footer-control-item">
+                    <button type="button" class="img-size-btn" title="再シャッフル" onclick="ShuffleApp.shuffle()">🔀</button>
+                    <span class="control-label">shuffle</span>
+                </div>
+                <div class="footer-control-item">
+                    <div id="col-control-box" style="height: 64px;">
+                        <button type="button" onclick="ShuffleApp.changeCapacity(-1)" class="col-btn" title="積載数を減らす">-</button>
+                        <button type="button" onclick="ShuffleApp.changeCapacity(1)" class="col-btn" title="積載数を増やす">+</button>
+                    </div>
+                    <span class="control-label" id="shuffle-capacity-label">カード数：-</span>
+                </div>
+                <div class="footer-control-item">
+                    <button type="button" class="img-size-btn addon-btn-active" title="閉じる" onclick="ShuffleApp.close()">✕</button>
+                    <span class="control-label">閉じる</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <header id="main-header">
         <div class="header-title">__MOVE2IMAGE_TITLE__</div>
@@ -308,6 +409,10 @@
             <div class="footer-control-item">
                 <button type="button" class="img-size-btn" title="検索を開く" onclick="AddonBarApp.openSearch()">🔍</button>
                 <span class="control-label">検索</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" title="区間シャッフルを開く" onclick="ShuffleApp.open()">🔀</button>
+                <span class="control-label">シャッフル</span>
             </div>
         </div>
         <div class="pagination" id="main-pagination"></div>
@@ -590,6 +695,7 @@
             SearchColApp.init();
             ImgScaleApp.init()
             TextSizeApp.init()
+            ShuffleApp.init();
             ColApp.init();
 
             const initialPage = PageApp.getPageFromUrl();
@@ -613,9 +719,23 @@
                     history.back();
                 });
             }
+            const shuffleOverlay = document.getElementById('shuffle-overlay');
+            if (shuffleOverlay) {
+                shuffleOverlay.addEventListener('mousedown', (e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (ShuffleApp.isOpen()) {
+                        history.back();
+                    }
+                });
+            }
 
             window.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
+                if (ShuffleApp.isOpen()) {
+                    e.preventDefault();
+                    history.back();
+                    return;
+                }
                 if (!SearchApp.isActive()) return;
                 e.preventDefault();
                 const searchInput = document.getElementById('search-input');
@@ -628,6 +748,14 @@
             window.addEventListener('popstate', (e) => {
                 ScrollService.isProcessingScroll = false;
 
+                if (ShuffleApp.isOpen()) {
+                    ShuffleApp.close(true);
+                    setTimeout(() => {
+                        ScrollService.isProcessingScroll = true;
+                        ScrollService.lastScrollY = window.scrollY;
+                    }, 100);
+                    return;
+                }
                 if (SearchApp.isActive()) {
                     const nav = SearchApp.consumePendingNav();
                     SearchApp.exitSearchMode();
@@ -696,6 +824,166 @@
                     this.toggle(false);
                     if (typeof SearchApp !== 'undefined' && typeof SearchApp.enterSearchMode === 'function') {
                         SearchApp.enterSearchMode();
+                    }
+                },
+            };
+        })();
+
+        const ShuffleApp = (() => {
+            const STORAGE_KEY = (() => {
+                const p = window.location.pathname;
+                const base = p.substring(0, p.lastIndexOf('/'));
+                return 'storyboard_shuffle_capacity_' + (base || 'root');
+            })();
+            const MIN_CAPACITY = 1;
+            const MAX_CAPACITY = 500;
+            let capacity = null;
+
+            const getDefaultCapacity = () => {
+                if (typeof PageApp === 'undefined') return 30;
+                const all = PageApp.getData();
+                const pageItems = all.filter(d => (Number(d.page) || 1) === PageApp.currentPage);
+                return pageItems.length || Math.min(all.length, 30) || 30;
+            };
+
+            const clampCapacity = (val, totalHint) => {
+                const num = parseInt(val, 10);
+                const fallback = Number.isFinite(num) ? num : getDefaultCapacity();
+                const upper = (typeof totalHint === 'number' && totalHint > 0)
+                    ? Math.min(MAX_CAPACITY, totalHint)
+                    : MAX_CAPACITY;
+                return Math.min(Math.max(MIN_CAPACITY, fallback), Math.max(MIN_CAPACITY, upper));
+            };
+
+            const syncCapacityLabel = () => {
+                const el = document.getElementById('shuffle-capacity-label');
+                if (!el) return;
+                const current = (capacity !== null) ? capacity : getDefaultCapacity();
+                el.textContent = 'カード数：' + current;
+            };
+
+            const pickByIntervals = (data, slots) => {
+                const total = data.length;
+                if (total === 0) return [];
+                const safeSlots = Math.max(1, slots);
+                const picked = [];
+                for (let i = 0; i < safeSlots; i++) {
+                    const start = Math.floor((i * total) / safeSlots);
+                    const end = Math.max(start + 1, Math.floor(((i + 1) * total) / safeSlots));
+                    const safeStart = Math.min(start, total - 1);
+                    const safeEnd = Math.min(end, total);
+                    const randIdx = safeStart + Math.floor(Math.random() * (safeEnd - safeStart));
+                    picked.push(data[randIdx]);
+                }
+                return picked;
+            };
+
+            const syncLayoutVars = (container) => {
+                const mainContainer = document.getElementById('card-container');
+                const cols = (typeof ColApp !== 'undefined' && ColApp.cols) ? ColApp.cols : 1;
+                container.style.setProperty('--grid-cols', cols);
+                container.classList.toggle('cols-1', cols === 1);
+                if (mainContainer) {
+                    ['--img-scale', '--img-slot-width', '--text-scale'].forEach((prop) => {
+                        const val = mainContainer.style.getPropertyValue(prop);
+                        if (val) container.style.setProperty(prop, val);
+                    });
+                }
+            };
+
+            return {
+                isOpen: () => document.body.classList.contains('shuffle-mode'),
+
+                init: function() {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved !== null) {
+                        capacity = clampCapacity(saved);
+                    } else {
+                        capacity = clampCapacity(getDefaultCapacity());
+                        localStorage.setItem(STORAGE_KEY, String(capacity));
+                    }
+                    syncCapacityLabel();
+                },
+
+                getCapacity: function(totalHint) {
+                    if (capacity === null) this.init();
+                    capacity = clampCapacity(capacity, totalHint);
+                    syncCapacityLabel();
+                    return capacity;
+                },
+
+                changeCapacity: function(delta) {
+                    const all = (typeof PageApp !== 'undefined') ? PageApp.getData() : [];
+                    const current = this.getCapacity(all.length || MAX_CAPACITY);
+                    capacity = clampCapacity(current + delta, all.length || MAX_CAPACITY);
+                    localStorage.setItem(STORAGE_KEY, String(capacity));
+                    syncCapacityLabel();
+                    if (this.isOpen()) {
+                        this.shuffle();
+                    }
+                },
+
+                open: function() {
+                    if (typeof AddonBarApp !== 'undefined') AddonBarApp.toggle(false);
+                    if (typeof SearchApp !== 'undefined' && SearchApp.isActive()) {
+                        SearchApp.exitSearchMode();
+                    }
+                    if (typeof ScrollService !== 'undefined') {
+                        ScrollService.lockUntil = Date.now() + 800;
+                    }
+                    document.body.classList.add('shuffle-mode');
+                    document.body.style.overflow = 'hidden';
+                    history.pushState({ mode: 'shuffle' }, '');
+                    this.shuffle();
+                },
+
+                shuffle: function() {
+                    const container = document.getElementById('shuffle-cards-container');
+                    if (!container || typeof PageApp === 'undefined') return;
+
+                    const all = PageApp.getData();
+                    const slots = this.getCapacity(all.length || 1);
+                    const picked = pickByIntervals(all, slots);
+
+                    syncLayoutVars(container);
+
+                    container.innerHTML = picked.map((d, idx) => {
+                        const padId = String(d.id).padStart(6, '0');
+                        const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
+                        const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
+                        const timeText = (d.startTime && d.endTime)
+                            ? `${d.startTime} - ${d.endTime}`
+                            : (d.startTime || d.endTime || d.time || '');
+                        const slotPct = Math.round(((idx + 1) / Math.max(1, picked.length)) * 100);
+
+                        return (
+                            '<div class="card">' +
+                                '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="if(window.innerWidth > 768){ window.open(\'' + escapeHtml(zoomUrl) + '\', \'_blank\'); return false; }">' +
+                                    '<img src="' + escapeHtml(d.img || '') + '" class="thumb" loading="lazy">' +
+                                '</a>' +
+                                '<div class="content">' +
+                                    '<div class="timestamp-row">' +
+                                        '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
+                                        '<span class="card-progress">#' + padId + ' | ' + slotPct + '%</span>' +
+                                    '</div>' +
+                                    '<div class="text">' + escapeHtml(d.text || '') + '</div>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join('');
+                    container.scrollTop = 0;
+                },
+
+                close: function(fromPopstate = false) {
+                    if (!this.isOpen()) return;
+                    document.body.classList.remove('shuffle-mode');
+                    if (typeof SearchApp === 'undefined' || !SearchApp.isActive()) {
+                        document.body.style.overflow = '';
+                    }
+                    const container = document.getElementById('shuffle-cards-container');
+                    if (container) container.innerHTML = '';
+                    if (!fromPopstate && history.state && history.state.mode === 'shuffle') {
+                        history.back();
                     }
                 },
             };
