@@ -20,8 +20,8 @@ scriptFileName=end_trim_movie.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-srcPath=/mnt/bigvol/bigshare/娯楽/move/dorama2/VIVANT/VIVANT-2026_19t2541_0000_today_140000_20261212002347_20261212_002347.mp4
-cutStartTime="04:45:00"
+srcPath="/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/民間の提言で政治が変わる！ 皇室典範改正・減税が実現 外国人政策も前進｜柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史【救国シンクタンクLIVE】.mp4"
+cutStartTime="00:30:00"
 ### CMD_VARIABLE_SECTION_END
 
 

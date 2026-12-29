@@ -23,9 +23,9 @@ scriptFileName=movie_capture5.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=グリーングリーン
-CAPTURE_DURATION=05:00:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/グリーングリーン
+CAPTURE_NAME=マウスカーソルで現実を操作できるようになったので、女の子をいっぱいクリックしまーす
+CAPTURE_DURATION=01:00:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/anime2/マウスカーソルで現実を操作できるようになったので、女の子をいっぱいクリックしまーす
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

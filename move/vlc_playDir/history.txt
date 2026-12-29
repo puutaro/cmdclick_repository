@@ -1,7 +1,3 @@
-2026-09-21_19:16	/mnt/bigvol/bigshare/娯楽/move/variety/歴史探偵/歴史探偵_62_t1856_78_0000_today_500000_20260525112333_20260525_112333_pressss.mp4
-2026-09-25_13:38	/mnt/bigvol/bigshare/娯楽/move/variety/偉人・素顔の履歴書/偉人・素顔の履歴書_1_41t3352_0000_today_522800_20260629011133_20260629_011133_pressss.mp4
-2026-10-02_01:36	/mnt/bigvol/bigshare/娯楽/move/variety2/カンブリア宮殿/人気低迷路線からの大逆襲_京王電鉄_緩さと攻めの経営術_0000_today_004500_20261001222439_20261001_222439.mp4
-2026-10-03_18:51	/mnt/bigvol/bigshare/娯楽/move/variety/カンブリア宮殿/カンブリア宮殿-2026年放送_975t3728_989t1004_0000_today_520200_20260630154524_20260630_154524_pressss.mp4
 2026-10-03_21:25	/mnt/bigvol/bigshare/娯楽/move/variety/偉人・素顔の履歴書/偉人・素顔の履歴書_1_41t3352_0000_today_522800_20260629011133_20260629_011133_pressss.mp4
 2026-10-04_00:50	/mnt/bigvol/bigshare/娯楽/move/ero_move/初海来奈/初海来奈『SecretAudition』_0000_today_021300_20260627185616_20260627_185616_pressss.mp4
 2026-10-04_00:52	/mnt/bigvol/bigshare/娯楽/move/ero_move/金城完奈/金城完奈–ぷちえんじぇる15歳ぱ～と3_0000_today_011500_20260602115245_20260602_115245_pressss.mp4
@@ -98,3 +94,7 @@
 2026-12-24_18:46	/mnt/bigvol/bigshare/娯楽/move/anime/おぼっちゃまくん/おぼっちゃまくん_1_56_0000_today_500000_20260519000245_20260519_000245_pressss.mp4
 2026-12-26_18:36	/mnt/bigvol/bigshare/娯楽/move/anime/クレヨンしんちゃん/クレヨンしんちゃん_0000_today_550000_20261220130308_20261220_130308_pressss.mp4
 2026-12-27_21:20	/mnt/bigvol/bigshare/娯楽/move/anime_press/ドラえもん/ドラえもん_大山版_1_57_0000_today_550000_20261226012845_20261226_012845.mp4
+2026-12-28_21:39	/mnt/bigvol/bigshare/娯楽/move/anime_press/クレヨンしんちゃん/クレヨンしんちゃん__1-_4.mp4
+2026-12-28_22:11	/mnt/bigvol/bigshare/娯楽/move/anime_press/クレヨンしんちゃん/クレヨンしんちゃん__5-_8.mp4
+2026-12-28_22:23	/mnt/bigvol/bigshare/娯楽/move/anime_press/ドラえもん/ドラえもん_1_48_0000_today_534000_20261225102957_20261225_102957_pressss.mp4
+2026-12-28_22:23	/mnt/bigvol/bigshare/娯楽/move/anime_press/ドラえもん/ドラえもん_大山版_1_57_0000_today_550000_20261226012845_20261226_012845.mp4

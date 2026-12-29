@@ -28,11 +28,11 @@ scriptFileName=kamisibai_whisper2.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=HTML
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/3時間でハッキング実践入門_45min_0000_today_040000_20260512150845_20260512_150845_end_trim.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/hack_wirus/3hhack/kami45
-prompt=
+srcMp4Path="/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/民間の提言で政治が変わる！ 皇室典範改正・減税が実現 外国人政策も前進｜柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史【救国シンクタンクLIVE】_end_trim_30min.mp4"
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper_exp
+prompt="民間の提言で政治が変わる 皇室典範改正・減税が実現 外国人政策も前進 柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史 救国シンクタンク"
 lang=ja
-model=tiny
+model=large-v3
 onGpu=false
 vadFilter=ON
 pageSize=50
@@ -225,7 +225,7 @@ make_image_with_capture(){
 }
 
 make_html(){
-	local py_script_path="${KAMISIBAI_DIR_PATH}/html_maker/make_html.py"
+	local py_script_path="${KAMISIBAI_DIR_PATH}/site_maker/make_site.py"
 	time \
 		${HOME}/venv/bin/python \
 		"${py_script_path}" \

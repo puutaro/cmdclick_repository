@@ -38,7 +38,7 @@ lang=ja
 model=large-v3
 onGpu=false
 vadFilter=ON
-pageSize=30
+pageSize=50
 sceneTitle="first"
 sceneDirName="scene_01"
 ### CMD_VARIABLE_SECTION_END

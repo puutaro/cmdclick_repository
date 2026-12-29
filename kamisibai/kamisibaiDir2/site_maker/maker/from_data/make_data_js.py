@@ -1,6 +1,8 @@
 import os
 import json
-import math
+from pathlib import Path
+
+from collections import defaultdict
 
 class Segment:
     """Whisperのセグメントの代わりとなるデータ保持用クラス"""
@@ -10,7 +12,7 @@ class Segment:
         self.text = text
         self.bg_color = bg_color
 
-def make_pages_data(output_folder, p_size):
+def _make_pages_data(output_folder, p_size):
     """
     保存されたシーン・カードフォルダ群からデータを読み込み、
     シーンごとに独立させつつ page_size枚ごとにチャンク分割した pages_data を構築して返す関数。
@@ -97,3 +99,49 @@ def make_pages_data(output_folder, p_size):
                 pages_data.append(chunk)
 
     return pages_data
+
+def _fmt_mmss(sec):
+    total = max(0, int(sec))
+    mm, ss = divmod(total, 60)
+    return f"{mm:02d}:{ss:02d}"
+
+def make_data_js(out_dir, output_folder, page_size, js_dir):
+    pages_data = _make_pages_data(str(out_dir), page_size)
+    if not pages_data:
+        print(f"[!] エラー: 有効なカードデータが見つかりませんでした: {output_folder}")
+        return
+
+    # 2. 検索・描画用の js/data.js を構築・出力（parentDir ごとに集約）
+    grouped = defaultdict(list)
+    order = []
+
+    for page_idx, chunk in enumerate(pages_data, start=1):
+        for i, s, full_fn, scene_title, bg_color, scene_bg_color in chunk:
+            parts = Path(str(full_fn).lstrip("/")).parts
+            # full_fn html_maker/maker/exec_make_html.pyが "scene_01/0000/image.webp" や "scenes/scene_01/0000/image.webp" の両方に対応
+            if parts and parts[0] == "scenes":
+                parts = parts[1:]
+            parent_dir = parts[0] if parts else "scene_01"
+
+            if parent_dir not in grouped:
+                order.append(parent_dir)
+
+            sm, ss = divmod(int(s.start), 60)
+            grouped[parent_dir].append({
+                "id": f"{i:06d}",
+                "page": page_idx,
+                "startTime": _fmt_mmss(s.start),
+                "endTime": _fmt_mmss(s.end),
+                "text": s.text.strip(),
+            })
+
+    search_list = [
+        {"parentDir": p, "cards": grouped[p]}
+        for p in order
+    ]
+
+    data_js_path = js_dir / "data.js"
+    with open(data_js_path, "w", encoding="utf-8") as f:
+        f.write("const allData = ")
+        json.dump(search_list, f, ensure_ascii=False, indent=2)
+        f.write(";\n")
