@@ -296,6 +296,7 @@
             align-items: start;
             gap: 20px;
             box-sizing: border-box;
+            overscroll-behavior: contain;
         }
         #shuffle-cards-container.cols-1 {
             max-width: 1000px;
@@ -1159,7 +1160,6 @@
                         ScrollService.lockUntil = Date.now() + 800;
                     }
                     document.body.classList.add('shuffle-mode');
-                    document.body.style.overflow = 'hidden';
                     syncToolbarUi();
                     syncScaleButtons();
                     history.pushState({ mode: 'shuffle' }, '');
@@ -1234,9 +1234,6 @@
                 close: function(fromPopstate = false) {
                     if (!this.isOpen()) return;
                     document.body.classList.remove('shuffle-mode');
-                    if (typeof SearchApp === 'undefined' || !SearchApp.isActive()) {
-                        document.body.style.overflow = '';
-                    }
                     currentPicked = [];
                     const container = document.getElementById('shuffle-cards-container');
                     if (container) container.innerHTML = '';
