@@ -29,7 +29,7 @@ scriptFileName=kamisibai_whisper2.sh
 ### CMD_VARIABLE_SECTION_START
 mode=HTML
 srcMp4Path="/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/民間の提言で政治が変わる！ 皇室典範改正・減税が実現 外国人政策も前進｜柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史【救国シンクタンクLIVE】_end_trim_30min.mp4"
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper_exp
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/民間の提言で政治が変わる！_皇室典範改正・減税が実現_外国人政策も前進｜柳ヶ瀬裕文_倉山満_渡瀬裕哉_小川清史【救国シンクタンクLIVE】
 prompt="民間の提言で政治が変わる 皇室典範改正・減税が実現 外国人政策も前進 柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史 救国シンクタンク"
 lang=ja
 model=large-v3

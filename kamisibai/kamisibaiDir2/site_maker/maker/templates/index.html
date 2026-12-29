@@ -14,7 +14,7 @@
 
         .header-title { font-size: 1.2rem; font-weight: bold; color: #1c1e21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
 
-        .footer-search-area { display: flex; align-items: center; justify-content: center; gap: 12px; width: 95%; max-width: 950px; position: relative; }
+        .footer-standard-toolbar { display: flex; align-items: center; justify-content: center; gap: 12px; width: 95%; max-width: 950px; position: relative; }
 
         .footer-control-item {
             display: flex;
@@ -222,6 +222,28 @@
         }
         #search-open-btn:active { background: #e7f3ff; border-color: #0084ff; }
 
+        #addon-toolbar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            width: 95%;
+            max-width: 950px;
+        }
+        #main-footer.addon-mode .footer-standard-toolbar,
+        #main-footer.addon-mode #main-pagination {
+            display: none;
+        }
+        #main-footer.addon-mode #addon-toolbar {
+            display: flex;
+        }
+        .addon-btn-active {
+            background: #e7f3ff;
+            border-color: #0084ff;
+            color: #0084ff;
+        }
+
         .pagination { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
         .page-link { text-decoration: none; color: #333; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; font-weight: bold; cursor: pointer; min-width: 35px; text-align: center; font-size: 0.9rem; }
         .page-link.active { background: #0084ff; color: #fff; border-color: #0084ff; }
@@ -257,10 +279,10 @@
     <div class="container cols-1" id="card-container"></div>
 
     <footer id="main-footer">
-        <div class="footer-search-area">
+        <div class="footer-standard-toolbar">
             <div class="footer-control-item">
-                <button type="button" id="search-open-btn" title="検索を開く" onclick="SearchApp.enterSearchMode()">🔍</button>
-                <span class="control-label">検索</span>
+                <button type="button" id="addon-open-btn" class="img-size-btn" title="アドオンを開く" onclick="AddonBarApp.toggle(true)">🧩</button>
+                <span class="control-label">アドオン</span>
             </div>
             <div class="footer-control-item">
                 <div id="col-control-box">
@@ -276,6 +298,16 @@
             <div class="footer-control-item">
                 <button type="button" class="img-size-btn" id="text-size-btn" title="文字サイズを切り替え" onclick="TextSizeApp.cycle()">大</button>
                 <span class="control-label">文字サイズ</span>
+            </div>
+        </div>
+        <div id="addon-toolbar" aria-label="アドオンツールバー">
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn addon-btn-active" title="通常フッターに戻る" onclick="AddonBarApp.toggle(false)">✕</button>
+                <span class="control-label">戻る</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" title="検索を開く" onclick="AddonBarApp.openSearch()">🔍</button>
+                <span class="control-label">検索</span>
             </div>
         </div>
         <div class="pagination" id="main-pagination"></div>
@@ -644,6 +676,30 @@
             targetSelector: '#card-container',
             buttonSelector: '#text-size-btn',
         });
+        const AddonBarApp = (() => {
+            const getFooter = () => document.getElementById('main-footer');
+            return {
+                isOpen: function() {
+                    const footer = getFooter();
+                    return !!(footer && footer.classList.contains('addon-mode'));
+                },
+                toggle: function(open) {
+                    const footer = getFooter();
+                    if (!footer) return;
+                    if (typeof ScrollService !== 'undefined') {
+                        ScrollService.lockUntil = Date.now() + 800;
+                    }
+                    const next = (typeof open === 'boolean') ? open : !this.isOpen();
+                    footer.classList.toggle('addon-mode', next);
+                },
+                openSearch: function() {
+                    this.toggle(false);
+                    if (typeof SearchApp !== 'undefined' && typeof SearchApp.enterSearchMode === 'function') {
+                        SearchApp.enterSearchMode();
+                    }
+                },
+            };
+        })();
     </script>
 </body>
 </html>
