@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="add  reverse button to shuffle and reveve batu button"
+commit_tag="trim mp4 extend"
 ### CMD_VARIABLE_SECTION_END
 
 

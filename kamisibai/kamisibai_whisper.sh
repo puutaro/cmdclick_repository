@@ -185,6 +185,7 @@ done
 prompt=$(
 	basename "${srcMp4Path}" \
 	| sed 's/_end_trim_.*\.mp4$//g' \
+	| sed 's/\.mp4$//g' \
 	| sed -E "s/([%'])|[[:punct:]]/\1 /g" \
 	| sed -E "s/([%']) /\1/g"
 )
