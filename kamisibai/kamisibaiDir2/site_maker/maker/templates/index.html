@@ -301,6 +301,7 @@
             .text { font-size: calc(1.8rem * var(--text-scale, 1)); }
     }
     </style>
+    <script src="js/config.js"></script>
     <script src="js/data.js"></script>
     <script src="js/imgScale.js"></script>
     <script src="js/txtScale.js"></script>
@@ -313,7 +314,7 @@
     </div>
 
     <header id="main-header">
-        <div class="header-title">__MOVE2IMAGE_TITLE__</div>
+        <div class="header-title" id="header-title"></div>
     </header>
 
     <div class="container cols-1" id="card-container"></div>
@@ -358,7 +359,15 @@
     </footer>
 
     <script>
-        const BASE_TITLE = __MOVE2IMAGE_TITLE_JSON__;
+        const getBaseTitle = () => {
+            if (typeof configData !== 'undefined' && configData && typeof configData.title === 'string' && configData.title) {
+                return configData.title;
+            }
+            if (typeof allData !== 'undefined' && Array.isArray(allData) && allData[0]?.parentDir) {
+                return allData[0].parentDir;
+            }
+            return '';
+        };
 
         const SUGGEST_STORAGE_KEY = (() => {
             const p = window.location.pathname;
@@ -434,7 +443,12 @@
                         }
                     }
 
-                    document.title = BASE_TITLE + ' - P.' + safePage;
+                    const baseTitle = getBaseTitle();
+                    document.title = baseTitle ? `${baseTitle} - P.${safePage}` : `P.${safePage}`;
+                    const headerTitleEl = document.getElementById('header-title');
+                    if (headerTitleEl) {
+                        headerTitleEl.textContent = baseTitle;
+                    }
 
                     const container = document.getElementById('card-container');
                     const items = data.filter(d => (Number(d.page) || 1) === safePage);
