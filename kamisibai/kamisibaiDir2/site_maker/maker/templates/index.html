@@ -268,10 +268,21 @@
             background: transparent;
         }
         #main-footer.addon-mode .footer-standard-toolbar,
+        #main-footer.addon-mode .footer-extra-toolbar-row,
         #main-footer.addon-mode #main-pagination {
             display: none;
         }
         #main-footer.addon-mode #addon-toolbar {
+            display: flex;
+        }
+        .footer-extra-toolbar-row {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        #main-footer.extra-toolbar-open .footer-extra-toolbar-row {
             display: flex;
         }
         #main-pagination .page-link {
@@ -320,6 +331,12 @@
     <div class="container cols-1" id="card-container"></div>
 
     <footer id="main-footer">
+        <div class="footer-extra-toolbar-row" aria-label="文字サイズ設定">
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" id="text-size-btn" title="文字サイズを切り替え" onclick="TextSizeApp.cycle()">大</button>
+                <span class="control-label">文字サイズ</span>
+            </div>
+        </div>
         <div class="footer-standard-toolbar">
             <div class="footer-control-item">
                 <button type="button" id="addon-open-btn" class="img-size-btn" title="アドオンを開く" onclick="AddonBarApp.toggle(true)">🧩</button>
@@ -337,8 +354,8 @@
                 <span class="control-label">画像サイズ</span>
             </div>
             <div class="footer-control-item">
-                <button type="button" class="img-size-btn" id="text-size-btn" title="文字サイズを切り替え" onclick="TextSizeApp.cycle()">大</button>
-                <span class="control-label">文字サイズ</span>
+                <button type="button" class="img-size-btn" id="extra-toolbar-toggle-btn" aria-expanded="false" title="文字サイズバーの表示切替" onclick="ExtraToolbarApp.toggle()">🔼</button>
+                <span class="control-label" id="extra-toolbar-toggle-label">表示</span>
             </div>
         </div>
         <div id="addon-toolbar" aria-label="アドオンツールバー">
@@ -650,6 +667,7 @@
             TextSizeApp.init()
             ShuffleApp.init();
             ColApp.init();
+            ExtraToolbarApp.init();
 
             const initialPage = PageApp.getPageFromUrl();
             PageApp.renderPage(initialPage, {
@@ -771,6 +789,9 @@
                         ScrollService.lockUntil = Date.now() + 800;
                     }
                     const next = (typeof open === 'boolean') ? open : !this.isOpen();
+                    if (next) {
+                        ExtraToolbarApp.toggle(false);
+                    }
                     footer.classList.toggle('addon-mode', next);
                 },
                 openSearch: function() {
@@ -782,6 +803,39 @@
             };
         })();
 
+        const ExtraToolbarApp = (() => {
+            const STORAGE_KEY = 'storyboard_text_toolbar_open_' + SUGGEST_STORAGE_KEY;
+            let toolbarOpen = false;
+
+            const syncUi = () => {
+                const footer = document.getElementById('main-footer');
+                const btn = document.getElementById('extra-toolbar-toggle-btn');
+                const label = document.getElementById('extra-toolbar-toggle-label');
+                if (footer) footer.classList.toggle('extra-toolbar-open', toolbarOpen);
+                if (btn) {
+                    btn.textContent = toolbarOpen ? '🔽' : '🔼';
+                    btn.setAttribute('aria-expanded', toolbarOpen ? 'true' : 'false');
+                    btn.style.borderColor = toolbarOpen ? '#0084ff' : '#ddd';
+                    btn.style.background = toolbarOpen ? '#e7f3ff' : '#fff';
+                }
+                if (label) label.textContent = toolbarOpen ? '非表示' : '表示';
+            };
+
+            return {
+                init: function() {
+                    toolbarOpen = localStorage.getItem(STORAGE_KEY) === 'true';
+                    syncUi();
+                },
+                toggle: function(forceOpen) {
+                    if (typeof ScrollService !== 'undefined') {
+                        ScrollService.lockUntil = Date.now() + 800;
+                    }
+                    toolbarOpen = (typeof forceOpen === 'boolean') ? forceOpen : !toolbarOpen;
+                    localStorage.setItem(STORAGE_KEY, String(toolbarOpen));
+                    syncUi();
+                },
+            };
+        })();
     </script>
 </body>
 </html>
