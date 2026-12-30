@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="sound maeshori in whisper"
+commit_tag="add extramark suspcion word"
 ### CMD_VARIABLE_SECTION_END
 
 
