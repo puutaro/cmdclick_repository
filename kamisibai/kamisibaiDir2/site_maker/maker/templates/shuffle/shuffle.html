@@ -1,0 +1,45 @@
+
+<div id="shuffle-dialog" role="dialog" aria-label="シャッフル表示">
+    <div id="shuffle-cards-container" class="cols-1"></div>
+    <div id="shuffle-footer">
+        <div class="shuffle-toolbar-row" aria-label="シャッフル表示設定">
+            <div class="footer-control-item">
+                <div class="col-control-box" style="touch-action: manipulation; user-select: none;">
+                    <button type="button" class="col-btn" title="列を減らす" onclick="ShuffleApp.changeCols(-1)">-</button>
+                    <button type="button" class="col-btn" title="列を増やす" onclick="ShuffleApp.changeCols(1)">+</button>
+                </div>
+                <span class="control-label" id="shuffle-cols-label">列数：1</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" data-shuffle-img-scale-btn title="画像サイズを切り替え" onclick="ShuffleImgScaleApp.cycle()">100%</button>
+                <span class="control-label">画像サイズ</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" data-shuffle-text-scale-btn title="文字サイズを切り替え" onclick="ShuffleTextSizeApp.cycle()">大</button>
+                <span class="control-label">文字サイズ</span>
+            </div>
+        </div>
+
+        <div class="shuffle-main-row">
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" title="再シャッフル" onclick="ShuffleApp.shuffle()">🔀</button>
+                <span class="control-label">シャッフル</span>
+            </div>
+            <div class="footer-control-item">
+                <div class="col-control-box" style="touch-action: manipulation; user-select: none;">
+                    <button type="button" data-shuffle-delta="-1" class="col-btn" title="積載数を減らす">-</button>
+                    <button type="button" data-shuffle-delta="1" class="col-btn" title="積載数を増やす">+</button>
+                </div>
+                <span class="control-label" id="shuffle-capacity-label">カード数：-</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" data-shuffle-reverse aria-pressed="false" title="並び順を反転" onclick="ShuffleApp.reverse()">↕️</button>
+                <span class="control-label">逆順</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" id="shuffle-toolbar-toggle-btn" aria-expanded="false" title="ツールバーの表示切替" onclick="ShuffleApp.toggleToolbar()">表示</button>
+                <span class="control-label" id="shuffle-toolbar-toggle-label">表示</span>
+            </div>
+        </div>
+    </div>
+</div>
