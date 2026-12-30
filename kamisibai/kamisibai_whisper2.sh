@@ -228,6 +228,8 @@ make_image_with_capture(){
 		--prompt "${prompt}" \
 		--lang "${lang}" \
 		--model "${model}" \
+		--num-speakers 0 \
+		--speaker-threshold	0.65 \
 		"${extraOptions[@]}"
 }
 

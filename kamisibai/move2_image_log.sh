@@ -31,9 +31,6 @@ cond=OR
 ### Please write bellow with shell script
 
 log_json_path="/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/log"
-if echo "${HOME}" | grep -q vubabu; then
-    log_json_path="/home/vubabu/デスクトップ/bigshare/娯楽/move/move2image/log"
-fi
 
 log_json_path="${log_json_path}/move2image.json"
 
