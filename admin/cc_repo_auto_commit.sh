@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="fade in ease in shuffle dialog imge2"
+commit_tag="sound maeshori in whisper"
 ### CMD_VARIABLE_SECTION_END
 
 

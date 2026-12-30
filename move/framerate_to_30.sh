@@ -177,7 +177,8 @@ write_log \
 	"${inputMp4}" \
 	"" \
 	"START"
-readonly ffmpeg_cmd="${HOME}/d_pkg/ffmpeg/ffmpeg"
+# readonly ffmpeg_cmd="${HOME}/d_pkg/ffmpeg/ffmpeg"
+readonly ffmpeg_cmd="/usr/bin/ffmpeg"
 
 cleanup() {
     echo -e "\n[INFO] 割り込み信号を検知しました。一時ファイルを削除します..."

@@ -21,7 +21,7 @@ scriptFileName=framerate_to_30.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=animeCpu
-inputMp4=/mnt/bigvol/bigshare/娯楽/move/anime/天地無用/愛・天地無用_0000_today_100000_20260511142613_20260511_142613.mp4
+inputMp4=/home/xbabu/デスクトップ/bigshare/娯楽/move/variety2/三国志_高希希dorama/三国志_47__高希希.mp4
 ### CMD_VARIABLE_SECTION_END
 
 
@@ -177,7 +177,8 @@ write_log \
 	"${inputMp4}" \
 	"" \
 	"START"
-readonly ffmpeg_cmd="${HOME}/d_pkg/ffmpeg/ffmpeg"
+readonly ffmpeg_cmd="/usr/bin/ffmpeg"
+# "${HOME}/d_pkg/ffmpeg/ffmpeg"
 
 cleanup() {
     echo -e "\n[INFO] 割り込み信号を検知しました。一時ファイルを削除します..."

@@ -27,9 +27,9 @@ scriptFileName=kamisibai_whisper2.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=HTML
-srcMp4Path="/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/民間の提言で政治が変わる！ 皇室典範改正・減税が実現 外国人政策も前進｜柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史【救国シンクタンクLIVE】_end_trim_30min.mp4"
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/民間の提言で政治が変わる！_皇室典範改正・減税が実現_外国人政策も前進｜柳ヶ瀬裕文_倉山満_渡瀬裕哉_小川清史【救国シンクタンクLIVE】
+mode=ALL
+srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/過去最大151.7兆円の予算案は「70点」…村上尚己「国債はあと10兆円、20兆円増やしても問題ない.mp4
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper_exp/test2
 prompt="民間の提言で政治が変わる 皇室典範改正・減税が実現 外国人政策も前進 柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史 救国シンクタンク"
 lang=ja
 model=large-v3
@@ -182,6 +182,13 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
+prompt=$(
+	basename "${srcMp4Path}" \
+	| sed 's/_end_trim_.*\.mp4$//g' \
+	| sed 's/\.mp4$//g' \
+	| sed -E "s/([%'])|[[:punct:]]/\1 /g" \
+	| sed -E "s/([%']) /\1/g"
+)
 aku iro "bold,green" -i "mp4: $(basename "${srcMp4Path}")"
 aku iro  "blue" -i "outDirPath: ${outDirPath}"
 aku iro "color:green,bold" -i "prompt: ${prompt}"

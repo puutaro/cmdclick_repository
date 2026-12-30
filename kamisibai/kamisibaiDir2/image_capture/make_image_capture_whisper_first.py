@@ -127,7 +127,7 @@ def extract_cards(
 
     cap.release()
     print(f"\n\n[+] 処理終了！ 出力先: {output_folder} (保存カード数: {saved_count})")
-
+/home/xbabu/デスクトップ/share/shell/cmdclick/kamisibai/kamisibaiDir2
 
 def main():
     parser = argparse.ArgumentParser()
