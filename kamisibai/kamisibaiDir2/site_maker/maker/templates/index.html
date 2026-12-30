@@ -535,7 +535,7 @@
                     const { updateUrl = true, push = false, scrollTop = false, targetHash = '' } = options;
                     const data = getData();
                     const totalPages = getTotalPages();
-                    const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+                    const safePage = Math.max(1, Number(page) || 1);
                     this.currentPage = safePage;
 
                     if (updateUrl) {
@@ -1028,7 +1028,8 @@
             };
 
             const applyFilter = () => {
-                PageApp.renderPage(1, { updateUrl: true, push: false, scrollTop: true });
+                const targetPage = Math.max(1, Number(PageApp.currentPage) || 1);
+                PageApp.renderPage(targetPage, { updateUrl: true, push: false, scrollTop: false });
             };
 
             return {
