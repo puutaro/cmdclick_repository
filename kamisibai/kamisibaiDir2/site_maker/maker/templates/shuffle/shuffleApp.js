@@ -15,16 +15,10 @@ const ShuffleApp = (() => {
     let toolbarOpen = false;
     let cols = 1;
 
-    const pathBase = (() => {
-        const p = window.location.pathname;
-        const base = p.substring(0, p.lastIndexOf('/'));
-        return base || 'root';
-    })();
-
-    const STORAGE_KEY = 'storyboard_shuffle_capacity_' + pathBase;
-    const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + pathBase;
-    const TOOLBAR_OPEN_KEY = 'storyboard_shuffle_toolbar_open_' + pathBase;
-    const COLS_KEY = 'storyboard_shuffle_cols_' + pathBase;
+    const STORAGE_KEY = 'storyboard_shuffle_capacity_' + SHUFFLE_PATH_BASE;
+    const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + SHUFFLE_PATH_BASE;
+    const TOOLBAR_OPEN_KEY = 'storyboard_shuffle_toolbar_open_' + SHUFFLE_PATH_BASE;
+    const COLS_KEY = 'storyboard_shuffle_cols_' + SHUFFLE_PATH_BASE;
 
     const MIN_CAPACITY = 1;
     const MAX_CAPACITY = 500;
@@ -321,13 +315,13 @@ const ShuffleApp = (() => {
             const shuffleOverlay = document.getElementById('shuffle-overlay');
             if (!shuffleOverlay) return null;
 
-            // if (!document.getElementById('search-style')) {
-            //     const link = document.createElement('link');
-            //     link.id = 'search-style';
-            //     link.rel = 'stylesheet';
-            //     link.href = 'css/searchCss.css';
-            //     document.head.appendChild(link);
-            // }
+            if (!document.getElementById('shuffle-style')) {
+                const link = document.createElement('link');
+                link.id = 'shuffle-style';
+                link.rel = 'stylesheet';
+                link.href = 'css/shuffleCss.css';
+                document.head.appendChild(link);
+            }
 
             if (!shuffleOverlay.querySelector('#shuffle-dialog') && typeof shuffleHtml === 'string') {
                 shuffleOverlay.innerHTML = shuffleHtml.replace(/<style[\s\S]*?<\/style>/gi, '');

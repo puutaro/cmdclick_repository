@@ -17,7 +17,8 @@ class ShuffleFileMaker:
         js_dir,
     ) -> str:
         shuffle_html_js_path = self._write_shuffle_html_js(self._shuffle_dir_path, js_dir)
-        return f"{shuffle_html_js_path}"
+        shuffle_css_path = self._write_shuffle_css(self._shuffle_dir_path)
+        return f"{shuffle_html_js_path}, {shuffle_css_path}"
 
         
         
@@ -37,3 +38,14 @@ class ShuffleFileMaker:
         self._fromTemplates.make_file_from_content(
             content, shuffle_html_and_js_path)
         return shuffle_html_and_js_path
+
+    def _write_shuffle_css(self, shuffle_dir_path):
+        css_dir = self._out_dir / "css"
+        css_dir.mkdir(parents=True, exist_ok=True)
+        shuffle_css_name = "shuffleCss.css"
+        shuffle_css_template = shuffle_dir_path / shuffle_css_name
+        self._fromTemplates.make_file_from_temple(
+           shuffle_css_template,
+            css_dir / shuffle_css_name,
+        )
+        return shuffle_css_template
