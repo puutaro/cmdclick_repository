@@ -1,5 +1,3 @@
-import html
-import json
 import shutil
 from pathlib import Path
 from maker.from_templates.from_templates import FromTemplates
@@ -11,7 +9,6 @@ from maker.from_data.make_config_js import make_config_js
 def make_html(template_dir, out_dir):
     index_html_name = "index.html"
     shutil.copy2(template_dir / index_html_name, out_dir / index_html_name)
-
 
 def make_addon(template_dir, out_dir, js_dir):
     fromTemplates = FromTemplates(out_dir, template_dir)
