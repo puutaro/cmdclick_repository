@@ -6,24 +6,40 @@ from collections import defaultdict
 
 class Segment:
     """Whisperのセグメントの代わりとなるデータ保持用クラス"""
-    def __init__(self, start, end, text, bg_color="#ffffff"):
+    def __init__(self, start, end, text, bg_color="#ffffff", speaker="UNK"):
         self.start = start
         self.end = end
         self.text = text
         self.bg_color = bg_color
+        self.speaker = speaker
+
+def _load_valid_speakers(out_dir):
+    """config.json から speakers 一覧を取得する（なければ空集合）"""
+    try:
+        with open(out_dir, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        speakers = data.get("speakers")
+        if isinstance(speakers, list):
+            return {str(s) for s in speakers if isinstance(s, str) and s}
+    except Exception:
+        pass
+    return set()
+
+def _normalize_speaker(raw_speaker, valid_speakers):
+    if not isinstance(raw_speaker, str):
+        return "UNK"
+    speaker = raw_speaker.strip()
+    if not speaker:
+        return "UNK"
+    if valid_speakers and speaker not in valid_speakers and speaker != "UNK":
+        return "UNK"
+    return speaker
 
 def _make_pages_data(output_folder, p_size):
-    """
-    保存されたシーン・カードフォルダ群からデータを読み込み、
-    シーンごとに独立させつつ page_size枚ごとにチャンク分割した pages_data を構築して返す関数。
-    ※ 必要な画像は自動的に img/ フォルダへ配置されます。
-    """
     scenes_root = os.path.join(output_folder, "scenes")
-
     if not os.path.exists(scenes_root):
         return []
 
-    # 1. ルートの config.json から全体の背景色を取得
     config_path = os.path.join(output_folder, "config.json")
     config_bg_color = "#ffffff"
     if os.path.exists(config_path):
@@ -36,14 +52,11 @@ def _make_pages_data(output_folder, p_size):
 
     pages_data = []
 
-    # 2. scenes/ 配下のシーンフォルダを昇順で取得
-    scene_dirs = sorted(os.listdir(scenes_root))
-    for scene_dir_name in scene_dirs:
+    for scene_dir_name in sorted(os.listdir(scenes_root)):
         scene_dir = os.path.join(scenes_root, scene_dir_name)
         if not os.path.isdir(scene_dir):
             continue
 
-        # 3. scene_config.json からシーンタイトルと背景色を取得
         scene_config_path = os.path.join(scene_dir, "scene_config.json")
         scene_title = scene_dir_name
         scene_bg_color = "#ffffff"
@@ -56,12 +69,9 @@ def _make_pages_data(output_folder, p_size):
             except Exception:
                 pass
 
-        # このシーン専用のデータリスト（シーンが変わるたびにリセットされる）
         scene_processed_data = []
 
-        # 4. シーン内のカードフォルダ（0000, 0001 など）を昇順で取得
-        card_dirs = sorted(os.listdir(scene_dir))
-        for card_id_str in card_dirs:
+        for card_id_str in sorted(os.listdir(scene_dir)):
             card_dir = os.path.join(scene_dir, card_id_str)
             if not os.path.isdir(card_dir):
                 continue
@@ -73,26 +83,28 @@ def _make_pages_data(output_folder, p_size):
             if not os.path.exists(card_config_path) or not os.path.exists(text_path):
                 continue
 
-            # card_config.json から時間情報とカード背景色を読み込み
             with open(card_config_path, "r", encoding="utf-8") as f:
                 card_config = json.load(f)
 
-            # text.txt からセリフを読み込み
             with open(text_path, "r", encoding="utf-8") as f:
                 text = f.read()
 
             start = card_config.get("start", 0.0)
             end = card_config.get("end", 0.0)
             card_bg_color = card_config.get("background_color", "#ffffff")
+            speaker = str(card_config.get("speaker") or "UNK").strip() or "UNK"
 
-            # Segment オブジェクトの作成
-            s = Segment(start, end, text, bg_color=card_bg_color)
+            s = Segment(start, end, text, bg_color=card_bg_color, speaker=speaker)
+            scene_processed_data.append((
+                int(card_id_str),
+                s,
+                src_rel_img_path,
+                scene_title,
+                config_bg_color,
+                scene_bg_color,
+                speaker,
+            ))
 
-            # シーン専用リストに追加
-            scene_processed_data.append((int(card_id_str), s, src_rel_img_path, scene_title, config_bg_color, scene_bg_color))
-        
-        # シーン単位で p_size ごとにチャンク分割し、pages_data に追加
-        # これにより、シーンの境界で必ず新しいページ（インデックス）からスタートするようになります
         for i in range(0, len(scene_processed_data), p_size):
             chunk = scene_processed_data[i:i + p_size]
             if chunk:
@@ -111,14 +123,19 @@ def make_data_js(out_dir, output_folder, page_size, js_dir):
         print(f"[!] エラー: 有効なカードデータが見つかりませんでした: {output_folder}")
         return
 
+    valid_speakers = _load_valid_speakers(out_dir)
+
     # 2. 検索・描画用の js/data.js を構築・出力（parentDir ごとに集約）
     grouped = defaultdict(list)
     order = []
 
     for page_idx, chunk in enumerate(pages_data, start=1):
-        for i, s, full_fn, scene_title, bg_color, scene_bg_color in chunk:
+        for card_entry in chunk:
+            i, s, full_fn, scene_title, bg_color, scene_bg_color = card_entry[:6]
+            raw_speaker = card_entry[6] if len(card_entry) > 6 else getattr(s, "speaker", "UNK")
+            speaker = _normalize_speaker(raw_speaker, valid_speakers)
+
             parts = Path(str(full_fn).lstrip("/")).parts
-            # full_fn html_maker/maker/exec_make_html.pyが "scene_01/0000/image.webp" や "scenes/scene_01/0000/image.webp" の両方に対応
             if parts and parts[0] == "scenes":
                 parts = parts[1:]
             parent_dir = parts[0] if parts else "scene_01"
@@ -126,12 +143,12 @@ def make_data_js(out_dir, output_folder, page_size, js_dir):
             if parent_dir not in grouped:
                 order.append(parent_dir)
 
-            sm, ss = divmod(int(s.start), 60)
             grouped[parent_dir].append({
                 "id": f"{i:06d}",
                 "page": page_idx,
                 "startTime": _fmt_mmss(s.start),
                 "endTime": _fmt_mmss(s.end),
+                "speaker": speaker,
                 "text": s.text.strip(),
             })
 
@@ -140,7 +157,8 @@ def make_data_js(out_dir, output_folder, page_size, js_dir):
         for p in order
     ]
 
-    data_js_path = js_dir / "data.js"
+    data_js_path = Path(js_dir) / "data.js"
+    print(f"data_js_path: {data_js_path}\n")
     with open(data_js_path, "w", encoding="utf-8") as f:
         f.write("const allData = ")
         json.dump(search_list, f, ensure_ascii=False, indent=2)

@@ -5,6 +5,7 @@ from maker.from_templates.from_templates import FromTemplates
 from maker.from_templates.make_searchs import SearchFileMaker
 from maker.from_templates.make_shuffles import ShuffleFileMaker
 from maker.from_data.make_data_js import make_data_js
+from maker.from_data.make_config_js import make_config_js
 
 def make_html(display_title, template_dir, out_dir):
     escaped_title = html.escape(display_title, quote=True)
@@ -55,6 +56,8 @@ def exec_make_site(output_folder, page_size):
 
     print("[1/2] making data js...")
     make_data_js(out_dir, output_folder, page_size, js_dir)
+    print("[1/2] making config js...")
+    make_config_js(out_dir, output_folder, js_dir)
     print("[1/2] making html...")
     template_dir = Path(__file__).resolve().parent / "templates"
     make_html(display_title, template_dir, out_dir)
