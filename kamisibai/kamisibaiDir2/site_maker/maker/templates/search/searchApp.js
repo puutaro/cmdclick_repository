@@ -217,7 +217,9 @@ const SearchApp = (() => {
                 '<span class="search-res-query">「' + escapeHtml(q) + '」の検索結果</span>';
             const regex = new RegExp('(' + escapeRegExp(q) + ')', 'gi');
             container.innerHTML = pagedHits.map(d => {
-                const hText = escapeHtml(d.text || '').replace(regex, '<b style="color:#0084ff">$1</b>');
+                const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
+                const hBody = escapeHtml(d.text || '').replace(regex, '<b style="color:#0084ff">$1</b>');
+                const hText = speakerLabel ? `${escapeHtml(speakerLabel)}: ${hBody}` : hBody;
                 const padId = String(d.id).padStart(6, '0');
                 const domId = (d.parentDir ? d.parentDir + '-' : '') + padId;
                 const targetPage = Number(d.page) || 1;

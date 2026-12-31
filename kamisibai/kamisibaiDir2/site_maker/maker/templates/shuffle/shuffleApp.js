@@ -233,6 +233,9 @@ const ShuffleApp = (() => {
                     ? Math.round(((globalIdx + 1) / totalAll) * 100)
                     : 0;
 
+                const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
+                const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
+
                 return (
                     '<div class="card">' +
                         '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeHtml(zoomUrl) + '\');">' +
@@ -243,7 +246,7 @@ const ShuffleApp = (() => {
                                 '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
                                 '<span class="card-progress">' + totalPct + '%</span>' +
                             '</div>' +
-                            '<div class="text">' + escapeHtml(d.text || '') + '</div>' +
+                            '<div class="text">' + escapeHtml(bodyText) + '</div>' +
                         '</div>' +
                     '</div>'
                 );

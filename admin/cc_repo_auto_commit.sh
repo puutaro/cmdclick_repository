@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="fix shuffle dialog imag zoom dismiss"
+commit_tag="add washa start"
 ### CMD_VARIABLE_SECTION_END
 
 

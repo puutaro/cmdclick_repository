@@ -586,7 +586,8 @@
                         const startText = d.startTime || '';
                         const endText = d.endTime || '';
                         const timeText = (startText && endText) ? `${startText} - ${endText}` : (startText || endText || d.time || '');
-                        const bodyText = d.text || '';
+                        const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
+                        const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
 
                         const globalIdx = data.indexOf(d);
                         const pagePct = Math.round(((idx + 1) / totalPageCards) * 100);
@@ -1123,6 +1124,11 @@
                         const sp = getCardSpeaker(card);
                         return selectedKeys.has(getSpeakerBucket(sp));
                     });
+                },
+                getDisplayLabel: function(card) {
+                    if (!initialized) buildGroups();
+                    const sp = getCardSpeaker(card);
+                    return otherSpeakers.has(sp) ? '他' : sp;
                 },
             };
         })();
