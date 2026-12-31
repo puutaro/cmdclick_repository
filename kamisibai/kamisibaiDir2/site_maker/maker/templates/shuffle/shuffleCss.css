@@ -44,11 +44,12 @@ body.shuffle-mode #shuffle-overlay {
     to { opacity: 1; }
 }
 
-#shuffle-dialog.toolbar-open .shuffle-toolbar-row {
+#shuffle-dialog.toolbar-open .shuffle-toolbar-row { 
     display: flex;
+    flex-direction: column-reverse;
 }
 #shuffle-dialog.toolbar-open #shuffle-cards-container {
-    padding-bottom: 180px;
+    padding-bottom: 260px;
 }
 .shuffle-main-row {
     display: flex;
@@ -105,14 +106,18 @@ body.shuffle-mode #shuffle-overlay {
 #shuffle-footer > * {
     pointer-events: auto;
 }
+#shuffle-footer .speaker-filter-panel {
+    z-index: 9600;
+    max-height: 220px;
+}
 
 .shuffle-toolbar-row {
     display: none;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    flex-wrap: wrap;
-}
-#shuffle-dialog.toolbar-open #shuffle-cards-container {
-    padding-bottom: 180px;
+    flex-wrap: wrap-reverse;
+    max-width: 440px;
+    width: 100%;
+    box-sizing: border-box;
 }

@@ -74,6 +74,9 @@ const SearchApp = (() => {
             if (!overlayBox.querySelector('#search-dialog') && typeof searchHtml === 'string') {
                 overlayBox.innerHTML = searchHtml.replace(/<style[\s\S]*?<\/style>/gi, '');
             }
+            if (overlayBox.querySelector('#search-dialog')) {
+                layoutToolbarRowsByCount(overlayBox.querySelector('.search-toolbar-row'), 4);
+            }
 
             if (overlayBox.querySelector('#search-dialog') && typeof SearchImgScaleApp !== 'undefined' && SearchImgScaleApp) {
                 if (!searchImgScaleInitialized) {

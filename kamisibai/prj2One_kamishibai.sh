@@ -10,6 +10,7 @@ openWhere=CW
 terminalFocus=OFF
 editExecute=ONCE
 setVariableTypes="targetPrj:STXT="
+setVariableTypes="excludeExtend:STXT="
 beforeCommand=
 afterCommand=
 execBeforeCtrlCmd=
@@ -22,7 +23,7 @@ scriptFileName=prj2One_kamishibai.sh
 ### CMD_VARIABLE_SECTION_START
 desc="movie to kamisibai"
 targetPrj=/home/xbabu/デスクトップ/share/shell/cmdclick/kamisibai/kamisibaiDir2/site_maker/maker/templates
-excludeExtend="zoom.html|txtScale|imgScale|shuffle.html|shuffle.js|shuffleCss.css"
+excludeExtend="zoom.html|txtScale|imgScale|search.html|search.js|searchCss.css"
 includeDir=
 ### CMD_VARIABLE_SECTION_END
 

@@ -22,4 +22,6 @@ class ShareFileMaker:
     def _write_share_js(self, js_dir):
         visibility_toggle_path = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "visibilityToggle.js")
-        return visibility_toggle_path
+        layout_toolbar_rows_by_count = self._fromTemplates.copy(
+            self._share_dir_path, js_dir, "layoutToolbarRowsByCount.js")
+        return f"{visibility_toggle_path}  {layout_toolbar_rows_by_count}"

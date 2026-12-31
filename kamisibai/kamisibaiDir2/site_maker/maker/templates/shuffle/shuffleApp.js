@@ -22,27 +22,18 @@ const ShuffleApp = (() => {
 
     const MIN_CAPACITY = 1;
     const MAX_CAPACITY = 500;
+    const DEFAULT_CAPACITY = 50;
 
-    const getDefaultCapacity = () => {
-        if (typeof PageApp === 'undefined') return 30;
-        const all = PageApp.getData();
-        const pageItems = all.filter(d => (Number(d.page) || 1) === PageApp.currentPage);
-        return pageItems.length || Math.min(all.length, 30) || 30;
-    };
-
-    const clampCapacity = (val, totalHint) => {
+    const clampCapacity = (val) => {
         const num = parseInt(val, 10);
-        const fallback = Number.isFinite(num) ? num : getDefaultCapacity();
-        const upper = (typeof totalHint === 'number' && totalHint > 0)
-            ? Math.min(MAX_CAPACITY, totalHint)
-            : MAX_CAPACITY;
-        return Math.min(Math.max(MIN_CAPACITY, fallback), Math.max(MIN_CAPACITY, upper));
+        const base = Number.isFinite(num) ? num : DEFAULT_CAPACITY;
+        return Math.min(Math.max(MIN_CAPACITY, base), MAX_CAPACITY);
     };
 
     const syncCapacityLabel = () => {
         const el = document.getElementById('shuffle-capacity-label');
         if (!el) return;
-        const current = (capacity !== null) ? capacity : getDefaultCapacity();
+        const current = (capacity !== null) ? capacity : DEFAULT_CAPACITY;
         el.textContent = 'カード数：' + current;
     };
 
@@ -113,9 +104,8 @@ const ShuffleApp = (() => {
     };
 
     const applyCapacityDelta = (delta, { redraw = true } = {}) => {
-        const all = (typeof PageApp !== 'undefined') ? PageApp.getData() : [];
-        const current = ShuffleApp.getCapacity(all.length || MAX_CAPACITY);
-        const next = clampCapacity(current + delta, all.length || MAX_CAPACITY);
+        const current = ShuffleApp.getCapacity();
+        const next = clampCapacity(current + delta);
         const changed = next !== capacity;
         capacity = next;
         localStorage.setItem(STORAGE_KEY, String(capacity));
@@ -175,9 +165,7 @@ const ShuffleApp = (() => {
         init: function() {
             this.ensureMountDom();
             const savedCap = localStorage.getItem(STORAGE_KEY);
-            capacity = savedCap !== null
-                ? clampCapacity(savedCap)
-                : clampCapacity(getDefaultCapacity());
+            capacity = clampCapacity(savedCap);
             if (savedCap === null) localStorage.setItem(STORAGE_KEY, String(capacity));
 
             reversed = localStorage.getItem(REVERSE_STORAGE_KEY) === 'true';
@@ -205,9 +193,9 @@ const ShuffleApp = (() => {
             if (container) syncLayoutVars(container);
         },
 
-        getCapacity: function(totalHint) {
+        getCapacity: function() {
             if (capacity === null) this.init();
-            capacity = clampCapacity(capacity, totalHint);
+            capacity = clampCapacity(capacity);
             syncCapacityLabel();
             return capacity;
         },
@@ -271,7 +259,12 @@ const ShuffleApp = (() => {
         shuffle: function() {
             if (typeof PageApp === 'undefined') return;
             const all = PageApp.getData();
-            const slots = this.getCapacity(all.length || 1);
+            const slots = this.getCapacity();
+            if (all.length === 0) {
+                currentPicked = [];
+                this.renderPicked([], []);
+                return;
+            }
             const picked = pickByIntervals(all, slots).slice();
             currentPicked = reversed ? picked.reverse() : picked;
             this.renderPicked(all, currentPicked);
@@ -292,6 +285,9 @@ const ShuffleApp = (() => {
 
         close: function(fromPopstate = false) {
             if (!this.isOpen()) return;
+            if (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
+                SpeakerFilterApp.closePanel();
+            }
             ShuffleOverlayApp.close({ fromPopstate });
         },
         ensureMountDom: function() {
@@ -308,6 +304,9 @@ const ShuffleApp = (() => {
 
             if (!shuffleOverlay.querySelector('#shuffle-dialog') && typeof shuffleHtml === 'string') {
                 shuffleOverlay.innerHTML = shuffleHtml.replace(/<style[\s\S]*?<\/style>/gi, '');
+            }
+            if (shuffleOverlay.querySelector('#shuffle-dialog')) {
+                layoutToolbarRowsByCount(shuffleOverlay.querySelector('.shuffle-toolbar-row'), 4);
             }
 
             if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof ShuffleImgScaleApp !== 'undefined' && ShuffleImgScaleApp) {
@@ -327,6 +326,10 @@ const ShuffleApp = (() => {
                     ShuffleTextSizeApp.apply(ShuffleTextSizeApp.key);
                 }
             }
+            if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.syncTargets === 'function') {
+                SpeakerFilterApp.syncTargets();
+            }
+
             return shuffleOverlay;
         },
     };
@@ -357,6 +360,11 @@ const ShuffleToolbarApp = createVisibilityToggleApp(
         openText: '非表示',
         closeText: '表示',
         lockScrollMs: 0,
+        onBeforeChange: (nextOpen) => {
+            if (!nextOpen && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
+                SpeakerFilterApp.closePanel();
+            }
+        },
     }
 );
 

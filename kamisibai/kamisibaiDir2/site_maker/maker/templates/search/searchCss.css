@@ -211,15 +211,16 @@ body.search-results-mode #overlay-box {
 #search-footer-internal .control-label {
     text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.85);
 }
-.search-extra-toolbar-row {
+.search-toolbar-row {
     display: none;
     align-items: center;
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
 }
-#search-dialog.extra-toolbar-open .search-extra-toolbar-row {
+#search-dialog.extra-toolbar-open .search-toolbar-row {
     display: flex;
+    flex-direction: column-reverse;
 }
 #search-dialog.extra-toolbar-open #search-results-container {
     padding-bottom: 210px;

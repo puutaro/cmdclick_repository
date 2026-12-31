@@ -238,6 +238,14 @@
             word-break: break-all;
             overflow-wrap: break-word;
         }
+        .toolbar-chunk-row {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
 
         #search-open-btn {
             background: #fff;
@@ -369,6 +377,7 @@
         }
         #main-footer.extra-toolbar-open .footer-extra-toolbar-row {
             display: flex;
+            flex-direction: column-reverse;
         }
         #main-pagination .page-link {
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), 0 1px 4px rgba(0, 0, 0, 0.2);
@@ -401,6 +410,7 @@
     <script src="js/data.js"></script>
     <script src="js/imgScale.js"></script>
     <script src="js/txtScale.js"></script>
+    <script src="js/layoutToolbarRowsByCount.js"></script>
     <script src="js/visibilityToggle.js"></script>
     <script src="js/search.js"></script>
     <script src="js/shuffle.js"></script>
@@ -762,6 +772,7 @@
             ColApp.init();
             ExtraToolbarApp.init();
             SpeakerFilterApp.init();
+            layoutToolbarRowsByCount(document.querySelector('#main-footer .footer-extra-toolbar-row'), 4);
 
             const initialPage = PageApp.getPageFromUrl();
             PageApp.renderPage(initialPage, {
@@ -908,6 +919,13 @@
                     listId: 'search-speaker-filter-list',
                     btnId: 'search-speaker-filter-btn',
                 },
+                {
+                    key: 'shuffle',
+                    wrapSelector: '#shuffle-footer .speaker-filter-wrap',
+                    panelId: 'shuffle-speaker-filter-panel',
+                    listId: 'shuffle-speaker-filter-list',
+                    btnId: 'shuffle-speaker-filter-btn',
+                },
             ];
 
             let totalCards = 0;
@@ -1042,6 +1060,9 @@
 
                 if (typeof SearchApp !== 'undefined' && SearchApp.isActive() && SearchApp.currentQuery) {
                     SearchApp.renderSearch(SearchApp.currentQuery, 1);
+                }
+                if (typeof ShuffleApp !== 'undefined' && ShuffleApp.isOpen()) {
+                    ShuffleApp.shuffle();
                 }
             };
 
