@@ -24,4 +24,6 @@ class ShareFileMaker:
             self._share_dir_path, js_dir, "visibilityToggle.js")
         layout_toolbar_rows_by_count = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "layoutToolbarRowsByCount.js")
-        return f"{visibility_toggle_path}  {layout_toolbar_rows_by_count}"
+        open_zoom_link_path = self._fromTemplates.copy(
+            self._share_dir_path, js_dir, "openZoomLink.js")
+        return f"{visibility_toggle_path}  {layout_toolbar_rows_by_count} ${open_zoom_link_path}"

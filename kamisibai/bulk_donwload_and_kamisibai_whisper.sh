@@ -29,10 +29,10 @@ scriptFileName=bulk_donwload_and_kamisibai_whisper.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-URL_LIST_PATH="${HOME}/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/yt_urls.py"
-DOWNLOAD_DIR_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/story_neta/movie/download
+URL_LIST_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20261231/yt_urls.py
+DOWNLOAD_DIR_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/download
 mode=ALL
-rootOutDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper
+rootOutDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20261231
 prompt=ハッキングの練習動画
 lang=ja
 model=large-v3

@@ -235,7 +235,7 @@ const ShuffleApp = (() => {
 
                 return (
                     '<div class="card">' +
-                        '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="if(window.innerWidth > 768){ window.open(\'' + escapeHtml(zoomUrl) + '\', \'_blank\'); return false; }">' +
+                        '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeHtml(zoomUrl) + '\');">' +
                             '<img src="' + escapeHtml(d.img || '') + '" class="thumb">' +
                         '</a>' +
                         '<div class="content">' +

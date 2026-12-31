@@ -410,6 +410,7 @@
     <script src="js/data.js"></script>
     <script src="js/imgScale.js"></script>
     <script src="js/txtScale.js"></script>
+    <script src="js/openZoomLink.js"></script>
     <script src="js/layoutToolbarRowsByCount.js"></script>
     <script src="js/visibilityToggle.js"></script>
     <script src="js/search.js"></script>
@@ -594,7 +595,7 @@
 
                         return (
                             '<div class="card" id="card-' + escapeHtml(domId) + '">' +
-                                '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="if(window.innerWidth > 768){ window.open(\'' + escapeHtml(zoomUrl) + '\', \'_blank\'); return false; }">' +
+                                '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeHtml(zoomUrl) + '\');">' +
                                     '<img src="' + escapeHtml(imgSrc) + '" class="thumb" loading="lazy">' +
                                 '</a>' +
                                 '<div class="content">' +
