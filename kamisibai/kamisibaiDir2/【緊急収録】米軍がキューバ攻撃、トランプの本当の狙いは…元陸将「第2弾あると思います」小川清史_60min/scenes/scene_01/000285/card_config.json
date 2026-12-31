@@ -1,0 +1,14 @@
+{
+  "id": "000285",
+  "start": 1017.51,
+  "end": 1022.61,
+  "time_str": "16:57 - 17:02",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 oa 攻撃後 亡命 打診 12有25日 語下36人 米軍 攻撃 ra トルコ行",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1611,
+  "no_speech_prob": 0.1228,
+  "compression_ratio": 1.442
+}

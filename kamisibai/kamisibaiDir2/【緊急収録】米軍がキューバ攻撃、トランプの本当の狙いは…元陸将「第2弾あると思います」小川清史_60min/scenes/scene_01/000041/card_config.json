@@ -1,0 +1,14 @@
+{
+  "id": "000041",
+  "start": 177.16,
+  "end": 180.5,
+  "time_str": "02:57 - 03:00",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューハ攻撃 bh AY FKP EE WD DO 共産主義 米国 人権 抑圧 攻撃 外交 無理",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.095,
+  "no_speech_prob": 0.5283,
+  "compression_ratio": 1.6178
+}

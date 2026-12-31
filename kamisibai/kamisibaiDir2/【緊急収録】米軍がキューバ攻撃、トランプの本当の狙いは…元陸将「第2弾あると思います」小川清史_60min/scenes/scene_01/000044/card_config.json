@@ -1,0 +1,14 @@
+{
+  "id": "000044",
+  "start": 189.3,
+  "end": 195.0,
+  "time_str": "03:09 - 03:15",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 bh AY TF KPBS WD DO 共産主義 米国 人権 抑圧 攻撃 外交",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.2224,
+  "no_speech_prob": 0.1423,
+  "compression_ratio": 1.5638
+}

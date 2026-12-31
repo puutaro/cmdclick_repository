@@ -1,0 +1,44 @@
+{
+  "id": "000259",
+  "start": 901.04,
+  "end": 903.84,
+  "time_str": "15:01 - 15:03",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 体制 権力 uf WN ロビ 共産党・政府 カストロ家 軍系企業 GDP 約4割",
+  "corrects": [
+    {
+      "suspicious_word": "第2弾",
+      "ocr_word": null,
+      "initial_words": [],
+      "mass_word": [
+        "第2段",
+        "第2弾"
+      ],
+      "second_mass_word": []
+    }
+  ],
+  "needs_review": true,
+  "avg_logprob": -0.1192,
+  "no_speech_prob": 0.0215,
+  "compression_ratio": 1.626,
+  "raw_text": "第2弾 第3弾も考えていると思います",
+  "review_terms": [
+    {
+      "term": "第2弾",
+      "reading": "ダイニダン",
+      "candidates": [
+        "第2段"
+      ],
+      "ocr_candidates": [],
+      "initial_words": [],
+      "mass_word": [
+        "第2段",
+        "第2弾"
+      ],
+      "second_mass_word": [],
+      "count": 1,
+      "reason": "homophone_group"
+    }
+  ]
+}

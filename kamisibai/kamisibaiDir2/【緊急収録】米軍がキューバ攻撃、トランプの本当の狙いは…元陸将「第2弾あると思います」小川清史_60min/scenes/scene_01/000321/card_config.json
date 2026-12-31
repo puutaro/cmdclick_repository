@@ -1,0 +1,14 @@
+{
+  "id": "000321",
+  "start": 1220.3,
+  "end": 1225.34,
+  "time_str": "20:20 - 20:25",
+  "background_color": "#ffffff",
+  "speaker": "H",
+  "ocr_hotwords_rolling": "oe are beet 支援 公式サイト https kyuukoku com BS ky",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.0937,
+  "no_speech_prob": 0.2661,
+  "compression_ratio": 1.6948
+}

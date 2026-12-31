@@ -1,0 +1,14 @@
+{
+  "id": "000232",
+  "start": 800.72,
+  "end": 804.76,
+  "time_str": "13:20 - 13:24",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 第2段階 完公 成功 本当 建物 被害 ドローン・ミサイル 8棟以上 破壊 2棟",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1343,
+  "no_speech_prob": 0.0229,
+  "compression_ratio": 1.749
+}

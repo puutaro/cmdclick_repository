@@ -1,0 +1,14 @@
+{
+  "id": "000018",
+  "start": 75.02,
+  "end": 77.48,
+  "time_str": "01:15 - 01:17",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 米箇 年末年始 パナマ 1990年1月3日 ノリエガ将軍 拘束 ベネズエラ",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1887,
+  "no_speech_prob": 0.7892,
+  "compression_ratio": 1.45
+}

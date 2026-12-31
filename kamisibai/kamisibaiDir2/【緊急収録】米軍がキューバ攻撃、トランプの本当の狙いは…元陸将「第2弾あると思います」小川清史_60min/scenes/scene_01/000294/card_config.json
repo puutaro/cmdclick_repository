@@ -1,0 +1,14 @@
+{
+  "id": "000294",
+  "start": 1061.91,
+  "end": 1063.55,
+  "time_str": "17:41 - 17:43",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 予定 攻党前 攻撃後 亡命 打診 2月28B an ses ca KEa rae",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1791,
+  "no_speech_prob": 0.0744,
+  "compression_ratio": 1.7376
+}

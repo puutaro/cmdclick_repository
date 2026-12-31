@@ -1,0 +1,14 @@
+{
+  "id": "000094",
+  "start": 364.82,
+  "end": 368.16,
+  "time_str": "06:04 - 06:08",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 疑問 キューバ トランプブ大統領 米国 攻撃 点数稼 脅威 本当 公式 目標",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.126,
+  "no_speech_prob": 0.2552,
+  "compression_ratio": 1.6801
+}

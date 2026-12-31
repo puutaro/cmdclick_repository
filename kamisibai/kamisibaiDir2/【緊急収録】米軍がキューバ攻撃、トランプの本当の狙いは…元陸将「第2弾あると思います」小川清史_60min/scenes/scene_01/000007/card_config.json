@@ -1,0 +1,14 @@
+{
+  "id": "000007",
+  "start": 39.96,
+  "end": 45.2,
+  "time_str": "00:39 - 00:45",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 米軍 キューバ 首都 攻撃 標的 手段 ハバナ 35 海軍造舶所 爆弾32発 米側",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.0787,
+  "no_speech_prob": 0.2007,
+  "compression_ratio": 1.4122
+}

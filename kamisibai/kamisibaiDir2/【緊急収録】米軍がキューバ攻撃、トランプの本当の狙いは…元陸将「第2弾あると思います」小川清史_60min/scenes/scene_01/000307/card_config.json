@@ -1,0 +1,14 @@
+{
+  "id": "000307",
+  "start": 1116.71,
+  "end": 1124.57,
+  "time_str": "18:36 - 18:44",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 キューバ ee 東西 Pe an 約11万km 約940万人 250km Wome",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.2578,
+  "no_speech_prob": 0.0721,
+  "compression_ratio": 1.4717
+}

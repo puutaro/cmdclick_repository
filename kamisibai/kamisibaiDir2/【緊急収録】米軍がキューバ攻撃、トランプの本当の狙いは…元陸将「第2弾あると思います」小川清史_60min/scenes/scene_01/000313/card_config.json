@@ -1,0 +1,14 @@
+{
+  "id": "000313",
+  "start": 1174.36,
+  "end": 1184.7,
+  "time_str": "19:34 - 19:44",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 マドッゥッロ方式 ベネズエラ Pw eid 大統領一人 ー体 権力 拘束 ae",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1855,
+  "no_speech_prob": 0.0276,
+  "compression_ratio": 1.5986
+}

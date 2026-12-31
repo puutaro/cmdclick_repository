@@ -1,0 +1,14 @@
+{
+  "id": "000080",
+  "start": 328.48,
+  "end": 330.68,
+  "time_str": "05:28 - 05:30",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 攻撃 本当 公式 目標 ミサイル・ 体制転換 無人機 排除 権力構造 小川先生",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1539,
+  "no_speech_prob": 0.1892,
+  "compression_ratio": 1.551
+}

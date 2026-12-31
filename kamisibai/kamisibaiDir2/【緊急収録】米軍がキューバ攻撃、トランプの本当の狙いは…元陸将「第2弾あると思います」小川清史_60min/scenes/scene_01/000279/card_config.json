@@ -1,0 +1,14 @@
+{
+  "id": "000279",
+  "start": 990.21,
+  "end": 993.23,
+  "time_str": "16:30 - 16:33",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 予定 sane 攻撃後 亡命 打診 12有28B ae ses oa KEa oe",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1114,
+  "no_speech_prob": 0.0902,
+  "compression_ratio": 1.6495
+}

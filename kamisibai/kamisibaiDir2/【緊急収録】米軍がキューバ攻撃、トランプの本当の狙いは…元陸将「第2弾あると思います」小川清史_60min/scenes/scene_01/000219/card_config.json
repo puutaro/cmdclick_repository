@@ -1,0 +1,14 @@
+{
+  "id": "000219",
+  "start": 757.06,
+  "end": 759.24,
+  "time_str": "12:37 - 12:39",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 完全 成功 本当 建物 被害 ドローン・ミサイル 8棟以上 破壊 2棟 全壊",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1331,
+  "no_speech_prob": 0.262,
+  "compression_ratio": 1.5789
+}

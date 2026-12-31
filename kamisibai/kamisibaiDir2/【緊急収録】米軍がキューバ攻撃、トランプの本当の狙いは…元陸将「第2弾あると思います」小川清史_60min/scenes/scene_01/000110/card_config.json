@@ -1,0 +1,14 @@
+{
+  "id": "000110",
+  "start": 406.92,
+  "end": 411.84,
+  "time_str": "06:46 - 06:51",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 疑間 キューバ トランプ大統領 米国 攻撃 点数稼 トランプブ大統領 疑問 脅威",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1149,
+  "no_speech_prob": 0.5007,
+  "compression_ratio": 1.6768
+}

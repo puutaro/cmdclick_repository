@@ -1,0 +1,14 @@
+{
+  "id": "000289",
+  "start": 1038.67,
+  "end": 1041.53,
+  "time_str": "17:18 - 17:21",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 予定 sana 攻撃後 亡命 打診 12朋28 di eea ckic 米軍 攻撃",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1127,
+  "no_speech_prob": 0.0703,
+  "compression_ratio": 1.5867
+}

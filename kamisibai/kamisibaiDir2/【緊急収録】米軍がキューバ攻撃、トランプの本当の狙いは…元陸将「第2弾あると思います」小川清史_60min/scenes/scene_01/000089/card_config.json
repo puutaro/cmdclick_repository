@@ -1,0 +1,14 @@
+{
+  "id": "000089",
+  "start": 348.74,
+  "end": 350.64,
+  "time_str": "05:48 - 05:50",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 キューバ 脅威 攻撃 本当 公式 目標 ミサイル・ 体制転換 無人機 排除",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.126,
+  "no_speech_prob": 0.2552,
+  "compression_ratio": 1.6801
+}

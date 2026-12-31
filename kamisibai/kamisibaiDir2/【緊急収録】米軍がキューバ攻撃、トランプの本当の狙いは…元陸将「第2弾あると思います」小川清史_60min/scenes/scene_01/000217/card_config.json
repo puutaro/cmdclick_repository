@@ -1,0 +1,14 @@
+{
+  "id": "000217",
+  "start": 748.34,
+  "end": 752.8,
+  "time_str": "12:28 - 12:32",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューハ攻撃 完公 成功 本当 建物 被害 ドローン・ミサイル 8棟以上 破壊 2棟 全壊",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1331,
+  "no_speech_prob": 0.262,
+  "compression_ratio": 1.5789
+}

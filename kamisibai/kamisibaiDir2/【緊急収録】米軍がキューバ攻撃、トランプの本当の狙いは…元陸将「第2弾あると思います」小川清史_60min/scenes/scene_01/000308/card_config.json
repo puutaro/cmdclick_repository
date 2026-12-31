@@ -1,0 +1,14 @@
+{
+  "id": "000308",
+  "start": 1124.57,
+  "end": 1129.65,
+  "time_str": "18:44 - 18:49",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 キューバ 和島 面積 AQ 東西 91 250km 約11万km 約940万人",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.2578,
+  "no_speech_prob": 0.0721,
+  "compression_ratio": 1.4717
+}

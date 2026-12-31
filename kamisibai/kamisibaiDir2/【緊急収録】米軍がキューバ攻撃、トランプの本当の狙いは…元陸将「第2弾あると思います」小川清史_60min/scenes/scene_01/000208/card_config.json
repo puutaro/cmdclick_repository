@@ -1,0 +1,14 @@
+{
+  "id": "000208",
+  "start": 717.86,
+  "end": 722.44,
+  "time_str": "11:57 - 12:02",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 成果 確認 トランプ大統領 点数稼 個人 人気取 以上 ゼロ 国家 背負 大統領",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1859,
+  "no_speech_prob": 0.1517,
+  "compression_ratio": 1.4162
+}

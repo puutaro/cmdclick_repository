@@ -1,0 +1,14 @@
+{
+  "id": "000143",
+  "start": 505.02,
+  "end": 506.9,
+  "time_str": "08:25 - 08:26",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 仕掛 1973年 2023年 第四次中東戦争 ハマス 攻撃 エジプト イスラエル",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.0991,
+  "no_speech_prob": 0.8775,
+  "compression_ratio": 1.6786
+}

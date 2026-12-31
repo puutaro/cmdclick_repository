@@ -1,0 +1,14 @@
+{
+  "id": "000056",
+  "start": 235.76,
+  "end": 237.22,
+  "time_str": "03:55 - 03:57",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "マールアラーゴ BP 90マイル 約145km ドローン 十分届 距離 Be 米軍キューバ攻撃",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.164,
+  "no_speech_prob": 0.4614,
+  "compression_ratio": 1.5109
+}

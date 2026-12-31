@@ -1,0 +1,14 @@
+{
+  "id": "000258",
+  "start": 892.54,
+  "end": 901.04,
+  "time_str": "14:52 - 15:01",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 Hill 3A AZSOOWET uo fF WN ロビ 共産党・政府 カストロ家",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1192,
+  "no_speech_prob": 0.0215,
+  "compression_ratio": 1.626
+}

@@ -1,0 +1,14 @@
+{
+  "id": "000312",
+  "start": 1159.05,
+  "end": 1173.98,
+  "time_str": "19:19 - 19:33",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 マドッロ方式 ベネズエラ ie ーー 治安機関 大統領一人 ween 拘束",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1855,
+  "no_speech_prob": 0.0276,
+  "compression_ratio": 1.5986
+}

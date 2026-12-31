@@ -1,0 +1,14 @@
+{
+  "id": "000040",
+  "start": 171.84,
+  "end": 177.16,
+  "time_str": "02:51 - 02:57",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 トランプ大統頓 共産主義 米国 人権 抑圧 攻撃 外交 無理 行使 麻薬 流入",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.095,
+  "no_speech_prob": 0.5283,
+  "compression_ratio": 1.6178
+}

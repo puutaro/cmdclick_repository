@@ -1,0 +1,14 @@
+{
+  "id": "000325",
+  "start": 1234.62,
+  "end": 1254.81,
+  "time_str": "20:34 - 20:54",
+  "background_color": "#ffffff",
+  "speaker": "G",
+  "ocr_hotwords_rolling": "支援 公式サイト https kyuukoku com ek yuukokuc Bears uz",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.0866,
+  "no_speech_prob": 0.2173,
+  "compression_ratio": 1.5156
+}

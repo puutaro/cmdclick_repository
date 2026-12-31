@@ -1,0 +1,14 @@
+{
+  "id": "000287",
+  "start": 1028.41,
+  "end": 1034.19,
+  "time_str": "17:08 - 17:14",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 Bae 攻撃後 亡命 打診 12有28B ae ges ca Kea rae",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1127,
+  "no_speech_prob": 0.0703,
+  "compression_ratio": 1.5867
+}

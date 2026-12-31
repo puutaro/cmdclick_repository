@@ -1,0 +1,14 @@
+{
+  "id": "000305",
+  "start": 1106.01,
+  "end": 1110.57,
+  "time_str": "18:26 - 18:30",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 想定 軍事目標 治安機関 攻撃目標 小川先生 見立 wl BFAikAO 要人",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1921,
+  "no_speech_prob": 0.1343,
+  "compression_ratio": 1.6346
+}

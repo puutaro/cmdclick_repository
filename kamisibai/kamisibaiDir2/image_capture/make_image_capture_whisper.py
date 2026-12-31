@@ -173,6 +173,50 @@ def get_reading(token):
     return ""
 
 
+def extract_prompt_nouns(prompt):
+    """initial_prompt から形態素解析で名詞（2文字以上・重複除去）を抽出する"""
+    if not prompt or not prompt.strip():
+        return []
+
+    nouns = []
+    seen = set()
+
+    if SUDACHI_TOKENIZER is not None:
+        try:
+            mode = sudachi_tokenizer.Tokenizer.SplitMode.C
+            morphemes = SUDACHI_TOKENIZER.tokenize(prompt, mode)
+            for m in morphemes:
+                pos = m.part_of_speech()
+                if not pos or pos[0] != "名詞":
+                    continue
+                surface = m.surface().strip()
+                if len(surface) < 2 or surface in seen:
+                    continue
+                if not TOKEN_PATTERN.fullmatch(surface):
+                    continue
+                seen.add(surface)
+                nouns.append(surface)
+            return nouns
+        except Exception:
+            pass
+
+    return []
+
+
+def _build_prompt_reading_map(prompt_nouns):
+    """initial_prompt 由来の名詞リストから 読み -> [表記...] のマップを作る"""
+    reading_map = defaultdict(list)
+    seen = set()
+    for term in prompt_nouns:
+        if term in seen:
+            continue
+        seen.add(term)
+        reading = get_reading(term)
+        if reading and term not in reading_map[reading]:
+            reading_map[reading].append(term)
+    return reading_map
+
+
 def is_low_confidence_segment(segment):
     """Whisperセグメントの音響・信頼度指標から怪しい区間か判定する（参考用）"""
     avg_logprob = getattr(segment, "avg_logprob", 0.0)
@@ -247,12 +291,15 @@ def _build_ocr_reading_map(ocr_terms):
     return reading_map
 
 
-def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
-    """セグメント信頼度によらず、同音異語・OCR競合を非置換で【⚠️語[...]】化する"""
+def mark_review_terms(text, conflict_map, term_counts, ocr_terms, prompt_reading_map=None):
+    """セグメント信頼度によらず、同音異語・OCR競合・initial_prompt名詞競合を非置換で【⚠️語[...]】化する"""
     if not text:
         return text, [], []
 
     ocr_reading_map = _build_ocr_reading_map(ocr_terms)
+    if prompt_reading_map is None:
+        prompt_reading_map = {}
+
     marked_text = text
     review_items = []
     corrects = []
@@ -267,7 +314,11 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
         if reading and reading in ocr_reading_map:
             ocr_candidates = [t for t in ocr_reading_map[reading] if t != token]
 
-        if info is None and not ocr_candidates:
+        initial_words = []
+        if reading and reading in prompt_reading_map:
+            initial_words = [t for t in prompt_reading_map[reading] if t != token]
+
+        if info is None and not ocr_candidates and not initial_words:
             continue
 
         mass_words = list(info["mass_word"]) if info else []
@@ -286,7 +337,7 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
         suffix_terms = []
         seen_suffix = set()
 
-        for cand in ocr_candidates + mass_suffix_words:
+        for cand in ocr_candidates + initial_words + mass_suffix_words:
             if not cand or cand == token or cand in seen_suffix:
                 continue
             seen_suffix.add(cand)
@@ -303,6 +354,8 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
             reasons.append(info["reason"])
         if ocr_candidates:
             reasons.append("ocr_homophone_conflict")
+        if initial_words:
+            reasons.append("initial_prompt_homophone_conflict")
 
         review_items.append(
             {
@@ -310,6 +363,7 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
                 "reading": reading or (info["reading"] if info else ""),
                 "candidates": info["candidates"] if info else [],
                 "ocr_candidates": ocr_candidates,
+                "initial_words": initial_words,
                 "mass_word": mass_words,
                 "second_mass_word": second_mass_words,
                 "count": term_counts.get(token, 0),
@@ -321,6 +375,7 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
             {
                 "suspicious_word": token,
                 "ocr_word": ocr_word,
+                "initial_words": initial_words,
                 "mass_word": mass_words,
                 "second_mass_word": second_mass_words,
             }
@@ -604,6 +659,8 @@ def extract_cards(
     print("\n[2/3] 全体情報 (config.json) 出力中...")
     title = os.path.splitext(os.path.basename(video_path))[0]
     conflict_map, term_counts = collect_homophone_conflicts(all_segments)
+    prompt_nouns = extract_prompt_nouns(prompt)
+    prompt_reading_map = _build_prompt_reading_map(prompt_nouns)
 
     project_info = {
         "title": title,
@@ -615,7 +672,8 @@ def extract_cards(
         "vad_filter": vad_filter,
         "total_segments": len(all_segments),
         "conflict_term_count": len(conflict_map),
-        "conflict_rule": "homophone_group_2plus_variants_and_ocr_conflict_all_segments",
+        "conflict_rule": "homophone_group_2plus_variants_and_ocr_and_initial_prompt_nouns_all_segments",
+        "initial_prompt_nouns": prompt_nouns,
         "speakers": speakers_list,
         "speaker_diarization": {
             "enabled": enable_diarization,
@@ -667,10 +725,10 @@ def extract_cards(
             )
             prev_ocr_terms = rolling_terms
 
-            # 3. 信頼度によらず同音異語・OCR競合を非置換で【⚠️~】化
+            # 3. 信頼度によらず同音異語・OCR競合・initial_prompt名詞競合を非置換で【⚠️~】化
             raw_text = s.text.strip()
             final_text, review_items, corrects = mark_review_terms(
-                raw_text, conflict_map, term_counts, rolling_terms
+                raw_text, conflict_map, term_counts, rolling_terms, prompt_reading_map
             )
             needs_review = len(review_items) > 0
             if needs_review:

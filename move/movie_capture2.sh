@@ -23,9 +23,9 @@ scriptFileName=movie_capture2.sh
 
 ### CMD_VARIABLE_SECTION_START
 MODE=setQ
-CAPTURE_NAME=全日本フィギュアスケート女子フリー2026_zoku
-CAPTURE_DURATION=00:20:00
-CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/全日本フィギュアスケート女子フリー2026
+CAPTURE_NAME=天下人の名城-特別公開2時間SP
+CAPTURE_DURATION=01:40:00
+CAPTURE_SAVE_DIR_PATH=/home/vubabu/デスクトップ/bigshare/娯楽/move/variety2/天下人の名城-特別公開2時間SP
 START_TIME=00:00
 continueSwitch=ON
 continueTypeStr=a

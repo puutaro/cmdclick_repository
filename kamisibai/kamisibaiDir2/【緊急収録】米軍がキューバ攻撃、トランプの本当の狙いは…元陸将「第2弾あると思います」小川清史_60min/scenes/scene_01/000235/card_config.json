@@ -1,0 +1,44 @@
+{
+  "id": "000235",
+  "start": 810.98,
+  "end": 814.88,
+  "time_str": "13:30 - 13:34",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 第2段階 完公 成功 本当 建物 被害 ドローン・ミサイル 8棟以上 破壊 2棟",
+  "corrects": [
+    {
+      "suspicious_word": "第2段",
+      "ocr_word": null,
+      "initial_words": [],
+      "mass_word": [
+        "第2段",
+        "第2弾"
+      ],
+      "second_mass_word": []
+    }
+  ],
+  "needs_review": true,
+  "avg_logprob": -0.1343,
+  "no_speech_prob": 0.0229,
+  "compression_ratio": 1.749,
+  "raw_text": "これは私は第2段あると思います当然",
+  "review_terms": [
+    {
+      "term": "第2段",
+      "reading": "ダイニダン",
+      "candidates": [
+        "第2弾"
+      ],
+      "ocr_candidates": [],
+      "initial_words": [],
+      "mass_word": [
+        "第2段",
+        "第2弾"
+      ],
+      "second_mass_word": [],
+      "count": 1,
+      "reason": "homophone_group"
+    }
+  ]
+}

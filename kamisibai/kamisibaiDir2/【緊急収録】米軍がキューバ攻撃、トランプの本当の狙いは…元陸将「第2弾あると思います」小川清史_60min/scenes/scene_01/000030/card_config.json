@@ -1,0 +1,44 @@
+{
+  "id": "000030",
+  "start": 123.9,
+  "end": 128.1,
+  "time_str": "02:03 - 02:08",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 ARIE 年末年始 パナマ 1990年1月3日 ノリエガ将軍 拘束 ベネズエラ",
+  "corrects": [
+    {
+      "suspicious_word": "2旨",
+      "ocr_word": null,
+      "initial_words": [],
+      "mass_word": [
+        "2旨",
+        "2棟"
+      ],
+      "second_mass_word": []
+    }
+  ],
+  "needs_review": true,
+  "avg_logprob": -0.1177,
+  "no_speech_prob": 0.3021,
+  "compression_ratio": 1.4787,
+  "raw_text": "完全破壊は2旨ぐらいだというふうに言われているようです",
+  "review_terms": [
+    {
+      "term": "2旨",
+      "reading": "ニムネ",
+      "candidates": [
+        "2棟"
+      ],
+      "ocr_candidates": [],
+      "initial_words": [],
+      "mass_word": [
+        "2旨",
+        "2棟"
+      ],
+      "second_mass_word": [],
+      "count": 1,
+      "reason": "homophone_group"
+    }
+  ]
+}

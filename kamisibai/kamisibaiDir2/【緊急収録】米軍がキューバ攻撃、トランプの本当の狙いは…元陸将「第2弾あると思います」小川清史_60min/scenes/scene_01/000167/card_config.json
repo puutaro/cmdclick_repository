@@ -1,0 +1,14 @@
+{
+  "id": "000167",
+  "start": 576.32,
+  "end": 583.04,
+  "time_str": "09:36 - 09:43",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 キューバ 脅威 レミヒーピ ゴムAW 仕掛 1973年 2023年 第四次中東戦争",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1343,
+  "no_speech_prob": 0.2468,
+  "compression_ratio": 1.5926
+}

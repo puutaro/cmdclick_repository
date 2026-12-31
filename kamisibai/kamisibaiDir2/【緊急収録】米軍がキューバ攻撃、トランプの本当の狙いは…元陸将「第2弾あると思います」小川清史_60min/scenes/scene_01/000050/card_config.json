@@ -1,0 +1,14 @@
+{
+  "id": "000050",
+  "start": 218.04,
+  "end": 219.66,
+  "time_str": "03:38 - 03:39",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "マールアラーゴ 90マイル 約145km ドローン 十分届 距離 米軍キューバ攻撃 トランプ大統韻",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.164,
+  "no_speech_prob": 0.4614,
+  "compression_ratio": 1.5109
+}

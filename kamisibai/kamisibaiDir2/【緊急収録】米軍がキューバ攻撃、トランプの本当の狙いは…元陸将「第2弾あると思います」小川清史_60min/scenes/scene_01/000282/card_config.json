@@ -1,0 +1,14 @@
+{
+  "id": "000282",
+  "start": 1002.27,
+  "end": 1008.97,
+  "time_str": "16:42 - 16:48",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 予定 oa 攻撃後 亡命 打診 12有2日 語下3o6人 米軍 攻撃 nna",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1611,
+  "no_speech_prob": 0.1228,
+  "compression_ratio": 1.442
+}

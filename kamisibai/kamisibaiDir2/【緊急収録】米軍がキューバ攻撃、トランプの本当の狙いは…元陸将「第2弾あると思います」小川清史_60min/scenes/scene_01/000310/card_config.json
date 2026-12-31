@@ -1,0 +1,14 @@
+{
+  "id": "000310",
+  "start": 1137.29,
+  "end": 1147.53,
+  "time_str": "18:57 - 19:07",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 キューバ 和島 en 東西 ae on 約11万km 約940万人 250km",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1734,
+  "no_speech_prob": 0.1119,
+  "compression_ratio": 1.4786
+}

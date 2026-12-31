@@ -62,7 +62,8 @@ echo "[3/4] ベース・OCR パッケージインストール..."
 "${VENV_DIR}/bin/pip" install --upgrade \
   faster-whisper \
   opencv-python \
-  pytesseract
+  pytesseract \
+  pykakasi
 
 if [ "$WITH_READING" -eq 1 ]; then
   echo "[3.5/4] 読み取得 (SudachiPy) インストール..."

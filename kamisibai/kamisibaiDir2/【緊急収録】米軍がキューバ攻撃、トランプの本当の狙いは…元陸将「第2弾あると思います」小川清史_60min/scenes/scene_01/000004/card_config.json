@@ -1,0 +1,14 @@
+{
+  "id": "000004",
+  "start": 18.64,
+  "end": 25.5,
+  "time_str": "00:18 - 00:25",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "救国シンクタンク研究員 元陸上自衛隊西部方面総監 小川靖更",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1389,
+  "no_speech_prob": 0.9685,
+  "compression_ratio": 1.5758
+}

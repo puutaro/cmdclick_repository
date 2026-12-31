@@ -1,0 +1,14 @@
+{
+  "id": "000271",
+  "start": 949.0,
+  "end": 957.22,
+  "time_str": "15:49 - 15:57",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 体制 権力 uh 共産党・政府 カストロ家 軍系企業 GDP 約4割 相当 推計",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1598,
+  "no_speech_prob": 0.1396,
+  "compression_ratio": 1.5982
+}

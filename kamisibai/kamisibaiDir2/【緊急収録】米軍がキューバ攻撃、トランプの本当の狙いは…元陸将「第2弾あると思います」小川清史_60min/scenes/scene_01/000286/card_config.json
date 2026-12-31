@@ -1,0 +1,14 @@
+{
+  "id": "000286",
+  "start": 1022.61,
+  "end": 1028.41,
+  "time_str": "17:02 - 17:08",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 デー 攻撃後 亡命 打診 12有2日 aes ckc REDE rae トルコ行",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1611,
+  "no_speech_prob": 0.1228,
+  "compression_ratio": 1.442
+}

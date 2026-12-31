@@ -1,0 +1,14 @@
+{
+  "id": "000029",
+  "start": 116.22,
+  "end": 123.9,
+  "time_str": "01:56 - 02:03",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 ABIL 年末年始 パナマ 1990年1月3日 ノリエガ将軍 拘束 ベネズエラ",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1177,
+  "no_speech_prob": 0.3021,
+  "compression_ratio": 1.4787
+}

@@ -1,0 +1,14 @@
+{
+  "id": "000276",
+  "start": 980.77,
+  "end": 985.79,
+  "time_str": "16:20 - 16:25",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューハ攻撃 予定 HH 攻撃後 亡命 打診 12月28日 oe 高官3 6人 米軍 攻撃",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1114,
+  "no_speech_prob": 0.0902,
+  "compression_ratio": 1.6495
+}

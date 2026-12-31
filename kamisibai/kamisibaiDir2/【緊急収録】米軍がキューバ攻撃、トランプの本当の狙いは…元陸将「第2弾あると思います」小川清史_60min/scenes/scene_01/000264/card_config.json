@@ -1,0 +1,14 @@
+{
+  "id": "000264",
+  "start": 921.72,
+  "end": 925.26,
+  "time_str": "15:21 - 15:25",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 体宙 権力 fb WN ロビ 共産党・政府 カストロ家 軍系企業 GDP 約4割",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.2481,
+  "no_speech_prob": 0.3474,
+  "compression_ratio": 1.447
+}

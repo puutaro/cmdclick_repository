@@ -1,0 +1,44 @@
+{
+  "id": "000215",
+  "start": 740.16,
+  "end": 744.96,
+  "time_str": "12:20 - 12:24",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバハ攻撃 完全 成功 本当 建物 被害 ドローン・ミサイル 8棟以上 破壊 2棟 全壊",
+  "corrects": [
+    {
+      "suspicious_word": "2棟",
+      "ocr_word": null,
+      "initial_words": [],
+      "mass_word": [
+        "2旨",
+        "2棟"
+      ],
+      "second_mass_word": []
+    }
+  ],
+  "needs_review": true,
+  "avg_logprob": -0.1859,
+  "no_speech_prob": 0.1517,
+  "compression_ratio": 1.4162,
+  "raw_text": "うち2棟がほぼ全壊しているという状況ですので",
+  "review_terms": [
+    {
+      "term": "2棟",
+      "reading": "ニムネ",
+      "candidates": [
+        "2旨"
+      ],
+      "ocr_candidates": [],
+      "initial_words": [],
+      "mass_word": [
+        "2旨",
+        "2棟"
+      ],
+      "second_mass_word": [],
+      "count": 1,
+      "reason": "homophone_group"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "000299",
+  "start": 1083.67,
+  "end": 1088.81,
+  "time_str": "18:03 - 18:08",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 地上作戦 予定 sane 攻撃後 亡命 打診 12有28B ae sea ca",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1921,
+  "no_speech_prob": 0.1343,
+  "compression_ratio": 1.6346
+}

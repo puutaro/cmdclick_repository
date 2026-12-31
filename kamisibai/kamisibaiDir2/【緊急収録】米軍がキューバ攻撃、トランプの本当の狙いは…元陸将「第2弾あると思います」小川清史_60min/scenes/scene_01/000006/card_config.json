@@ -1,0 +1,14 @@
+{
+  "id": "000006",
+  "start": 32.22,
+  "end": 39.96,
+  "time_str": "00:32 - 00:39",
+  "background_color": "#ffffff",
+  "speaker": "B",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 米軍 キューバ 首都 攻撃 BAY FB ハバナ 35 海軍造船所 爆弾32発",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.0787,
+  "no_speech_prob": 0.2007,
+  "compression_ratio": 1.4122
+}

@@ -1,0 +1,14 @@
+{
+  "id": "000179",
+  "start": 631.0,
+  "end": 635.78,
+  "time_str": "10:31 - 10:35",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバハ攻撃 点数稼 以上 国家 背負 個人 人気取 ゼロ 大統領 決断 小川先生 見立",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.1305,
+  "no_speech_prob": 0.308,
+  "compression_ratio": 1.5573
+}

@@ -1,0 +1,14 @@
+{
+  "id": "000267",
+  "start": 928.88,
+  "end": 932.2,
+  "time_str": "15:28 - 15:32",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 人上 他カ PE 共産党・政府 カストロ家 軍系企業 GDP 約4割 相当 推計",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.2481,
+  "no_speech_prob": 0.3474,
+  "compression_ratio": 1.447
+}

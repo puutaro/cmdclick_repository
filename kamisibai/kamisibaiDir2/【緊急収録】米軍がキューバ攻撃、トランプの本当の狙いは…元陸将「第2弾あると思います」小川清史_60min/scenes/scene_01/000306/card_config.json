@@ -1,0 +1,14 @@
+{
+  "id": "000306",
+  "start": 1110.57,
+  "end": 1116.71,
+  "time_str": "18:30 - 18:36",
+  "background_color": "#ffffff",
+  "speaker": "A",
+  "ocr_hotwords_rolling": "米軍キューバ攻撃 想定 wl BS ARADO 要人 拘束 ant 治安機関 攻撃目標 小川先生",
+  "corrects": [],
+  "needs_review": false,
+  "avg_logprob": -0.2578,
+  "no_speech_prob": 0.0721,
+  "compression_ratio": 1.4717
+}
