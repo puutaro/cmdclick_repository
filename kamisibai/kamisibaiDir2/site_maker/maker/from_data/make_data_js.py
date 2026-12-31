@@ -6,12 +6,13 @@ from collections import defaultdict
 
 class Segment:
     """Whisperのセグメントの代わりとなるデータ保持用クラス"""
-    def __init__(self, start, end, text, bg_color="#ffffff", speaker="UNK"):
+    def __init__(self, start, end, text, bg_color="#ffffff", speaker="UNK", before_similarity=None):
         self.start = start
         self.end = end
         self.text = text
         self.bg_color = bg_color
         self.speaker = speaker
+        self.before_similarity = before_similarity
 
 def _load_valid_speakers(out_dir):
     """config.json から speakers 一覧を取得する（なければ空集合）"""
@@ -34,6 +35,13 @@ def _normalize_speaker(raw_speaker, valid_speakers):
     if valid_speakers and speaker not in valid_speakers and speaker != "UNK":
         return "UNK"
     return speaker
+
+def _normalize_before_similarity(raw_value):
+    if isinstance(raw_value, bool) or raw_value is None:
+        return None
+    if isinstance(raw_value, (int, float)):
+        return float(raw_value)
+    return None
 
 def _make_pages_data(output_folder, p_size):
     scenes_root = os.path.join(output_folder, "scenes")
@@ -93,8 +101,16 @@ def _make_pages_data(output_folder, p_size):
             end = card_config.get("end", 0.0)
             card_bg_color = card_config.get("background_color", "#ffffff")
             speaker = str(card_config.get("speaker") or "UNK").strip() or "UNK"
+            before_similarity = _normalize_before_similarity(card_config.get("before_similarity"))
 
-            s = Segment(start, end, text, bg_color=card_bg_color, speaker=speaker)
+            s = Segment(
+                start,
+                end,
+                text,
+                bg_color=card_bg_color,
+                speaker=speaker,
+                before_similarity=before_similarity,
+            )
             scene_processed_data.append((
                 int(card_id_str),
                 s,
@@ -103,6 +119,7 @@ def _make_pages_data(output_folder, p_size):
                 config_bg_color,
                 scene_bg_color,
                 speaker,
+                before_similarity,
             ))
 
         for i in range(0, len(scene_processed_data), p_size):
@@ -133,6 +150,11 @@ def make_data_js(out_dir, output_folder, page_size, js_dir):
         for card_entry in chunk:
             i, s, full_fn, scene_title, bg_color, scene_bg_color = card_entry[:6]
             raw_speaker = card_entry[6] if len(card_entry) > 6 else getattr(s, "speaker", "UNK")
+            before_similarity = (
+                card_entry[7]
+                if len(card_entry) > 7
+                else _normalize_before_similarity(getattr(s, "before_similarity", None))
+            )
             speaker = _normalize_speaker(raw_speaker, valid_speakers)
 
             parts = Path(str(full_fn).lstrip("/")).parts
@@ -149,6 +171,7 @@ def make_data_js(out_dir, output_folder, page_size, js_dir):
                 "startTime": _fmt_mmss(s.start),
                 "endTime": _fmt_mmss(s.end),
                 "speaker": speaker,
+                "before_similarity": before_similarity,
                 "text": s.text.strip(),
             })
 

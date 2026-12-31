@@ -20,7 +20,7 @@ scriptFileName=less_cardConfigJsons.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-target_dir=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/なぜ日本が30年停滞したのか？真の原因は「過剰な規制」だった【経済学者・蔵研也】60min/scenes/scene_01
+target_dir=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20261231/【緊急収録】米軍がキューバ攻撃、トランプの本当の狙いは…元陸将「第2弾あると思います」小川清史_60min/scenes/scene_01
 ### CMD_VARIABLE_SECTION_END
 
 

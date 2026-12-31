@@ -110,6 +110,44 @@ def build_preprocessed_wav(video_path, wav_path):
     subprocess.run(cmd, check=True)
 
 
+def compute_dhash_bits(gray_frame):
+    """9x8 グレースケールから 64-bit dHash の uint8 配列を返す"""
+    resized = cv2.resize(gray_frame, (9, 8), interpolation=cv2.INTER_AREA)
+    diff = resized[:, 1:] > resized[:, :-1]
+    return diff.astype(np.uint8).flatten()
+
+
+def compute_hsv_hist(bgr_frame):
+    """正規化済み HSV ヒストグラムを返す"""
+    hsv = cv2.cvtColor(bgr_frame, cv2.COLOR_BGR2HSV)
+    hist = cv2.calcHist([hsv], [0, 1], None, [16, 16], [0, 180, 0, 256])
+    cv2.normalize(hist, hist, alpha=0.0, beta=1.0, norm_type=cv2.NORM_MINMAX)
+    return hist.astype(np.float32)
+
+
+def compute_frame_signature(bgr_frame):
+    """画像比較用の特徴量（dHash + HSVヒストグラム）を返す"""
+    if bgr_frame is None or bgr_frame.size == 0:
+        return None
+    gray = cv2.cvtColor(bgr_frame, cv2.COLOR_BGR2GRAY)
+    return {
+        "dhash": compute_dhash_bits(gray),
+        "hist": compute_hsv_hist(bgr_frame),
+    }
+
+
+def compute_before_similarity(curr_sig, prev_sig):
+    """直前画像との類似度（0.0〜1.0）を返す。比較不能時は None"""
+    if curr_sig is None or prev_sig is None:
+        return None
+
+    hash_sim = 1.0 - float(np.mean(curr_sig["dhash"] != prev_sig["dhash"]))
+    hist_corr = float(cv2.compareHist(curr_sig["hist"], prev_sig["hist"], cv2.HISTCMP_CORREL))
+    hist_sim = max(0.0, min(1.0, (hist_corr + 1.0) * 0.5))
+    score = 0.7 * hash_sim + 0.3 * hist_sim
+    return round(max(0.0, min(1.0, score)), 4)
+
+
 def extract_ocr_terms(frame, lang="jpn+eng"):
     """フレームから 2文字以上の漢字・カタカナ・英数字トークンを重複除去して抽出する"""
     if pytesseract is None:
@@ -704,6 +742,7 @@ def extract_cards(
     saved_count = 0
     review_count = 0
     prev_ocr_terms = []
+    prev_frame_sig = None
 
     for i, s in enumerate(all_segments):
         update_timer(start_total)
@@ -717,6 +756,11 @@ def extract_cards(
             # 1. 画像保存 (image.webp)
             img_path = os.path.join(card_dir, "image.webp")
             cv2.imwrite(img_path, frame, [int(cv2.IMWRITE_WEBP_QUALITY), 50])
+
+            # 1.5 直前カード画像との類似度算出
+            curr_sig = compute_frame_signature(frame)
+            before_similarity = compute_before_similarity(curr_sig, prev_frame_sig)
+            prev_frame_sig = curr_sig
 
             # 2. OCR語彙抽出 & ローリング照合用文字列更新 (最大50文字・新語優先)
             curr_ocr_terms = extract_ocr_terms(frame)
@@ -747,6 +791,7 @@ def extract_cards(
                 "time_str": f"{format_timestamp(s.start)} - {format_timestamp(s.end)}",
                 "background_color": "#ffffff",
                 "speaker": speaker_labels[i] if i < len(speaker_labels) else "UNK",
+                "before_similarity": before_similarity,
                 "ocr_hotwords_rolling": rolling_hotwords,
                 "corrects": corrects,
                 "needs_review": needs_review,
