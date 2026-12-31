@@ -893,13 +893,30 @@
  
         const SpeakerFilterApp = (() => {
             const OTHER_KEY = '__OTHER__';
+            const TARGETS = [
+                {
+                    key: 'main',
+                    wrapSelector: '#main-footer .speaker-filter-wrap',
+                    panelId: 'speaker-filter-panel',
+                    listId: 'speaker-filter-list',
+                    btnId: 'speaker-filter-btn',
+                },
+                {
+                    key: 'search',
+                    wrapSelector: '#search-dialog .speaker-filter-wrap',
+                    panelId: 'search-speaker-filter-panel',
+                    listId: 'search-speaker-filter-list',
+                    btnId: 'search-speaker-filter-btn',
+                },
+            ];
+
             let totalCards = 0;
             let speakerCounts = new Map();
             let otherTotalCount = 0;
             let majorSpeakers = [];
             let otherSpeakers = new Set();
             let selectedKeys = new Set();
-            let panelOpen = false;
+            let activeTargetKey = null;
             let initialized = false;
 
             const getCardSpeaker = (card) => {
@@ -964,10 +981,8 @@
                 }
             };
 
-            const renderList = () => {
-                const listEl = document.getElementById('speaker-filter-list');
+            const renderListTo = (listEl) => {
                 if (!listEl) return;
-
                 const items = majorSpeakers.map(sp => ({
                     key: sp,
                     name: sp,
@@ -994,8 +1009,12 @@
                 }).join('');
             };
 
-            const syncButton = () => {
-                const btn = document.getElementById('speaker-filter-btn');
+            const syncTargetUi = (t) => {
+                const isOpen = activeTargetKey === t.key;
+                const panel = document.getElementById(t.panelId);
+                if (panel) panel.classList.toggle('open', isOpen);
+
+                const btn = document.getElementById(t.btnId);
                 if (!btn) return;
                 const totalKeys = majorSpeakers.length + (otherSpeakers.size > 0 ? 1 : 0);
                 if (totalKeys > 0 && selectedKeys.size === totalKeys) {
@@ -1005,14 +1024,25 @@
                 } else {
                     btn.textContent = selectedKeys.size + '人';
                 }
-                btn.setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
-                btn.style.borderColor = panelOpen ? '#0084ff' : '#ddd';
-                btn.style.background = panelOpen ? '#e7f3ff' : '#fff';
+                btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                btn.style.borderColor = isOpen ? '#0084ff' : '#ddd';
+                btn.style.background = isOpen ? '#e7f3ff' : '#fff';
+            };
+
+            const syncAllTargets = () => {
+                for (const t of TARGETS) {
+                    renderListTo(document.getElementById(t.listId));
+                    syncTargetUi(t);
+                }
             };
 
             const applyFilter = () => {
                 const targetPage = Math.max(1, Number(PageApp.currentPage) || 1);
                 PageApp.renderPage(targetPage, { updateUrl: true, push: false, scrollTop: false });
+
+                if (typeof SearchApp !== 'undefined' && SearchApp.isActive() && SearchApp.currentQuery) {
+                    SearchApp.renderSearch(SearchApp.currentQuery, 1);
+                }
             };
 
             return {
@@ -1020,49 +1050,46 @@
                     if (initialized) return;
                     initialized = true;
                     buildGroups();
-                    renderList();
-                    syncButton();
+                    syncAllTargets();
 
                     document.addEventListener('mousedown', (e) => {
-                        if (!panelOpen) return;
-                        const wrap = document.querySelector('.speaker-filter-wrap');
-                        if (wrap && !wrap.contains(e.target)) {
+                        if (!activeTargetKey) return;
+                        const clickedInside = TARGETS.some(t => {
+                            const wrap = document.querySelector(t.wrapSelector);
+                            return wrap && wrap.contains(e.target);
+                        });
+                        if (!clickedInside) {
                             this.closePanel();
                         }
                     });
                 },
-                togglePanel: function() {
-                    panelOpen = !panelOpen;
-                    const panel = document.getElementById('speaker-filter-panel');
-                    if (panel) panel.classList.toggle('open', panelOpen);
-                    syncButton();
+                syncTargets: function() {
+                    if (!initialized) return;
+                    syncAllTargets();
+                },
+                togglePanel: function(targetKey = 'main') {
+                    activeTargetKey = (activeTargetKey === targetKey) ? null : targetKey;
+                    TARGETS.forEach(syncTargetUi);
                 },
                 closePanel: function() {
-                    panelOpen = false;
-                    const panel = document.getElementById('speaker-filter-panel');
-                    if (panel) panel.classList.remove('open');
-                    syncButton();
+                    activeTargetKey = null;
+                    TARGETS.forEach(syncTargetUi);
                 },
                 onCheckChange: function(key, checked) {
-                    if (checked) {
-                        selectedKeys.add(key);
-                    } else {
-                        selectedKeys.delete(key);
-                    }
-                    syncButton();
+                    if (checked) selectedKeys.add(key);
+                    else selectedKeys.delete(key);
+                    TARGETS.forEach(syncTargetUi);
                     applyFilter();
                 },
                 selectAll: function() {
                     selectedKeys = new Set(majorSpeakers);
                     if (otherSpeakers.size > 0) selectedKeys.add(OTHER_KEY);
-                    renderList();
-                    syncButton();
+                    syncAllTargets();
                     applyFilter();
                 },
                 clearAll: function() {
                     selectedKeys.clear();
-                    renderList();
-                    syncButton();
+                    syncAllTargets();
                     applyFilter();
                 },
                 filterCards: function(cards) {
@@ -1075,8 +1102,8 @@
                         return selectedKeys.has(getSpeakerBucket(sp));
                     });
                 },
-        };
-    })();
+            };
+        })();
     const ExtraToolbarApp = createVisibilityToggleApp(
         'storyboard_text_toolbar_open_' + SUGGEST_STORAGE_KEY,
         {
@@ -1091,7 +1118,7 @@
             openText: '非表示',
             closeText: '表示',
             onBeforeChange: (nextOpen) => {
-                if (nextOpen && typeof SpeakerFilterApp !== 'undefined') {
+                if (!nextOpen && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
                     SpeakerFilterApp.closePanel();
                 }
             },

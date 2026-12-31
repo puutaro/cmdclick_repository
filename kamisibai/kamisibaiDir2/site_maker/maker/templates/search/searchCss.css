@@ -110,7 +110,8 @@ body.search-results-mode #overlay-box {
     display: flex;
 }
 .search-img-size-btn,
-.search-text-size-btn {
+.search-text-size-btn,
+.search-speaker-filter-btn {
     height: 44px;
     padding: 0 12px;
     border-width: 2px;
@@ -196,6 +197,10 @@ body.search-results-mode #overlay-box {
 #search-footer-internal > * {
     pointer-events: auto;
 }
+#search-footer-internal .speaker-filter-panel {
+    z-index: 9500;
+    max-height: 220px;
+}
 #search-footer-internal .img-size-btn {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.24);
 }
@@ -217,7 +222,7 @@ body.search-results-mode #overlay-box {
     display: flex;
 }
 #search-dialog.extra-toolbar-open #search-results-container {
-    padding-bottom: 180px;
+    padding-bottom: 210px;
 }
 
 .search-footer-summary {

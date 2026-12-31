@@ -24,6 +24,11 @@ const SearchExtraToolbarApp = createVisibilityToggleApp(
         openText: '非表示',
         closeText: '表示',
         lockScrollMs: 0,
+        onBeforeChange: (nextOpen) => {
+            if (!nextOpen && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
+                SpeakerFilterApp.closePanel();
+            }
+        },
     }
 );
 const SearchApp = (() => {
@@ -94,6 +99,9 @@ const SearchApp = (() => {
                 } else {
                     SearchExtraToolbarApp.sync();
                 }
+                if (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.syncTargets === 'function') {
+                    SpeakerFilterApp.syncTargets();
+                }
             }
             return overlayBox;
         },
@@ -153,6 +161,9 @@ const SearchApp = (() => {
         },
 
         exitSearchMode: function() {
+            if (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
+                SpeakerFilterApp.closePanel();
+            }
             document.body.classList.remove('typing-mode', 'search-results-mode');
             this.clearResults();
 
