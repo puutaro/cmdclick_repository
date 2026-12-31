@@ -20,8 +20,8 @@ scriptFileName=download_yt.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-URL=https://www.youtube.com/watch?v=zQeX8AOWiac
-OUTPUT_DIR=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper_exp/test2
+URL=https://www.youtube.com/watch?v=FlKB--MGUtc
+OUTPUT_DIR=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src
 ON_LIMIT=OFF
 MAX_TIME=05:00
 ### CMD_VARIABLE_SECTION_END

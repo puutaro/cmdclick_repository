@@ -8,8 +8,7 @@ import time
 import shutil
 import subprocess
 import tempfile
-from collections import defaultdict
-from difflib import SequenceMatcher
+from collections import defaultdict, Counter
 import numpy as np
 from faster_whisper import WhisperModel
 
@@ -154,57 +153,6 @@ def update_rolling_hotwords(prev_terms, curr_terms, max_chars=50):
     return " ".join(selected), selected
 
 
-def is_similar_term(src_token, ocr_term):
-    """OCR語彙とASRトークンが誤変換候補として十分近いか判定する"""
-    if src_token == ocr_term:
-        return False
-
-    # 1文字違いの漢字2〜4文字（例: 高橋 -> 高市）
-    if len(src_token) == len(ocr_term) and 2 <= len(src_token) <= 4:
-        diff_count = 0
-        for c1, c2 in zip(src_token, ocr_term):
-            if c1 != c2:
-                diff_count += 1
-        if diff_count == 1:
-            return True
-
-    # 複合語・英字混じりの部分一致/類似（例: 日本版同時 -> 日本版DOGE）
-    if len(src_token) >= 4 and len(ocr_term) >= 4:
-        ratio = SequenceMatcher(None, src_token, ocr_term).ratio()
-        if ratio >= 0.55 and src_token[:2] == ocr_term[:2]:
-            return True
-
-    return False
-
-
-def apply_ocr_correction(text, ocr_terms):
-    """OCR語彙リストを用いて text 内の類似誤変換トークンを後段補正する"""
-    if not text or not ocr_terms:
-        return text, False
-
-    corrected_text = text
-    changed = False
-
-    matches = list(TOKEN_PATTERN.finditer(text))
-    for m in reversed(matches):
-        token = m.group(0)
-        if token in ocr_terms:
-            continue
-
-        replacement = None
-        for term in ocr_terms:
-            if is_similar_term(token, term):
-                replacement = term
-                break
-
-        if replacement is not None:
-            start, end = m.span()
-            corrected_text = corrected_text[:start] + replacement + corrected_text[end:]
-            changed = True
-
-    return corrected_text, changed
-
-
 def get_reading(token):
     """トークンの読み（カタカナ）を取得する。ライブラリがない場合は空文字を返す"""
     if SUDACHI_TOKENIZER is not None:
@@ -241,9 +189,9 @@ def is_low_confidence_segment(segment):
 
 
 def collect_homophone_conflicts(segments):
-    """動画全体から「同一読みで表記が2種類以上の同音異語グループ（同数除外なし）」を集める"""
-    reading_to_terms = defaultdict(set)
-    term_counts = defaultdict(int)
+    """動画全体から同音異語グループ（2表記以上・同数除外なし）と各グループの最多表記を集める"""
+    reading_to_counts = defaultdict(Counter)
+    term_counts = Counter()
 
     for seg in segments:
         text = seg.text.strip()
@@ -251,20 +199,23 @@ def collect_homophone_conflicts(segments):
             term_counts[token] += 1
             reading = get_reading(token)
             if reading:
-                reading_to_terms[reading].add(token)
+                reading_to_counts[reading][token] += 1
 
     conflict_candidates = {}
 
-    for reading, terms in reading_to_terms.items():
-        unique_terms = sorted(terms)
-        if len(unique_terms) < 2:
+    for reading, counts in reading_to_counts.items():
+        if len(counts) < 2:
             continue
+
+        mass_word = max(counts.items(), key=lambda kv: kv[1])[0]
+        unique_terms = sorted(counts.keys())
 
         for term in unique_terms:
             others = [t for t in unique_terms if t != term]
             conflict_candidates[term] = {
                 "reading": reading,
                 "candidates": others,
+                "mass_word": mass_word if mass_word != term else None,
                 "count": term_counts[term],
                 "reason": "homophone_group",
             }
@@ -272,36 +223,86 @@ def collect_homophone_conflicts(segments):
     return conflict_candidates, term_counts
 
 
-def mark_review_terms(text, conflict_map, term_counts, is_suspicious_audio):
-    """積集合（同音異語グループ かつ 音響が怪しい区間）を【⚠️~】で囲む"""
-    if not text or not conflict_map or not is_suspicious_audio:
-        return text, []
+def _build_ocr_reading_map(ocr_terms):
+    """OCR語彙リストから 読み -> [表記...] のマップを作る"""
+    reading_map = defaultdict(list)
+    seen = set()
+    for term in ocr_terms:
+        if term in seen:
+            continue
+        seen.add(term)
+        reading = get_reading(term)
+        if reading and term not in reading_map[reading]:
+            reading_map[reading].append(term)
+    return reading_map
 
+
+def mark_review_terms(text, conflict_map, term_counts, is_suspicious_audio, ocr_terms):
+    """音響が怪しい区間で同音異語・OCR競合を非置換で【⚠️語[OCR][mass]】化する"""
+    if not text or not is_suspicious_audio:
+        return text, [], []
+
+    ocr_reading_map = _build_ocr_reading_map(ocr_terms)
     marked_text = text
     review_items = []
+    corrects = []
     matches = list(TOKEN_PATTERN.finditer(text))
 
     for m in reversed(matches):
         token = m.group(0)
-        if token not in conflict_map:
+        reading = get_reading(token)
+
+        info = conflict_map.get(token)
+        ocr_candidates = []
+        if reading and reading in ocr_reading_map:
+            ocr_candidates = [t for t in ocr_reading_map[reading] if t != token]
+
+        mass_word = info["mass_word"] if info else None
+        ocr_word = ocr_candidates[0] if ocr_candidates else None
+
+        if info is None and not ocr_candidates:
             continue
 
-        info = conflict_map[token]
+        suffix = ""
+        if ocr_word:
+            suffix += f"[{ocr_word}]"
+        if mass_word and mass_word != ocr_word:
+            suffix += f"[{mass_word}]"
+
         start, end = m.span()
-        wrapped = f"【⚠️{token}】"
+        wrapped = f"【⚠️{token}{suffix}】"
         marked_text = marked_text[:start] + wrapped + marked_text[end:]
+
+        reasons = []
+        if info is not None:
+            reasons.append(info["reason"])
+        if ocr_candidates:
+            reasons.append("ocr_homophone_conflict")
+        reasons.append("low_audio_conf")
+
         review_items.append(
             {
                 "term": token,
-                "reading": info["reading"],
-                "candidates": info["candidates"],
+                "reading": reading or (info["reading"] if info else ""),
+                "candidates": info["candidates"] if info else [],
+                "ocr_candidates": ocr_candidates,
+                "mass_word": mass_word,
                 "count": term_counts.get(token, 0),
-                "reason": f"{info['reason']}+low_audio_conf",
+                "reason": "+".join(reasons),
+            }
+        )
+
+        corrects.append(
+            {
+                "suspicious_word": token,
+                "ocr_word": ocr_word,
+                "mass_word": mass_word,
             }
         )
 
     review_items.reverse()
-    return marked_text, review_items
+    corrects.reverse()
+    return marked_text, review_items, corrects
 
 
 def _load_wav_mono_16k(wav_path):
@@ -344,7 +345,6 @@ def _fallback_acoustic_embedding(audio_slice, sample_rate=16000):
         seg = audio_slice[start : start + 512] * window
         spec = np.abs(np.fft.rfft(seg)) + 1e-8
         log_spec = np.log(spec)
-        # 32ビンへ圧縮
         bins = np.array_split(log_spec, 32)
         feat = np.array([float(np.mean(b)) for b in bins], dtype=np.float32)
         frames.append(feat)
@@ -425,7 +425,6 @@ def _cluster_embeddings_hierarchical(embeddings, num_speakers=0, threshold=DEFAU
             labels[idx] = int(cid) - 1
         return labels
 
-    # scipy未導入時の簡易凝集型クラスタリング
     clusters = [[i] for i in valid_indices]
     centroids = [mat[k].copy() for k in range(len(valid_indices))]
 
@@ -495,7 +494,6 @@ def diarize_segments(
         embeddings, num_speakers=num_speakers, threshold=threshold
     )
 
-    # 出現順に A, B, C... へマッピング
     cluster_to_symbol = {}
     speakers = []
     assigned = ["UNK"] * len(segments)
@@ -509,7 +507,6 @@ def diarize_segments(
             speakers.append(symbol)
         assigned[i] = cluster_to_symbol[cid]
 
-    # 短発話などで UNK になった区間は前後一致があれば補完
     for i, label in enumerate(assigned):
         if label != "UNK":
             continue
@@ -592,7 +589,7 @@ def extract_cards(
         "vad_filter": vad_filter,
         "total_segments": len(all_segments),
         "conflict_term_count": len(conflict_map),
-        "conflict_rule": "homophone_group_2plus_variants_low_audio_conf",
+        "conflict_rule": "homophone_group_2plus_variants_and_ocr_conflict_low_audio_conf",
         "speakers": speakers_list,
         "speaker_diarization": {
             "enabled": enable_diarization,
@@ -604,7 +601,6 @@ def extract_cards(
     with open(os.path.join(output_folder, "config.json"), "w", encoding="utf-8") as f:
         json.dump(project_info, f, ensure_ascii=False, indent=2)
 
-    # シーンフォルダ (デフォルトで scene_01 を作成)
     scene_dir = os.path.join(scenes_root, scene_dir_name)
     os.makedirs(scene_dir, exist_ok=True)
 
@@ -618,11 +614,10 @@ def extract_cards(
     with open(os.path.join(scene_dir, "scene_config.json"), "w", encoding="utf-8") as f:
         json.dump(scene_config, f, ensure_ascii=False, indent=2)
 
-    print("[3/3] カードデータ抽出・後段補正・要確認マーク付与中...")
+    print("[3/3] カードデータ抽出・要確認マーク付与中...")
     cap = cv2.VideoCapture(video_path)
     total_seg = len(all_segments)
     saved_count = 0
-    corrected_count = 0
     review_count = 0
     prev_ocr_terms = []
 
@@ -646,16 +641,11 @@ def extract_cards(
             )
             prev_ocr_terms = rolling_terms
 
-            # 3. 後段補正を適用
+            # 3. 音響が怪しい区間で同音異語・OCR競合を非置換で【⚠️~】化
             raw_text = s.text.strip()
-            corrected_text, was_corrected = apply_ocr_correction(raw_text, rolling_terms)
-            if was_corrected:
-                corrected_count += 1
-
-            # 4. 積集合（同音異語グループ かつ 音響が怪しい区間）に【⚠️~】を付与
             is_suspicious_audio = is_low_confidence_segment(s)
-            final_text, review_items = mark_review_terms(
-                corrected_text, conflict_map, term_counts, is_suspicious_audio
+            final_text, review_items, corrects = mark_review_terms(
+                raw_text, conflict_map, term_counts, is_suspicious_audio, rolling_terms
             )
             needs_review = len(review_items) > 0
             if needs_review:
@@ -665,7 +655,7 @@ def extract_cards(
             with open(text_path, "w", encoding="utf-8") as f_txt:
                 f_txt.write(final_text)
 
-            # 5. カード設定保存 (card_config.json)
+            # 4. カード設定保存 (card_config.json)
             card_config_path = os.path.join(card_dir, "card_config.json")
             card_config_data = {
                 "id": card_id,
@@ -675,15 +665,14 @@ def extract_cards(
                 "background_color": "#ffffff",
                 "speaker": speaker_labels[i] if i < len(speaker_labels) else "UNK",
                 "ocr_hotwords_rolling": rolling_hotwords,
-                "corrected": was_corrected,
+                "corrects": corrects,
                 "needs_review": needs_review,
                 "avg_logprob": round(getattr(s, "avg_logprob", 0.0), 4),
                 "no_speech_prob": round(getattr(s, "no_speech_prob", 0.0), 4),
                 "compression_ratio": round(getattr(s, "compression_ratio", 0.0), 4),
             }
-            if was_corrected or needs_review:
-                card_config_data["raw_text"] = raw_text
             if needs_review:
+                card_config_data["raw_text"] = raw_text
                 card_config_data["review_terms"] = review_items
 
             with open(card_config_path, "w", encoding="utf-8") as f_config:
@@ -692,16 +681,15 @@ def extract_cards(
             saved_count += 1
 
         sys.stdout.write(
-            f"\r      抽出進捗: {i+1:4} / {total_seg} 件 "
-            f"(補正: {corrected_count} 件 / 要確認: {review_count} 件)"
+            f"\r      抽出進捗: {i+1:4} / {total_seg} 件 (要確認: {review_count} 件)"
         )
         sys.stdout.flush()
 
     cap.release()
     print(
         f"\n\n[+] 処理終了！ 出力先: {output_folder} "
-        f"(保存カード数: {saved_count}, 補正件数: {corrected_count}, "
-        f"要確認件数: {review_count}, 話者: {','.join(speakers_list) or 'none'})"
+        f"(保存カード数: {saved_count}, 要確認件数: {review_count}, "
+        f"話者: {','.join(speakers_list) or 'none'})"
     )
 
 

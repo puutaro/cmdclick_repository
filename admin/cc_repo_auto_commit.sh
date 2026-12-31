@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="index.html add filter by speaker page reset bug fix"
+commit_tag="susption word add mass owrd and ocr word"
 ### CMD_VARIABLE_SECTION_END
 
 
