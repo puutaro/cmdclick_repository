@@ -1,7 +1,31 @@
 
 let searchImgScaleInitialized = false;
 let searchTextSizeInitialized = false;
+let searchExtraToolbarInitialized = false;
 
+
+const SUGGEST_STORAGE_KEY = (() => {
+    const p = window.location.pathname;
+    const base = p.substring(0, p.lastIndexOf('/'));
+    return 'search_history_' + (base || 'root');
+})();
+
+const SearchExtraToolbarApp = createVisibilityToggleApp(
+    'storyboard_search_text_toolbar_open_' + SUGGEST_STORAGE_KEY,
+    {
+        defaultOpen: false,
+        persist: true,
+        targetSelector: '#search-dialog',
+        toggleClass: 'extra-toolbar-open',
+        buttonSelector: '#search-extra-toolbar-toggle-btn',
+        labelSelector: '#search-extra-toolbar-toggle-label',
+        openIcon: '🔽',
+        closeIcon: '🔼',
+        openText: '非表示',
+        closeText: '表示',
+        lockScrollMs: 0,
+    }
+);
 const SearchApp = (() => {
     let pendingNav = null;
     const saveSuggestHistory = (query) => {
@@ -61,6 +85,14 @@ const SearchApp = (() => {
                     searchTextSizeInitialized = true;
                 } else {
                     SearchTextSizeApp.apply(SearchTextSizeApp.key);
+                }
+            }
+            if (overlayBox.querySelector('#search-dialog')) {
+                if (!searchExtraToolbarInitialized) {
+                    SearchExtraToolbarApp.init();
+                    searchExtraToolbarInitialized = true;
+                } else {
+                    SearchExtraToolbarApp.sync();
                 }
             }
             return overlayBox;

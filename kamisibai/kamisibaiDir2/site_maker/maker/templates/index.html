@@ -483,12 +483,6 @@
             return '';
         };
 
-        const SUGGEST_STORAGE_KEY = (() => {
-            const p = window.location.pathname;
-            const base = p.substring(0, p.lastIndexOf('/'));
-            return 'search_history_' + (base || 'root');
-        })();
-
         const escapeHtml = (str) => String(str ?? '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
