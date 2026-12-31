@@ -266,7 +266,7 @@
             bottom: calc(100% + 10px);
             left: 50%;
             transform: translateX(-50%);
-            min-width: 170px;
+            min-width: 196px;
             max-height: 280px;
             background: #fff;
             border: 2px solid #ddd;
@@ -288,7 +288,8 @@
             gap: 4px;
         }
         .speaker-option {
-            display: flex;
+            display: grid;
+            grid-template-columns: 16px minmax(36px, auto) 1fr;
             align-items: center;
             gap: 8px;
             padding: 6px 8px;
@@ -308,6 +309,16 @@
             height: 16px;
             accent-color: #0084ff;
             cursor: pointer;
+        }
+        .speaker-name {
+            min-width: 0;
+        }
+        .speaker-pct {
+            text-align: right;
+            font-family: monospace;
+            font-variant-numeric: tabular-nums;
+            color: #555;
+            padding-left: 8px;
         }
         .speaker-filter-footer {
             display: flex;
@@ -929,6 +940,9 @@
         })();
         const SpeakerFilterApp = (() => {
             const OTHER_KEY = '__OTHER__';
+            let totalCards = 0;
+            let speakerCounts = new Map();
+            let otherTotalCount = 0;
             let majorSpeakers = [];
             let otherSpeakers = new Set();
             let selectedKeys = new Set();
@@ -944,14 +958,19 @@
                 return otherSpeakers.has(speaker) ? OTHER_KEY : speaker;
             };
 
+            const formatPct = (count) => {
+                if (!totalCards || count <= 0) return '0.0%';
+                return ((count / totalCards) * 100).toFixed(1) + '%';
+            };
+
             const buildGroups = () => {
                 const allCards = (typeof allData !== 'undefined') ? flattenAllData(allData) : [];
-                const total = allCards.length;
-                const counts = new Map();
+                totalCards = allCards.length;
+                speakerCounts = new Map();
 
                 for (const card of allCards) {
                     const sp = getCardSpeaker(card);
-                    counts.set(sp, (counts.get(sp) || 0) + 1);
+                    speakerCounts.set(sp, (speakerCounts.get(sp) || 0) + 1);
                 }
 
                 const cfgSpeakers = (typeof configData !== 'undefined' && Array.isArray(configData.speakers))
@@ -961,11 +980,11 @@
                 const seen = new Set();
                 for (const sp of cfgSpeakers) {
                     const key = String(sp || '').trim();
-                    if (!key || seen.has(key) || !counts.has(key)) continue;
+                    if (!key || seen.has(key) || !speakerCounts.has(key)) continue;
                     seen.add(key);
                     ordered.push(key);
                 }
-                for (const sp of Array.from(counts.keys()).sort()) {
+                for (const sp of Array.from(speakerCounts.keys()).sort()) {
                     if (seen.has(sp)) continue;
                     seen.add(sp);
                     ordered.push(sp);
@@ -973,12 +992,14 @@
 
                 majorSpeakers = [];
                 otherSpeakers = new Set();
-                const threshold = total * 0.05;
+                otherTotalCount = 0;
+                const threshold = totalCards * 0.05;
 
                 for (const sp of ordered) {
-                    const count = counts.get(sp) || 0;
+                    const count = speakerCounts.get(sp) || 0;
                     if (count <= threshold) {
                         otherSpeakers.add(sp);
+                        otherTotalCount += count;
                     } else {
                         majorSpeakers.push(sp);
                     }
@@ -994,9 +1015,17 @@
                 const listEl = document.getElementById('speaker-filter-list');
                 if (!listEl) return;
 
-                const items = majorSpeakers.map(sp => ({ key: sp, label: sp }));
+                const items = majorSpeakers.map(sp => ({
+                    key: sp,
+                    name: sp,
+                    pct: formatPct(speakerCounts.get(sp) || 0),
+                }));
                 if (otherSpeakers.size > 0) {
-                    items.push({ key: OTHER_KEY, label: 'その他' });
+                    items.push({
+                        key: OTHER_KEY,
+                        name: '他',
+                        pct: formatPct(otherTotalCount),
+                    });
                 }
 
                 listEl.innerHTML = items.map(item => {
@@ -1005,7 +1034,8 @@
                         '<label class="speaker-option">' +
                             '<input type="checkbox" value="' + escapeHtml(item.key) + '"' + checked +
                             ' onchange="SpeakerFilterApp.onCheckChange(this.value, this.checked)">' +
-                            '<span>' + escapeHtml(item.label) + '</span>' +
+                            '<span class="speaker-name">' + escapeHtml(item.name) + '</span>' +
+                            '<span class="speaker-pct">' + escapeHtml(item.pct) + '</span>' +
                         '</label>'
                     );
                 }).join('');
