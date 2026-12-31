@@ -58,7 +58,7 @@ except Exception:
 
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9\u4e00-\u9fff\u30a0-\u30ff]{2,}")
 
-# 音響的に怪しいとみなす閾値（維持）
+# 診断用メタデータとして残す閾値定数
 LOW_LOGPROB_THRESHOLD = -0.6
 HIGH_NO_SPEECH_THRESHOLD = 0.3
 HIGH_COMPRESSION_THRESHOLD = 2.2
@@ -174,7 +174,7 @@ def get_reading(token):
 
 
 def is_low_confidence_segment(segment):
-    """Whisperセグメントの音響・信頼度指標から怪しい区間か判定する"""
+    """Whisperセグメントの音響・信頼度指標から怪しい区間か判定する（参考用）"""
     avg_logprob = getattr(segment, "avg_logprob", 0.0)
     no_speech_prob = getattr(segment, "no_speech_prob", 0.0)
     compression_ratio = getattr(segment, "compression_ratio", 0.0)
@@ -237,9 +237,9 @@ def _build_ocr_reading_map(ocr_terms):
     return reading_map
 
 
-def mark_review_terms(text, conflict_map, term_counts, is_suspicious_audio, ocr_terms):
-    """音響が怪しい区間で同音異語・OCR競合を非置換で【⚠️語[OCR][mass]】化する"""
-    if not text or not is_suspicious_audio:
+def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
+    """セグメント信頼度によらず、同音異語・OCR競合を非置換で【⚠️語[OCR][mass]】化する"""
+    if not text:
         return text, [], []
 
     ocr_reading_map = _build_ocr_reading_map(ocr_terms)
@@ -278,7 +278,6 @@ def mark_review_terms(text, conflict_map, term_counts, is_suspicious_audio, ocr_
             reasons.append(info["reason"])
         if ocr_candidates:
             reasons.append("ocr_homophone_conflict")
-        reasons.append("low_audio_conf")
 
         review_items.append(
             {
@@ -589,7 +588,7 @@ def extract_cards(
         "vad_filter": vad_filter,
         "total_segments": len(all_segments),
         "conflict_term_count": len(conflict_map),
-        "conflict_rule": "homophone_group_2plus_variants_and_ocr_conflict_low_audio_conf",
+        "conflict_rule": "homophone_group_2plus_variants_and_ocr_conflict_all_segments",
         "speakers": speakers_list,
         "speaker_diarization": {
             "enabled": enable_diarization,
@@ -614,7 +613,7 @@ def extract_cards(
     with open(os.path.join(scene_dir, "scene_config.json"), "w", encoding="utf-8") as f:
         json.dump(scene_config, f, ensure_ascii=False, indent=2)
 
-    print("[3/3] カードデータ抽出・要確認マーク付与中...")
+    print("[3/3] カードデータ抽出・同音異語マーク付与中...")
     cap = cv2.VideoCapture(video_path)
     total_seg = len(all_segments)
     saved_count = 0
@@ -641,11 +640,10 @@ def extract_cards(
             )
             prev_ocr_terms = rolling_terms
 
-            # 3. 音響が怪しい区間で同音異語・OCR競合を非置換で【⚠️~】化
+            # 3. 信頼度によらず同音異語・OCR競合を非置換で【⚠️~】化
             raw_text = s.text.strip()
-            is_suspicious_audio = is_low_confidence_segment(s)
             final_text, review_items, corrects = mark_review_terms(
-                raw_text, conflict_map, term_counts, is_suspicious_audio, rolling_terms
+                raw_text, conflict_map, term_counts, rolling_terms
             )
             needs_review = len(review_items) > 0
             if needs_review:

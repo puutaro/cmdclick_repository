@@ -1,0 +1,761 @@
+import os
+import re
+import cv2
+import argparse
+import sys
+import json
+import time
+import shutil
+import subprocess
+import tempfile
+from collections import defaultdict, Counter
+import numpy as np
+from faster_whisper import WhisperModel
+
+try:
+    import pytesseract
+except ImportError:
+    pytesseract = None
+
+# 読み取得用（どちらか入っていれば自動使用）
+try:
+    from sudachipy import dictionary as sudachi_dictionary
+    from sudachipy import tokenizer as sudachi_tokenizer
+
+    SUDACHI_TOKENIZER = sudachi_dictionary.Dictionary().create()
+except Exception:
+    SUDACHI_TOKENIZER = None
+
+try:
+    from pykakasi import kakasi as pykakasi_cls
+
+    KAKASI_CONVERTER = pykakasi_cls()
+except Exception:
+    KAKASI_CONVERTER = None
+
+# 話者埋め込み用（ECAPA-TDNN）
+try:
+    import torch
+    import torchaudio
+    from speechbrain.inference.speaker import EncoderClassifier
+
+    SPEECHBRAIN_AVAILABLE = True
+except Exception:
+    torch = None
+    torchaudio = None
+    EncoderClassifier = None
+    SPEECHBRAIN_AVAILABLE = False
+
+# 階層的クラスタリング用
+try:
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import pdist
+
+    SCIPY_CLUSTER_AVAILABLE = True
+except Exception:
+    SCIPY_CLUSTER_AVAILABLE = False
+
+
+TOKEN_PATTERN = re.compile(r"[A-Za-z0-9\u4e00-\u9fff\u30a0-\u30ff]{2,}")
+
+# 音響的に怪しいとみなす閾値（維持）
+LOW_LOGPROB_THRESHOLD = -0.6
+HIGH_NO_SPEECH_THRESHOLD = 0.3
+HIGH_COMPRESSION_THRESHOLD = 2.2
+
+# 話者分離の既定パラメータ
+MIN_EMBEDDING_DURATION_SEC = 0.8
+DEFAULT_SPEAKER_THRESHOLD = 0.65
+
+
+def update_timer(start_time):
+    """最上部に経過時間を固定表示する"""
+    elapsed = time.time() - start_time
+    sys.stdout.write("\033[s")
+    sys.stdout.write("\033[1;1H")
+    sys.stdout.write(f"\033[1;33m[ 累計経過時間: {elapsed:7.2f}s ]\033[0m")
+    sys.stdout.write("\033[u")
+    sys.stdout.flush()
+
+
+def format_timestamp(seconds):
+    """秒数を MM:SS 形式に変換する"""
+    m, s = divmod(int(seconds), 60)
+    return f"{m:02d}:{s:02d}"
+
+
+def build_preprocessed_wav(video_path, wav_path):
+    """尺を維持したまま 16kHz / mono / 軽度ハイパス / loudnorm の WAV を生成する"""
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg が見つかりません。PATH を確認してください。")
+
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-i",
+        video_path,
+        "-vn",
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        "-af",
+        "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
+        "-c:a",
+        "pcm_s16le",
+        wav_path,
+    ]
+    subprocess.run(cmd, check=True)
+
+
+def extract_ocr_terms(frame, lang="jpn+eng"):
+    """フレームから 2文字以上の漢字・カタカナ・英数字トークンを重複除去して抽出する"""
+    if pytesseract is None:
+        return []
+
+    try:
+        raw_text = pytesseract.image_to_string(frame, lang=lang)
+    except Exception:
+        return []
+
+    terms = []
+    seen = set()
+    for token in TOKEN_PATTERN.findall(raw_text):
+        if token in seen:
+            continue
+        seen.add(token)
+        terms.append(token)
+    return terms
+
+
+def update_rolling_hotwords(prev_terms, curr_terms, max_chars=50):
+    """新しい重複なし語彙を優先して先頭に置き、max_chars 以内に収めた文字列と語彙リストを返す"""
+    merged = []
+    seen = set()
+
+    for term in curr_terms + prev_terms:
+        if term in seen:
+            continue
+        seen.add(term)
+        merged.append(term)
+
+    selected = []
+    total_len = 0
+    for term in merged:
+        add_len = len(term) if not selected else len(term) + 1
+        if total_len + add_len > max_chars:
+            break
+        selected.append(term)
+        total_len += add_len
+
+    return " ".join(selected), selected
+
+
+def get_reading(token):
+    """トークンの読み（カタカナ）を取得する。ライブラリがない場合は空文字を返す"""
+    if SUDACHI_TOKENIZER is not None:
+        try:
+            mode = sudachi_tokenizer.Tokenizer.SplitMode.C
+            morphemes = SUDACHI_TOKENIZER.tokenize(token, mode)
+            return "".join(m.reading_form() for m in morphemes)
+        except Exception:
+            pass
+
+    if KAKASI_CONVERTER is not None:
+        try:
+            converted = KAKASI_CONVERTER.convert(token)
+            return "".join(item.get("kana", "") for item in converted)
+        except Exception:
+            pass
+
+    return ""
+
+
+def is_low_confidence_segment(segment):
+    """Whisperセグメントの音響・信頼度指標から怪しい区間か判定する"""
+    avg_logprob = getattr(segment, "avg_logprob", 0.0)
+    no_speech_prob = getattr(segment, "no_speech_prob", 0.0)
+    compression_ratio = getattr(segment, "compression_ratio", 0.0)
+
+    if avg_logprob < LOW_LOGPROB_THRESHOLD:
+        return True
+    if no_speech_prob > HIGH_NO_SPEECH_THRESHOLD:
+        return True
+    if compression_ratio > HIGH_COMPRESSION_THRESHOLD:
+        return True
+    return False
+
+
+def collect_homophone_conflicts(segments):
+    """動画全体から同音異語グループ（2表記以上・同数除外なし）と各グループの最多表記を集める"""
+    reading_to_counts = defaultdict(Counter)
+    term_counts = Counter()
+
+    for seg in segments:
+        text = seg.text.strip()
+        for token in TOKEN_PATTERN.findall(text):
+            term_counts[token] += 1
+            reading = get_reading(token)
+            if reading:
+                reading_to_counts[reading][token] += 1
+
+    conflict_candidates = {}
+
+    for reading, counts in reading_to_counts.items():
+        if len(counts) < 2:
+            continue
+
+        mass_word = max(counts.items(), key=lambda kv: kv[1])[0]
+        unique_terms = sorted(counts.keys())
+
+        for term in unique_terms:
+            others = [t for t in unique_terms if t != term]
+            conflict_candidates[term] = {
+                "reading": reading,
+                "candidates": others,
+                "mass_word": mass_word if mass_word != term else None,
+                "count": term_counts[term],
+                "reason": "homophone_group",
+            }
+
+    return conflict_candidates, term_counts
+
+
+def _build_ocr_reading_map(ocr_terms):
+    """OCR語彙リストから 読み -> [表記...] のマップを作る"""
+    reading_map = defaultdict(list)
+    seen = set()
+    for term in ocr_terms:
+        if term in seen:
+            continue
+        seen.add(term)
+        reading = get_reading(term)
+        if reading and term not in reading_map[reading]:
+            reading_map[reading].append(term)
+    return reading_map
+
+
+def mark_review_terms(text, conflict_map, term_counts, is_suspicious_audio, ocr_terms):
+    """音響が怪しい区間で同音異語・OCR競合を非置換で【⚠️語[OCR][mass]】化する"""
+    if not text or not is_suspicious_audio:
+        return text, [], []
+
+    ocr_reading_map = _build_ocr_reading_map(ocr_terms)
+    marked_text = text
+    review_items = []
+    corrects = []
+    matches = list(TOKEN_PATTERN.finditer(text))
+
+    for m in reversed(matches):
+        token = m.group(0)
+        reading = get_reading(token)
+
+        info = conflict_map.get(token)
+        ocr_candidates = []
+        if reading and reading in ocr_reading_map:
+            ocr_candidates = [t for t in ocr_reading_map[reading] if t != token]
+
+        mass_word = info["mass_word"] if info else None
+        ocr_word = ocr_candidates[0] if ocr_candidates else None
+
+        if info is None and not ocr_candidates:
+            continue
+
+        suffix = ""
+        if ocr_word:
+            suffix += f"[{ocr_word}]"
+        if mass_word and mass_word != ocr_word:
+            suffix += f"[{mass_word}]"
+
+        start, end = m.span()
+        wrapped = f"【⚠️{token}{suffix}】"
+        marked_text = marked_text[:start] + wrapped + marked_text[end:]
+
+        reasons = []
+        if info is not None:
+            reasons.append(info["reason"])
+        if ocr_candidates:
+            reasons.append("ocr_homophone_conflict")
+        reasons.append("low_audio_conf")
+
+        review_items.append(
+            {
+                "term": token,
+                "reading": reading or (info["reading"] if info else ""),
+                "candidates": info["candidates"] if info else [],
+                "ocr_candidates": ocr_candidates,
+                "mass_word": mass_word,
+                "count": term_counts.get(token, 0),
+                "reason": "+".join(reasons),
+            }
+        )
+
+        corrects.append(
+            {
+                "suspicious_word": token,
+                "ocr_word": ocr_word,
+                "mass_word": mass_word,
+            }
+        )
+
+    review_items.reverse()
+    corrects.reverse()
+    return marked_text, review_items, corrects
+
+
+def _load_wav_mono_16k(wav_path):
+    """16kHz mono float32 波形を読み込む"""
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-i",
+        wav_path,
+        "-f",
+        "s16le",
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        "pipe:1",
+    ]
+    proc = subprocess.run(cmd, check=True, stdout=subprocess.PIPE)
+    samples = np.frombuffer(proc.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    return samples, 16000
+
+
+def _l2_normalize(vec):
+    norm = float(np.linalg.norm(vec))
+    if norm <= 1e-12:
+        return vec
+    return vec / norm
+
+
+def _fallback_acoustic_embedding(audio_slice, sample_rate=16000):
+    """SpeechBrain未導入時の軽量フォールバック特徴量（対数スペクトル統計）"""
+    if audio_slice.size < sample_rate // 4:
+        return None
+    window = np.hanning(512)
+    hop = 256
+    frames = []
+    for start in range(0, len(audio_slice) - 512 + 1, hop):
+        seg = audio_slice[start : start + 512] * window
+        spec = np.abs(np.fft.rfft(seg)) + 1e-8
+        log_spec = np.log(spec)
+        bins = np.array_split(log_spec, 32)
+        feat = np.array([float(np.mean(b)) for b in bins], dtype=np.float32)
+        frames.append(feat)
+    if not frames:
+        return None
+    arr = np.vstack(frames)
+    emb = np.concatenate([np.mean(arr, axis=0), np.std(arr, axis=0)])
+    return _l2_normalize(emb)
+
+
+def _extract_speaker_embeddings(wav_path, segments, cache_dir):
+    """各セグメントの話者埋め込みベクトルを抽出する"""
+    samples, sample_rate = _load_wav_mono_16k(wav_path)
+    classifier = None
+    backend = "fallback_spectral"
+
+    if SPEECHBRAIN_AVAILABLE:
+        try:
+            savedir = os.path.join(cache_dir, "ecapa_tdnn")
+            classifier = EncoderClassifier.from_hparams(
+                source="speechbrain/spkrec-ecapa-voxceleb",
+                savedir=savedir,
+                run_opts={"device": "cpu"},
+            )
+            backend = "ecapa_tdnn"
+        except Exception:
+            classifier = None
+            backend = "fallback_spectral"
+
+    embeddings = [None] * len(segments)
+    for idx, seg in enumerate(segments):
+        duration = max(0.0, seg.end - seg.start)
+        if duration < MIN_EMBEDDING_DURATION_SEC:
+            continue
+        i0 = max(0, int(seg.start * sample_rate))
+        i1 = min(len(samples), int(seg.end * sample_rate))
+        audio_slice = samples[i0:i1]
+        if audio_slice.size < sample_rate // 2:
+            continue
+
+        if classifier is not None:
+            try:
+                tensor = torch.from_numpy(audio_slice).unsqueeze(0)
+                with torch.no_grad():
+                    emb = classifier.encode_batch(tensor).squeeze().cpu().numpy()
+                embeddings[idx] = _l2_normalize(emb.astype(np.float32))
+                continue
+            except Exception:
+                pass
+
+        embeddings[idx] = _fallback_acoustic_embedding(audio_slice, sample_rate)
+
+    return embeddings, backend
+
+
+def _cluster_embeddings_hierarchical(embeddings, num_speakers=0, threshold=DEFAULT_SPEAKER_THRESHOLD):
+    """コサイン距離ベースの階層的クラスタリングでクラスタID配列を返す"""
+    valid_indices = [i for i, e in enumerate(embeddings) if e is not None]
+    labels = [-1] * len(embeddings)
+    if not valid_indices:
+        return labels
+
+    mat = np.vstack([embeddings[i] for i in valid_indices])
+    if len(valid_indices) == 1:
+        labels[valid_indices[0]] = 0
+        return labels
+
+    if SCIPY_CLUSTER_AVAILABLE:
+        dists = pdist(mat, metric="cosine")
+        dists = np.nan_to_num(dists, nan=1.0)
+        z = linkage(dists, method="average")
+        if num_speakers and num_speakers > 0:
+            k = min(num_speakers, len(valid_indices))
+            cluster_ids = fcluster(z, t=k, criterion="maxclust")
+        else:
+            cluster_ids = fcluster(z, t=threshold, criterion="distance")
+        for idx, cid in zip(valid_indices, cluster_ids):
+            labels[idx] = int(cid) - 1
+        return labels
+
+    clusters = [[i] for i in valid_indices]
+    centroids = [mat[k].copy() for k in range(len(valid_indices))]
+
+    def cosine_dist(a, b):
+        denom = float(np.linalg.norm(a) * np.linalg.norm(b))
+        if denom <= 1e-12:
+            return 1.0
+        return 1.0 - float(np.dot(a, b) / denom)
+
+    while len(clusters) > 1:
+        best_dist = 999.0
+        best_pair = None
+        for a in range(len(clusters)):
+            for b in range(a + 1, len(clusters)):
+                d = cosine_dist(centroids[a], centroids[b])
+                if d < best_dist:
+                    best_dist = d
+                    best_pair = (a, b)
+        if best_pair is None:
+            break
+        if num_speakers and num_speakers > 0:
+            if len(clusters) <= num_speakers:
+                break
+        else:
+            if best_dist > threshold:
+                break
+        a, b = best_pair
+        merged_indices = clusters[a] + clusters[b]
+        merged_centroid = _l2_normalize(np.mean([embeddings[i] for i in merged_indices], axis=0))
+        clusters[a] = merged_indices
+        centroids[a] = merged_centroid
+        clusters.pop(b)
+        centroids.pop(b)
+
+    for cid, members in enumerate(clusters):
+        for seg_idx in members:
+            labels[seg_idx] = cid
+    return labels
+
+
+def _speaker_label_from_index(idx):
+    """0 -> 'A', 1 -> 'B', ... 26 -> 'AA'"""
+    chars = []
+    n = idx
+    while True:
+        n, rem = divmod(n, 26)
+        chars.append(chr(ord("A") + rem))
+        if n == 0:
+            break
+        n -= 1
+    return "".join(reversed(chars))
+
+
+def diarize_segments(
+    wav_path,
+    segments,
+    cache_dir,
+    num_speakers=0,
+    threshold=DEFAULT_SPEAKER_THRESHOLD,
+):
+    """セグメント単位で話者記号（A, B, C...）と出現順のspeakersリストを返す"""
+    if not segments:
+        return [], [], "none"
+
+    embeddings, backend = _extract_speaker_embeddings(wav_path, segments, cache_dir)
+    raw_clusters = _cluster_embeddings_hierarchical(
+        embeddings, num_speakers=num_speakers, threshold=threshold
+    )
+
+    cluster_to_symbol = {}
+    speakers = []
+    assigned = ["UNK"] * len(segments)
+
+    for i, cid in enumerate(raw_clusters):
+        if cid < 0:
+            continue
+        if cid not in cluster_to_symbol:
+            symbol = _speaker_label_from_index(len(cluster_to_symbol))
+            cluster_to_symbol[cid] = symbol
+            speakers.append(symbol)
+        assigned[i] = cluster_to_symbol[cid]
+
+    for i, label in enumerate(assigned):
+        if label != "UNK":
+            continue
+        prev_lbl = assigned[i - 1] if i > 0 else "UNK"
+        next_lbl = assigned[i + 1] if i + 1 < len(assigned) else "UNK"
+        if prev_lbl != "UNK" and prev_lbl == next_lbl:
+            assigned[i] = prev_lbl
+
+    return assigned, speakers, backend
+
+
+def extract_cards(
+    video_path,
+    output_folder,
+    prompt=None,
+    lang="ja",
+    model_size="base",
+    vad_filter=False,
+    bg_color="#ffffff",
+    scene_title="",
+    scene_dir_name="scene_01",
+    enable_diarization=True,
+    num_speakers=0,
+    speaker_threshold=DEFAULT_SPEAKER_THRESHOLD,
+):
+    scenes_root = os.path.join(output_folder, "scenes")
+    os.makedirs(scenes_root, exist_ok=True)
+
+    sys.stdout.write("\033[2J\033[H\n")
+    start_total = time.time()
+
+    with tempfile.TemporaryDirectory(prefix="whisper_prep_") as tmp_dir:
+        wav_path = os.path.join(tmp_dir, "work_16k_mono.wav")
+
+        print("[1/3] 音声整形・解析中...")
+        update_timer(start_total)
+        build_preprocessed_wav(video_path, wav_path)
+
+        model = WhisperModel(model_size, device="cpu", compute_type="int8")
+        segments_gen, info = model.transcribe(
+            wav_path,
+            beam_size=5,
+            initial_prompt=prompt,
+            language=lang,
+            vad_filter=vad_filter,
+            condition_on_previous_text=False,
+        )
+        all_segments = []
+        for segment in segments_gen:
+            all_segments.append(segment)
+            update_timer(start_total)
+            sys.stdout.write(f"\r      解析進捗: {segment.end:7.2f}s / {info.duration:7.2f}s")
+            sys.stdout.flush()
+
+        speaker_labels = ["UNK"] * len(all_segments)
+        speakers_list = []
+        diarization_backend = "disabled"
+        if enable_diarization:
+            print("\n      話者埋め込み・階層的クラスタリング中...")
+            update_timer(start_total)
+            speaker_labels, speakers_list, diarization_backend = diarize_segments(
+                wav_path,
+                all_segments,
+                cache_dir=tmp_dir,
+                num_speakers=num_speakers,
+                threshold=speaker_threshold,
+            )
+
+    print("\n[2/3] 全体情報 (config.json) 出力中...")
+    title = os.path.splitext(os.path.basename(video_path))[0]
+    conflict_map, term_counts = collect_homophone_conflicts(all_segments)
+
+    project_info = {
+        "title": title,
+        "background_color": bg_color,
+        "source_video": os.path.abspath(video_path),
+        "duration": info.duration,
+        "language": lang,
+        "model": model_size,
+        "vad_filter": vad_filter,
+        "total_segments": len(all_segments),
+        "conflict_term_count": len(conflict_map),
+        "conflict_rule": "homophone_group_2plus_variants_and_ocr_conflict_low_audio_conf",
+        "speakers": speakers_list,
+        "speaker_diarization": {
+            "enabled": enable_diarization,
+            "backend": diarization_backend,
+            "num_speakers": num_speakers,
+            "threshold": speaker_threshold,
+        },
+    }
+    with open(os.path.join(output_folder, "config.json"), "w", encoding="utf-8") as f:
+        json.dump(project_info, f, ensure_ascii=False, indent=2)
+
+    scene_dir = os.path.join(scenes_root, scene_dir_name)
+    os.makedirs(scene_dir, exist_ok=True)
+
+    if scene_title == "":
+        scene_title = title
+
+    scene_config = {
+        "title": scene_title,
+        "background_color": bg_color,
+    }
+    with open(os.path.join(scene_dir, "scene_config.json"), "w", encoding="utf-8") as f:
+        json.dump(scene_config, f, ensure_ascii=False, indent=2)
+
+    print("[3/3] カードデータ抽出・要確認マーク付与中...")
+    cap = cv2.VideoCapture(video_path)
+    total_seg = len(all_segments)
+    saved_count = 0
+    review_count = 0
+    prev_ocr_terms = []
+
+    for i, s in enumerate(all_segments):
+        update_timer(start_total)
+        cap.set(cv2.CAP_PROP_POS_MSEC, s.start * 1000)
+        ret, frame = cap.read()
+        if ret:
+            card_id = f"{i:06d}"
+            card_dir = os.path.join(scene_dir, card_id)
+            os.makedirs(card_dir, exist_ok=True)
+
+            # 1. 画像保存 (image.webp)
+            img_path = os.path.join(card_dir, "image.webp")
+            cv2.imwrite(img_path, frame, [int(cv2.IMWRITE_WEBP_QUALITY), 50])
+
+            # 2. OCR語彙抽出 & ローリング照合用文字列更新 (最大50文字・新語優先)
+            curr_ocr_terms = extract_ocr_terms(frame)
+            rolling_hotwords, rolling_terms = update_rolling_hotwords(
+                prev_ocr_terms, curr_ocr_terms, max_chars=50
+            )
+            prev_ocr_terms = rolling_terms
+
+            # 3. 音響が怪しい区間で同音異語・OCR競合を非置換で【⚠️~】化
+            raw_text = s.text.strip()
+            is_suspicious_audio = is_low_confidence_segment(s)
+            final_text, review_items, corrects = mark_review_terms(
+                raw_text, conflict_map, term_counts, is_suspicious_audio, rolling_terms
+            )
+            needs_review = len(review_items) > 0
+            if needs_review:
+                review_count += 1
+
+            text_path = os.path.join(card_dir, "text.txt")
+            with open(text_path, "w", encoding="utf-8") as f_txt:
+                f_txt.write(final_text)
+
+            # 4. カード設定保存 (card_config.json)
+            card_config_path = os.path.join(card_dir, "card_config.json")
+            card_config_data = {
+                "id": card_id,
+                "start": round(s.start, 3),
+                "end": round(s.end, 3),
+                "time_str": f"{format_timestamp(s.start)} - {format_timestamp(s.end)}",
+                "background_color": "#ffffff",
+                "speaker": speaker_labels[i] if i < len(speaker_labels) else "UNK",
+                "ocr_hotwords_rolling": rolling_hotwords,
+                "corrects": corrects,
+                "needs_review": needs_review,
+                "avg_logprob": round(getattr(s, "avg_logprob", 0.0), 4),
+                "no_speech_prob": round(getattr(s, "no_speech_prob", 0.0), 4),
+                "compression_ratio": round(getattr(s, "compression_ratio", 0.0), 4),
+            }
+            if needs_review:
+                card_config_data["raw_text"] = raw_text
+                card_config_data["review_terms"] = review_items
+
+            with open(card_config_path, "w", encoding="utf-8") as f_config:
+                json.dump(card_config_data, f_config, ensure_ascii=False, indent=2)
+
+            saved_count += 1
+
+        sys.stdout.write(
+            f"\r      抽出進捗: {i+1:4} / {total_seg} 件 (要確認: {review_count} 件)"
+        )
+        sys.stdout.flush()
+
+    cap.release()
+    print(
+        f"\n\n[+] 処理終了！ 出力先: {output_folder} "
+        f"(保存カード数: {saved_count}, 要確認件数: {review_count}, "
+        f"話者: {','.join(speakers_list) or 'none'})"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--src", type=str, required=True)
+    parser.add_argument("--out", type=str, required=True)
+    parser.add_argument("--prompt", type=str, default=None)
+    parser.add_argument("--lang", type=str, default="ja")
+    parser.add_argument("--model", type=str, default="base")
+    parser.add_argument(
+        "--vad-filter",
+        action="store_true",
+        help="有効にするとVAD（音声活動検出）で無音をカットします",
+    )
+    parser.add_argument(
+        "--bg-color",
+        type=str,
+        default="#ffffff",
+        help="config.jsonおよびscene_config.jsonの背景色 (例: #00000000, #ffffff)",
+    )
+    parser.add_argument(
+        "--scene-title",
+        type=str,
+        default="",
+        help="scene title",
+    )
+    parser.add_argument(
+        "--scene-dir-name",
+        type=str,
+        default="scene_01",
+        help="scene dir name",
+    )
+    parser.add_argument(
+        "--no-diarization",
+        action="store_true",
+        help="話者分離を無効化します",
+    )
+    parser.add_argument(
+        "--num-speakers",
+        type=int,
+        default=0,
+        help="話者数を固定する場合に指定します（0で自動推定）",
+    )
+    parser.add_argument(
+        "--speaker-threshold",
+        type=float,
+        default=DEFAULT_SPEAKER_THRESHOLD,
+        help="階層的クラスタリングのコサイン距離閾値",
+    )
+    args = parser.parse_args()
+    extract_cards(
+        args.src,
+        args.out,
+        prompt=args.prompt,
+        lang=args.lang,
+        model_size=args.model,
+        vad_filter=args.vad_filter,
+        bg_color=args.bg_color,
+        scene_title=args.scene_title,
+        scene_dir_name=args.scene_dir_name,
+        enable_diarization=not args.no_diarization,
+        num_speakers=args.num_speakers,
+        speaker_threshold=args.speaker_threshold,
+    )
+
+
+if __name__ == "__main__":
+    main()

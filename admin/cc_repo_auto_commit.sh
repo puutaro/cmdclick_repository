@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="susption word add mass owrd and ocr word"
+commit_tag="add all suffix mass word and second mass word "
 ### CMD_VARIABLE_SECTION_END
 
 
