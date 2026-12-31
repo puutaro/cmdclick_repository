@@ -11,10 +11,10 @@ const SUGGEST_STORAGE_KEY = (() => {
 })();
 
 const SearchExtraToolbarApp = createVisibilityToggleApp(
-    'storyboard_search_text_toolbar_open_' + SUGGEST_STORAGE_KEY,
+    null,
     {
         defaultOpen: false,
-        persist: true,
+        persist: false,
         targetSelector: '#search-dialog',
         toggleClass: 'extra-toolbar-open',
         buttonSelector: '#search-extra-toolbar-toggle-btn',
@@ -143,6 +143,7 @@ const SearchApp = (() => {
 
         enterSearchMode: function() {
             if (document.body.classList.contains('typing-mode')) return;
+            SearchExtraToolbarApp.close();
             const curScrollY = window.scrollY;
             ScrollService.lastScrollY = curScrollY;
             ScrollService.setScrollPosiToSStorage(curScrollY);

@@ -17,7 +17,6 @@ const ShuffleApp = (() => {
 
     const STORAGE_KEY = 'storyboard_shuffle_capacity_' + SHUFFLE_PATH_BASE;
     const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + SHUFFLE_PATH_BASE;
-    const TOOLBAR_OPEN_KEY = 'storyboard_shuffle_toolbar_open_' + SHUFFLE_PATH_BASE;
     const COLS_KEY = 'storyboard_shuffle_cols_' + SHUFFLE_PATH_BASE;
 
     const MIN_CAPACITY = 1;
@@ -347,10 +346,10 @@ const ShuffleTextSizeApp = createTextSizeApp('storyboard_shuffle_text_scale_' + 
 });
 
 const ShuffleToolbarApp = createVisibilityToggleApp(
-    'storyboard_shuffle_toolbar_open_' + SHUFFLE_PATH_BASE,
+    null,
     {
         defaultOpen: false,
-        persist: true,
+        persist: false,
         targetSelector: '#shuffle-dialog',
         toggleClass: 'toolbar-open',
         buttonSelector: '#shuffle-toolbar-toggle-btn',
@@ -376,7 +375,7 @@ const ShuffleOverlayApp = createVisibilityToggleApp(null, {
     lockScrollMs: 800,
     onAfterChange: (nextOpen, _prevOpen, meta = {}) => {
         if (nextOpen) {
-            ShuffleToolbarApp.sync();
+            ShuffleToolbarApp.close();
             ShuffleApp.syncScaleButtons();
             if (!meta.fromPopstate) {
                 history.pushState({ mode: 'shuffle' }, '');
