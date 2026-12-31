@@ -3,6 +3,7 @@ from pathlib import Path
 from maker.from_templates.from_templates import FromTemplates
 from maker.from_templates.make_searchs import SearchFileMaker
 from maker.from_templates.make_shuffles import ShuffleFileMaker
+from maker.from_templates.make_shares import ShareFileMaker
 from maker.from_data.make_data_js import make_data_js
 from maker.from_data.make_config_js import make_config_js
 
@@ -12,17 +13,20 @@ def make_html(template_dir, out_dir):
 
 def make_addon(template_dir, out_dir, js_dir):
     fromTemplates = FromTemplates(out_dir, template_dir)
+    shareMaker = ShareFileMaker(fromTemplates)
+    share_paths = shareMaker.exec(js_dir)
     searchMaker = SearchFileMaker(fromTemplates)
     search_paths = searchMaker.exec(js_dir)
     shuffleMaker = ShuffleFileMaker(fromTemplates)
     shuffle_paths = shuffleMaker.exec(js_dir)
 
-    zoom_dir = out_dir / "html"
-    zoom_path = fromTemplates.copy(template_dir, zoom_dir, "zoom.html")
+    html_dir = out_dir / "html"
+    zoom_path = fromTemplates.copy(template_dir, html_dir, "zoom.html")
     img_scale_js_path = fromTemplates.copy(template_dir / "imgScale", js_dir, "imgScale.js")
     txt_scale_js_path = fromTemplates.copy(template_dir / "txtScale", js_dir, "txtScale.js")
     print(
         f"    ズーム: {zoom_path}\n"
+        f"    検索: {share_paths or '(skipped)'}\n"
         f"    検索: {search_paths or '(skipped)'}\n"
         f"    shuffle: {shuffle_paths or '(skipped)'}\n"
         f"    imgScale: {img_scale_js_path or '(skipped)'}\n"

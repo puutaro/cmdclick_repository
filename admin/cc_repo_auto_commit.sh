@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="add pct from right in speacker "
+commit_tag="common hyouji hihouji in toolbar"
 ### CMD_VARIABLE_SECTION_END
 
 

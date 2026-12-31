@@ -66,15 +66,15 @@ const ShuffleApp = (() => {
             btn.style.background = toolbarOpen ? '#e7f3ff' : '#fff';
         }
         if (label) label.textContent = toolbarOpen ? '非表示' : '表示';
-    };
+        };
 
-    const syncScaleButtons = () => {
-        const colsLabel = document.getElementById('shuffle-cols-label');
-        if (colsLabel) colsLabel.textContent = '列数：' + cols;
-    };
+        const syncScaleButtons = () => {
+            const colsLabel = document.getElementById('shuffle-cols-label');
+            if (colsLabel) colsLabel.textContent = '列数：' + cols;
+        };
 
-    const syncLayoutVars = (container) => {
-        container.style.setProperty('--grid-cols', String(cols));
+        const syncLayoutVars = (container) => {
+            container.style.setProperty('--grid-cols', String(cols));
         container.classList.toggle('cols-1', cols === 1);
     };
 
@@ -169,37 +169,32 @@ const ShuffleApp = (() => {
     };
 
     return {
-        isOpen: () => document.body.classList.contains('shuffle-mode'),
+        isOpen: () => ShuffleOverlayApp.isOpen,
+        syncScaleButtons,
 
         init: function() {
             this.ensureMountDom();
             const savedCap = localStorage.getItem(STORAGE_KEY);
-            if (savedCap !== null) {
-                capacity = clampCapacity(savedCap);
-            } else {
-                capacity = clampCapacity(getDefaultCapacity());
-                localStorage.setItem(STORAGE_KEY, String(capacity));
-            }
+            capacity = savedCap !== null
+                ? clampCapacity(savedCap)
+                : clampCapacity(getDefaultCapacity());
+            if (savedCap === null) localStorage.setItem(STORAGE_KEY, String(capacity));
 
             reversed = localStorage.getItem(REVERSE_STORAGE_KEY) === 'true';
-            toolbarOpen = localStorage.getItem(TOOLBAR_OPEN_KEY) === 'true';
-
             const savedCols = parseInt(localStorage.getItem(COLS_KEY) || '', 10);
             cols = Number.isFinite(savedCols) ? Math.min(Math.max(1, savedCols), 10) : 1;
 
             syncCapacityLabel();
             syncReverseButton();
-            syncToolbarUi();
             syncScaleButtons();
             bindCapacityButtons();
-            ShuffleImgScaleApp.init()
-            ShuffleTextSizeApp.init()
+            ShuffleToolbarApp.init();
+            ShuffleImgScaleApp.init();
+            ShuffleTextSizeApp.init();
         },
 
         toggleToolbar: function(forceOpen) {
-            toolbarOpen = (typeof forceOpen === 'boolean') ? forceOpen : !toolbarOpen;
-            localStorage.setItem(TOOLBAR_OPEN_KEY, String(toolbarOpen));
-            syncToolbarUi();
+            ShuffleToolbarApp.toggle(forceOpen);
         },
 
         changeCols: function(delta) {
@@ -218,18 +213,12 @@ const ShuffleApp = (() => {
         },
 
         open: function() {
+            this.ensureMountDom();
             if (typeof AddonBarApp !== 'undefined') AddonBarApp.toggle(false);
             if (typeof SearchApp !== 'undefined' && SearchApp.isActive()) {
                 SearchApp.exitSearchMode();
             }
-            if (typeof ScrollService !== 'undefined') {
-                ScrollService.lockUntil = Date.now() + 800;
-            }
-            document.body.classList.add('shuffle-mode');
-            syncToolbarUi();
-            syncScaleButtons();
-            history.pushState({ mode: 'shuffle' }, '');
-            this.shuffle();
+            ShuffleOverlayApp.open({ fromPopstate: false });
         },
 
         renderPicked: function(all, picked) {
@@ -303,13 +292,7 @@ const ShuffleApp = (() => {
 
         close: function(fromPopstate = false) {
             if (!this.isOpen()) return;
-            document.body.classList.remove('shuffle-mode');
-            currentPicked = [];
-            const container = document.getElementById('shuffle-cards-container');
-            if (container) container.innerHTML = '';
-            if (!fromPopstate && history.state && history.state.mode === 'shuffle') {
-                history.back();
-            }
+            ShuffleOverlayApp.close({ fromPopstate });
         },
         ensureMountDom: function() {
             const shuffleOverlay = document.getElementById('shuffle-overlay');
@@ -358,4 +341,46 @@ const ShuffleTextSizeApp = createTextSizeApp('storyboard_shuffle_text_scale_' + 
     defaultKey: 'lg',
     targetSelector: '#shuffle-cards-container',
     buttonSelector: '#shuffle-footer [data-shuffle-text-scale-btn]',
+});
+
+const ShuffleToolbarApp = createVisibilityToggleApp(
+    'storyboard_shuffle_toolbar_open_' + SHUFFLE_PATH_BASE,
+    {
+        defaultOpen: false,
+        persist: true,
+        targetSelector: '#shuffle-dialog',
+        toggleClass: 'toolbar-open',
+        buttonSelector: '#shuffle-toolbar-toggle-btn',
+        labelSelector: '#shuffle-toolbar-toggle-label',
+        openIcon: '🔽',
+        closeIcon: '🔼',
+        openText: '非表示',
+        closeText: '表示',
+        lockScrollMs: 0,
+    }
+);
+
+const ShuffleOverlayApp = createVisibilityToggleApp(null, {
+    defaultOpen: false,
+    persist: false,
+    targetSelector: 'body',
+    toggleClass: 'shuffle-mode',
+    lockScrollMs: 800,
+    onAfterChange: (nextOpen, _prevOpen, meta = {}) => {
+        if (nextOpen) {
+            ShuffleToolbarApp.sync();
+            ShuffleApp.syncScaleButtons();
+            if (!meta.fromPopstate) {
+                history.pushState({ mode: 'shuffle' }, '');
+            }
+            ShuffleApp.shuffle();
+            return;
+        }
+        currentPicked = [];
+        const container = document.getElementById('shuffle-cards-container');
+        if (container) container.innerHTML = '';
+        if (!meta.fromPopstate && history.state && history.state.mode === 'shuffle') {
+            history.back();
+        }
+    },
 });

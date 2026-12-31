@@ -401,6 +401,7 @@
     <script src="js/data.js"></script>
     <script src="js/imgScale.js"></script>
     <script src="js/txtScale.js"></script>
+    <script src="js/visibilityToggle.js"></script>
     <script src="js/search.js"></script>
     <script src="js/shuffle.js"></script>
 </head>
@@ -874,70 +875,28 @@
             targetSelector: '#card-container',
             buttonSelector: '#text-size-btn',
         });
-        const AddonBarApp = (() => {
-            const getFooter = () => document.getElementById('main-footer');
-            return {
-                isOpen: function() {
-                    const footer = getFooter();
-                    return !!(footer && footer.classList.contains('addon-mode'));
-                },
-                toggle: function(open) {
-                    const footer = getFooter();
-                    if (!footer) return;
-                    if (typeof ScrollService !== 'undefined') {
-                        ScrollService.lockUntil = Date.now() + 800;
-                    }
-                    const next = (typeof open === 'boolean') ? open : !this.isOpen();
-                    if (next) {
-                        ExtraToolbarApp.toggle(false);
-                    }
-                    footer.classList.toggle('addon-mode', next);
-                },
-                openSearch: function() {
-                    this.toggle(false);
-                    if (typeof SearchApp !== 'undefined' && typeof SearchApp.enterSearchMode === 'function') {
-                        SearchApp.enterSearchMode();
-                    }
-                },
-            };
-        })();
-
-        const ExtraToolbarApp = (() => {
-            const STORAGE_KEY = 'storyboard_text_toolbar_open_' + SUGGEST_STORAGE_KEY;
-            let toolbarOpen = false;
-
-            const syncUi = () => {
-                const footer = document.getElementById('main-footer');
-                const btn = document.getElementById('extra-toolbar-toggle-btn');
-                const label = document.getElementById('extra-toolbar-toggle-label');
-                if (footer) footer.classList.toggle('extra-toolbar-open', toolbarOpen);
-                if (btn) {
-                    btn.textContent = toolbarOpen ? '🔽' : '🔼';
-                    btn.setAttribute('aria-expanded', toolbarOpen ? 'true' : 'false');
-                    btn.style.borderColor = toolbarOpen ? '#0084ff' : '#ddd';
-                    btn.style.background = toolbarOpen ? '#e7f3ff' : '#fff';
+        const AddonBarVisibilityApp = createVisibilityToggleApp(null, {
+            defaultOpen: false,
+            persist: false,
+            targetSelector: '#main-footer',
+            toggleClass: 'addon-mode',
+            onBeforeChange: (nextOpen) => {
+                if (nextOpen) {
+                    ExtraToolbarApp.close();
                 }
-                if (label) label.textContent = toolbarOpen ? '非表示' : '表示';
-            };
-
-            return {
-                init: function() {
-                    toolbarOpen = localStorage.getItem(STORAGE_KEY) === 'true';
-                    syncUi();
-                },
-                toggle: function(forceOpen) {
-                    if (typeof ScrollService !== 'undefined') {
-                        ScrollService.lockUntil = Date.now() + 800;
-                    }
-                    if (!toolbarOpen && typeof SpeakerFilterApp !== 'undefined') {
-                        SpeakerFilterApp.closePanel();
-                    }
-                    toolbarOpen = (typeof forceOpen === 'boolean') ? forceOpen : !toolbarOpen;
-                    localStorage.setItem(STORAGE_KEY, String(toolbarOpen));
-                    syncUi();
-                },
-            };
-        })();
+            },
+        });
+        const AddonBarApp = {
+            isOpen: () => AddonBarVisibilityApp.isOpen,
+            toggle: (open) => AddonBarVisibilityApp.toggle(open),
+            openSearch: () => {
+                AddonBarVisibilityApp.close();
+                if (typeof SearchApp !== 'undefined' && typeof SearchApp.enterSearchMode === 'function') {
+                    SearchApp.enterSearchMode();
+                }
+            },
+        };
+ 
         const SpeakerFilterApp = (() => {
             const OTHER_KEY = '__OTHER__';
             let totalCards = 0;
@@ -1124,6 +1083,26 @@
                 },
         };
     })();
+    const ExtraToolbarApp = createVisibilityToggleApp(
+        'storyboard_text_toolbar_open_' + SUGGEST_STORAGE_KEY,
+        {
+            defaultOpen: false,
+            persist: true,
+            targetSelector: '#main-footer',
+            toggleClass: 'extra-toolbar-open',
+            buttonSelector: '#extra-toolbar-toggle-btn',
+            labelSelector: '#extra-toolbar-toggle-label',
+            openIcon: '🔽',
+            closeIcon: '🔼',
+            openText: '非表示',
+            closeText: '表示',
+            onBeforeChange: (nextOpen) => {
+                if (nextOpen && typeof SpeakerFilterApp !== 'undefined') {
+                    SpeakerFilterApp.closePanel();
+                }
+            },
+        }
+    );
     </script>
 </body>
 </html>
