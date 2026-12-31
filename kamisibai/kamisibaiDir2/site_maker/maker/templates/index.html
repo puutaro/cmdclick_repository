@@ -788,6 +788,9 @@
             ExtraToolbarApp.init();
             SpeakerFilterApp.init();
             MergeApp.init();
+            if (typeof ShuffleMergeApp !== 'undefined' && typeof ShuffleMergeApp.init === 'function') {
+                ShuffleMergeApp.init();
+            }
             layoutToolbarRowsByCount(document.querySelector('#main-footer .footer-extra-toolbar-row'), 4);
 
             const initialPage = PageApp.getPageFromUrl();

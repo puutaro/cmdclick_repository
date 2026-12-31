@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="add concat washa by default"
+commit_tag="add concat washa by default in shuffle dialog"
 ### CMD_VARIABLE_SECTION_END
 
 

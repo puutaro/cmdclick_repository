@@ -44,27 +44,26 @@ const ShuffleApp = (() => {
         btn.style.background = reversed ? '#e7f3ff' : '#fff';
     };
 
-    const syncToolbarUi = () => {
-        const dialog = document.getElementById('shuffle-dialog');
-        const btn = document.getElementById('shuffle-toolbar-toggle-btn');
-        const label = document.getElementById('shuffle-toolbar-toggle-label');
-        if (dialog) dialog.classList.toggle('toolbar-open', toolbarOpen);
-        if (btn) {
-            btn.textContent = toolbarOpen ? '🔽' : '🔼';
-            btn.setAttribute('aria-expanded', toolbarOpen ? 'true' : 'false');
-            btn.style.borderColor = toolbarOpen ? '#0084ff' : '#ddd';
-            btn.style.background = toolbarOpen ? '#e7f3ff' : '#fff';
+    const getShuffleData = () => {
+        let raw = (typeof allData !== 'undefined' && typeof flattenAllData === 'function')
+            ? flattenAllData(allData)
+            : (typeof PageApp !== 'undefined' ? PageApp.getData() : []);
+
+        if (typeof ShuffleMergeApp !== 'undefined' && ShuffleMergeApp.isEnabled()) {
+            raw = ShuffleMergeApp.mergeCards(raw);
         }
-        if (label) label.textContent = toolbarOpen ? '非表示' : '表示';
-        };
+        return (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.filterCards === 'function')
+            ? SpeakerFilterApp.filterCards(raw)
+            : raw;
+    };
 
-        const syncScaleButtons = () => {
-            const colsLabel = document.getElementById('shuffle-cols-label');
-            if (colsLabel) colsLabel.textContent = '列数：' + cols;
-        };
+    const syncScaleButtons = () => {
+        const colsLabel = document.getElementById('shuffle-cols-label');
+        if (colsLabel) colsLabel.textContent = '列数：' + cols;
+    };
 
-        const syncLayoutVars = (container) => {
-            container.style.setProperty('--grid-cols', String(cols));
+    const syncLayoutVars = (container) => {
+        container.style.setProperty('--grid-cols', String(cols));
         container.classList.toggle('cols-1', cols === 1);
     };
 
@@ -259,8 +258,7 @@ const ShuffleApp = (() => {
         },
 
         shuffle: function() {
-            if (typeof PageApp === 'undefined') return;
-            const all = PageApp.getData();
+            const all = getShuffleData();
             const slots = this.getCapacity();
             if (all.length === 0) {
                 currentPicked = [];
@@ -273,7 +271,7 @@ const ShuffleApp = (() => {
         },
 
         reverse: function() {
-            if (typeof PageApp === 'undefined') return;
+            const all = getShuffleData();
             reversed = !reversed;
             localStorage.setItem(REVERSE_STORAGE_KEY, String(reversed));
             syncReverseButton();
@@ -282,7 +280,7 @@ const ShuffleApp = (() => {
                 return;
             }
             currentPicked = currentPicked.slice().reverse();
-            this.renderPicked(PageApp.getData(), currentPicked);
+            this.renderPicked(all, currentPicked);
         },
 
         close: function(fromPopstate = false) {
@@ -330,6 +328,13 @@ const ShuffleApp = (() => {
             }
             if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.syncTargets === 'function') {
                 SpeakerFilterApp.syncTargets();
+            }
+            if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof ShuffleMergeApp !== 'undefined') {
+                if (typeof ShuffleMergeApp.init === 'function') {
+                    ShuffleMergeApp.init();
+                } else if (typeof ShuffleMergeApp.sync === 'function') {
+                    ShuffleMergeApp.sync();
+                }
             }
 
             return shuffleOverlay;
