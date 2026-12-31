@@ -28,8 +28,8 @@ scriptFileName=kamisibai_whisper.sh
 
 ### CMD_VARIABLE_SECTION_START
 mode=ALL
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/なぜ日本が30年停滞したのか？真の原因は「過剰な規制」だった【経済学者・蔵研也】.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/なぜ日本が30年停滞したのか？真の原因は「過剰な規制」だった【経済学者・蔵研也】60min
+srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/過去最大151.7兆円の予算案は「70点」…村上尚己「国債はあと10兆円、20兆円増やしても問題ない.mp4
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/過去最大151.7兆円の予算案は「70点」…村上尚己「国債はあと10兆円、20兆円増やしても問題ない
 prompt="民間の提言で政治が変わる 皇室典範改正・減税が実現 外国人政策も前進 柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史 救国シンクタンク"
 lang=ja
 model=large-v3

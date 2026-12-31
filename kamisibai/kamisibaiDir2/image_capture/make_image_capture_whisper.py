@@ -189,7 +189,7 @@ def is_low_confidence_segment(segment):
 
 
 def collect_homophone_conflicts(segments):
-    """動画全体から同音異語グループ（2表記以上・同数除外なし）と各グループの最多表記を集める"""
+    """動画全体から同音異語グループ（2表記以上・同数除外なし）と各グループの mass_word / second_mass_word 配列を集める"""
     reading_to_counts = defaultdict(Counter)
     term_counts = Counter()
 
@@ -207,15 +207,25 @@ def collect_homophone_conflicts(segments):
         if len(counts) < 2:
             continue
 
-        mass_word = max(counts.items(), key=lambda kv: kv[1])[0]
-        unique_terms = sorted(counts.keys())
+        max_count = max(counts.values())
+        mass_words = [w for w, c in counts.items() if c == max_count]
+
+        lower_counts = [(w, c) for w, c in counts.items() if c < max_count]
+        if lower_counts:
+            second_max_count = max(c for _, c in lower_counts)
+            second_mass_words = [w for w, c in lower_counts if c == second_max_count]
+        else:
+            second_mass_words = []
+
+        unique_terms = list(counts.keys())
 
         for term in unique_terms:
             others = [t for t in unique_terms if t != term]
             conflict_candidates[term] = {
                 "reading": reading,
                 "candidates": others,
-                "mass_word": mass_word if mass_word != term else None,
+                "mass_word": mass_words,
+                "second_mass_word": second_mass_words,
                 "count": term_counts[term],
                 "reason": "homophone_group",
             }
@@ -238,7 +248,7 @@ def _build_ocr_reading_map(ocr_terms):
 
 
 def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
-    """セグメント信頼度によらず、同音異語・OCR競合を非置換で【⚠️語[OCR][mass]】化する"""
+    """セグメント信頼度によらず、同音異語・OCR競合を非置換で【⚠️語[...]】化する"""
     if not text:
         return text, [], []
 
@@ -257,17 +267,32 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
         if reading and reading in ocr_reading_map:
             ocr_candidates = [t for t in ocr_reading_map[reading] if t != token]
 
-        mass_word = info["mass_word"] if info else None
-        ocr_word = ocr_candidates[0] if ocr_candidates else None
-
         if info is None and not ocr_candidates:
             continue
 
-        suffix = ""
-        if ocr_word:
-            suffix += f"[{ocr_word}]"
-        if mass_word and mass_word != ocr_word:
-            suffix += f"[{mass_word}]"
+        mass_words = list(info["mass_word"]) if info else []
+        second_mass_words = list(info["second_mass_word"]) if info else []
+        ocr_word = ocr_candidates[0] if ocr_candidates else None
+
+        if token in mass_words:
+            other_mass = [w for w in mass_words if w != token]
+            if other_mass:
+                mass_suffix_words = other_mass
+            else:
+                mass_suffix_words = second_mass_words
+        else:
+            mass_suffix_words = mass_words
+
+        suffix_terms = []
+        seen_suffix = set()
+
+        for cand in ocr_candidates + mass_suffix_words:
+            if not cand or cand == token or cand in seen_suffix:
+                continue
+            seen_suffix.add(cand)
+            suffix_terms.append(cand)
+
+        suffix = "".join(f"[{w}]" for w in suffix_terms)
 
         start, end = m.span()
         wrapped = f"【⚠️{token}{suffix}】"
@@ -285,7 +310,8 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
                 "reading": reading or (info["reading"] if info else ""),
                 "candidates": info["candidates"] if info else [],
                 "ocr_candidates": ocr_candidates,
-                "mass_word": mass_word,
+                "mass_word": mass_words,
+                "second_mass_word": second_mass_words,
                 "count": term_counts.get(token, 0),
                 "reason": "+".join(reasons),
             }
@@ -295,7 +321,8 @@ def mark_review_terms(text, conflict_map, term_counts, ocr_terms):
             {
                 "suspicious_word": token,
                 "ocr_word": ocr_word,
-                "mass_word": mass_word,
+                "mass_word": mass_words,
+                "second_mass_word": second_mass_words,
             }
         )
 

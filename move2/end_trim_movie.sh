@@ -21,7 +21,7 @@ scriptFileName=end_trim_movie.sh
 
 ### CMD_VARIABLE_SECTION_START
 srcPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/なぜ日本が30年停滞したのか？真の原因は「過剰な規制」だった【経済学者・蔵研也】.mp4
-cutStartTime="00:05:00"
+cutStartTime="00:15:00"
 ### CMD_VARIABLE_SECTION_END
 
 

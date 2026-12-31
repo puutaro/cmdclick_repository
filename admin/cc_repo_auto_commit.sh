@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="add all suffix mass word and second mass word "
+commit_tag="add all suffix mass word and second mass word2"
 ### CMD_VARIABLE_SECTION_END
 
 
