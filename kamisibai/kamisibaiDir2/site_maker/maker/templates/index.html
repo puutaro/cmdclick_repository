@@ -235,6 +235,7 @@
             font-size: calc(1.4rem * var(--text-scale, 1));
             line-height: 1.4;
             color: #050505;
+            white-space: pre-line;
             word-break: break-all;
             overflow-wrap: break-word;
         }
@@ -408,11 +409,12 @@
     </style>
     <script src="js/config.js"></script>
     <script src="js/data.js"></script>
-    <script src="js/imgScale.js"></script>
-    <script src="js/txtScale.js"></script>
+    <script src="js/mergeApp.js"></script>
     <script src="js/openZoomLink.js"></script>
     <script src="js/layoutToolbarRowsByCount.js"></script>
     <script src="js/visibilityToggle.js"></script>
+    <script src="js/imgScale.js"></script>
+    <script src="js/txtScale.js"></script>
     <script src="js/search.js"></script>
     <script src="js/shuffle.js"></script>
 </head>
@@ -443,6 +445,10 @@
                 </div>
                 <button type="button" class="img-size-btn" id="speaker-filter-btn" aria-expanded="false" title="話者で絞り込み" onclick="SpeakerFilterApp.togglePanel()">全員</button>
                 <span class="control-label">話者</span>
+            </div>
+            <div class="footer-control-item">
+                <button type="button" class="img-size-btn" id="merge-toggle-btn" aria-pressed="true" title="類似画像・同一話者の連続カードを集約" onclick="MergeApp.toggle()">ON</button>
+                <span class="control-label">集約</span>
             </div>
         </div>
         <div class="footer-standard-toolbar">
@@ -523,13 +529,20 @@
         };
 
         const PageApp = (() => {
+            const MERGE_PAGE_SIZE = 50;
             const getData = () => {
-                const raw = (typeof allData !== 'undefined') ? flattenAllData(allData) : [];
+                let raw = (typeof allData !== 'undefined') ? flattenAllData(allData) : [];
+                if (typeof MergeApp !== 'undefined' && MergeApp.isEnabled()) {
+                    raw = MergeApp.mergeCards(raw);
+                }
                 return (typeof SpeakerFilterApp !== 'undefined') ? SpeakerFilterApp.filterCards(raw) : raw;
             };
             const getTotalPages = () => {
                 const data = getData();
                 if (data.length === 0) return 1;
+                if (typeof MergeApp !== 'undefined' && MergeApp.isEnabled()) {
+                    return Math.max(1, Math.ceil(data.length / MERGE_PAGE_SIZE));
+                }
                 return Math.max(1, ...data.map(d => Number(d.page) || 1));
             };
 
@@ -774,6 +787,7 @@
             ColApp.init();
             ExtraToolbarApp.init();
             SpeakerFilterApp.init();
+            MergeApp.init();
             layoutToolbarRowsByCount(document.querySelector('#main-footer .footer-extra-toolbar-row'), 4);
 
             const initialPage = PageApp.getPageFromUrl();
@@ -1130,6 +1144,11 @@
                     const sp = getCardSpeaker(card);
                     return otherSpeakers.has(sp) ? '他' : sp;
                 },
+                isOtherSpeaker: function(card) {
+                    if (!initialized) buildGroups();
+                    const sp = getCardSpeaker(card);
+                    return otherSpeakers.has(sp);
+                },
             };
         })();
     const ExtraToolbarApp = createVisibilityToggleApp(
@@ -1152,6 +1171,28 @@
             },
         }
     );
+
+    const MergeApp = createMergeApp(MERGE_STORAGE_KEYS.page, {
+        buttonSelector: '#merge-toggle-btn',
+        similarityThreshold: 0.9,
+        pageSize: 50,
+        onChange: () => {
+            ScrollService.setScrollPosiToSStorage(0);
+            PageApp.renderPage(1, { updateUrl: true, push: false, scrollTop: true });
+        },
+    });
+
+    const ShuffleMergeApp = createMergeApp(MERGE_STORAGE_KEYS.shuffle, {
+        buttonSelector: '#shuffle-merge-toggle-btn',
+        similarityThreshold: 0.9,
+        pageSize: 50,
+        onChange: () => {
+            if (typeof ShuffleApp !== 'undefined' && ShuffleApp.isOpen()) {
+                ShuffleApp.shuffle();
+            }
+        },
+    });
+
     </script>
 </body>
 </html>

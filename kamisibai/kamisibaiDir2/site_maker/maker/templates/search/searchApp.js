@@ -195,7 +195,7 @@ const SearchApp = (() => {
             this.currentPage = page;
 
             const overlayBox = this.ensureMountDom();
-            const data = PageApp.getData();
+            let data = PageApp.getData();
             if (!overlayBox || data.length === 0) return;
 
             const dialog = document.getElementById('search-dialog');
