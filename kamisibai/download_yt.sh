@@ -90,6 +90,7 @@ until yt-dlp \
   "${section_args[@]}" \
   -f "bv*[vcodec^=avc1][ext=mp4]+ba[ext=m4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" \
   --merge-output-format mp4 \
+  --trim-filenames 220 \
   -P "$OUTPUT_DIR" \
   -o "%(title)s.%(ext)s" \
   "$URL"
