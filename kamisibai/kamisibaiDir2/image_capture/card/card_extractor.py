@@ -10,6 +10,7 @@ from faster_whisper import WhisperModel
 from audio.audio_preprocessor import AudioPreprocessor
 from util.console_reporter import ConsoleProgressReporter
 from const.constants import DEFAULT_SPEAKER_THRESHOLD
+from card.integrate_data_builder import IntegrateDataBuilder
 from frame.frame_similarity import FrameSimilarityAnalyzer
 from frame.reading_analyzer import ReadingAnalyzer
 from audio.speaker_diarizer import SpeakerDiarizer
@@ -24,12 +25,14 @@ class CardExtractorPipeline:
         similarity_analyzer=None,
         reading_analyzer=None,
         speaker_diarizer=None,
+        integrate_data_builder=None,
         whisper_model_cls=WhisperModel,
     ):
         self.audio_preprocessor = audio_preprocessor or AudioPreprocessor()
         self.similarity_analyzer = similarity_analyzer or FrameSimilarityAnalyzer()
         self.reading_analyzer = reading_analyzer or ReadingAnalyzer()
         self.speaker_diarizer = speaker_diarizer or SpeakerDiarizer(self.audio_preprocessor)
+        self.integrate_data_builder = integrate_data_builder or IntegrateDataBuilder()
         self.whisper_model_cls = whisper_model_cls
 
     def extract_cards(
@@ -139,6 +142,7 @@ class CardExtractorPipeline:
         review_count = 0
         prev_ocr_terms = []
         prev_frame_sig = None
+        scene_card_entries = []
 
         for i, s in enumerate(all_segments):
             reporter.update_timer()
@@ -181,15 +185,14 @@ class CardExtractorPipeline:
                     f_txt.write(final_text)
 
                 # 4. カード設定保存 (card_config.json)
+                start_str = reporter.format_timestamp(s.start)
+                end_str = reporter.format_timestamp(s.end)
                 card_config_path = os.path.join(card_dir, "card_config.json")
                 card_config_data = {
                     "id": card_id,
                     "start": round(s.start, 3),
                     "end": round(s.end, 3),
-                    "time_str": (
-                        f"{reporter.format_timestamp(s.start)} - "
-                        f"{reporter.format_timestamp(s.end)}"
-                    ),
+                    "time_str": f"{start_str} - {end_str}",
                     "background_color": "#ffffff",
                     "speaker": speaker_labels[i] if i < len(speaker_labels) else "UNK",
                     "before_similarity": before_similarity,
@@ -207,6 +210,15 @@ class CardExtractorPipeline:
                 with open(card_config_path, "w", encoding="utf-8") as f_config:
                     json.dump(card_config_data, f_config, ensure_ascii=False, indent=2)
 
+                scene_card_entries.append(
+                    {
+                        "id": card_id,
+                        "start_time": start_str,
+                        "end_time": end_str,
+                        "speaker": card_config_data["speaker"],
+                        "before_similarity": before_similarity,
+                    }
+                )
                 saved_count += 1
 
             sys.stdout.write(
@@ -215,8 +227,18 @@ class CardExtractorPipeline:
             sys.stdout.flush()
 
         cap.release()
+        integrate_js_path = self.integrate_data_builder.write_integrate_data_js(
+            output_folder,
+            [
+                {
+                    "parentDir": scene_dir_name,
+                    "cards": scene_card_entries,
+                }
+            ],
+        )
         print(
             f"\n\n[+] 処理終了！ 出力先: {output_folder} "
             f"(保存カード数: {saved_count}, 要確認件数: {review_count}, "
-            f"話者: {','.join(speakers_list) or 'none'})"
+            f"話者: {','.join(speakers_list) or 'none'}, "
+            f"集約JS: {os.path.basename(integrate_js_path)})"
         )

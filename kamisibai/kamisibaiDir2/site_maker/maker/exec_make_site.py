@@ -6,6 +6,7 @@ from maker.from_templates.make_shuffles import ShuffleFileMaker
 from maker.from_templates.make_shares import ShareFileMaker
 from maker.from_data.make_data_js import make_data_js
 from maker.from_data.make_config_js import make_config_js
+from maker.from_data.make_integrate_js import make_integrate_js
 
 def make_html(template_dir, out_dir):
     index_html_name = "index.html"
@@ -43,6 +44,8 @@ def exec_make_site(output_folder, page_size):
     make_data_js(out_dir, output_folder, page_size, js_dir)
     print("[1/2] making config js...")
     make_config_js(out_dir, output_folder, js_dir)
+    print("[1/2] making integragte js...")
+    make_integrate_js(out_dir, js_dir)
     print("[1/2] making html...")
     template_dir = Path(__file__).resolve().parent / "templates"
     make_html(template_dir, out_dir)
