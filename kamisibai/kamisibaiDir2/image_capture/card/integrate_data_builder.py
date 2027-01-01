@@ -1,14 +1,34 @@
 from collections import Counter
 import json
 import os
+import re
+import urllib.error
+import urllib.request
+
+try:
+    import ollama as ollama_client
+except ImportError:
+    ollama_client = None
 
 
 class IntegrateDataBuilder:
-    """カード集約データ（integrateData.js）を生成する"""
+    """カード集約データ（integrateData.js）と要約を生成する"""
 
-    def __init__(self, similarity_threshold=0.9, other_ratio_threshold=0.05):
+    def __init__(
+        self,
+        similarity_threshold=0.9,
+        other_ratio_threshold=0.05,
+        summary_char_threshold=100,
+        ollama_model="qwen2.5:14b",
+        ollama_host="http://localhost:11434",
+        enable_summary=True,
+    ):
         self.similarity_threshold = similarity_threshold
         self.other_ratio_threshold = other_ratio_threshold
+        self.summary_char_threshold = summary_char_threshold
+        self.ollama_model = ollama_model
+        self.ollama_host = ollama_host.rstrip("/")
+        self.enable_summary = enable_summary
 
     @staticmethod
     def normalize_speaker(speaker):
@@ -27,7 +47,81 @@ class IntegrateDataBuilder:
             return parts[0], parts[1]
         return "00:00", "00:00"
 
-    def build_scene_cards(self, card_entries):
+    @staticmethod
+    def count_japanese_chars(text):
+        """空白・改行を除いた文字数を返す"""
+        if not text:
+            return 0
+        return len(re.sub(r"\s+", "", text))
+
+    def load_joined_card_texts(self, output_folder, parent_dir, card_ids):
+        """text 配列の ID が指す text.txt を改行区切りで結合する（欠損は空文字）"""
+        lines = []
+        for card_id in card_ids:
+            pad_id = str(card_id).zfill(6)
+            text_path = os.path.join(output_folder, "scenes", parent_dir, pad_id, "text.txt")
+            if os.path.isfile(text_path):
+                with open(text_path, "r", encoding="utf-8") as f:
+                    lines.append(f.read().strip())
+            else:
+                lines.append("")
+        return "\n".join(lines)
+
+    def _call_ollama_summarize(self, joined_text):
+        """qwen2.5:14b で要約を生成する"""
+        prompt = (
+            "次の文字起こしテキストを、事実関係を保ったまま日本語で簡潔に要約してください。"
+            "余計な前置きや箇条書きの装飾は不要です。\n\n"
+            f"{joined_text}"
+        )
+
+        if ollama_client is not None:
+            try:
+                resp = ollama_client.generate(
+                    model=self.ollama_model,
+                    prompt=prompt,
+                    options={"temperature": 0.2},
+                )
+                summary = str(resp.get("response", "")).strip()
+                if summary:
+                    return summary
+            except Exception:
+                pass
+
+        payload = json.dumps(
+            {
+                "model": self.ollama_model,
+                "prompt": prompt,
+                "stream": False,
+                "options": {"temperature": 0.2},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.ollama_host}/api/generate",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                body = json.loads(res.read().decode("utf-8"))
+                summary = str(body.get("response", "")).strip()
+                if summary:
+                    return summary
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
+            pass
+
+        return joined_text
+
+    def build_summary(self, joined_text):
+        """文字数閾値以下ならそのまま返し、超える場合のみ Ollama で要約する"""
+        if not self.enable_summary:
+            return joined_text
+        if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
+            return joined_text
+        return self._call_ollama_summarize(joined_text)
+
+    def build_scene_cards(self, card_entries, output_folder=None, parent_dir=""):
         """1シーン分のカード配列から集約済み cards 配列を生成する"""
         if not card_entries:
             return []
@@ -89,7 +183,39 @@ class IntegrateDataBuilder:
             prev_speaker = output_speaker
             prev_is_other = is_other
 
+        for card in merged_cards:
+            if output_folder and parent_dir:
+                joined_text = self.load_joined_card_texts(
+                    output_folder, parent_dir, card["text"]
+                )
+            else:
+                joined_text = "\n".join(card["text"])
+            card["summary"] = self.build_summary(joined_text)
+
         return merged_cards
+
+    def attach_summaries_to_existing_js(self, output_folder, js_filename="integrateData.js"):
+        """既存 integrateData.js を読み込み、各カードの summary を埋めて上書き保存する"""
+        js_path = os.path.join(output_folder, js_filename)
+        with open(js_path, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+
+        match = re.match(r"^const\s+integrateAllData\s*=\s*(.*);\s*$", raw, re.DOTALL)
+        if not match:
+            raise ValueError(f"integrateData.js の形式を解釈できません: {js_path}")
+
+        all_data = json.loads(match.group(1))
+        for scene in all_data:
+            parent_dir = str(scene.get("parentDir", ""))
+            for card in scene.get("cards", []):
+                card_ids = card.get("text", [])
+                joined_text = self.load_joined_card_texts(output_folder, parent_dir, card_ids)
+                card["summary"] = self.build_summary(joined_text)
+
+        json_text = json.dumps(all_data, ensure_ascii=False, indent=2)
+        with open(js_path, "w", encoding="utf-8") as f:
+            f.write(f"const integrateAllData = {json_text};\n")
+        return js_path
 
     def write_integrate_data_js(self, output_folder, scenes_data):
         """output_folder/integrateData.js を出力する"""
@@ -100,7 +226,11 @@ class IntegrateDataBuilder:
             all_data.append(
                 {
                     "parentDir": parent_dir,
-                    "cards": self.build_scene_cards(card_entries),
+                    "cards": self.build_scene_cards(
+                        card_entries,
+                        output_folder=output_folder,
+                        parent_dir=parent_dir,
+                    ),
                 }
             )
 
