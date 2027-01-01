@@ -1,0 +1,12 @@
+import re
+
+TOKEN_PATTERN = re.compile(r"[A-Za-z0-9\u4e00-\u9fff\u30a0-\u30ff]{2,}")
+
+# 診断用メタデータとして残す閾値定数
+LOW_LOGPROB_THRESHOLD = -0.6
+HIGH_NO_SPEECH_THRESHOLD = 0.3
+HIGH_COMPRESSION_THRESHOLD = 2.2
+
+# 話者分離の既定パラメータ
+MIN_EMBEDDING_DURATION_SEC = 0.8
+DEFAULT_SPEAKER_THRESHOLD = 0.65

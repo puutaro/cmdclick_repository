@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="separate class whisper py"
+commit_tag="separate class whisper py  module"
 ### CMD_VARIABLE_SECTION_END
 
 
