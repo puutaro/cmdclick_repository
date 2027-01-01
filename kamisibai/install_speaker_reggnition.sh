@@ -63,7 +63,8 @@ echo "[3/4] ベース・OCR パッケージインストール..."
   faster-whisper \
   opencv-python \
   pytesseract \
-  pykakasi
+  pykakasi \
+  pillow
 
 if [ "$WITH_READING" -eq 1 ]; then
   echo "[3.5/4] 読み取得 (SudachiPy) インストール..."
