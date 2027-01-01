@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="insert summary to integrateData.js by replace douonigo"
+commit_tag="insert integrate js by index.htm. shuffle.html"
 ### CMD_VARIABLE_SECTION_END
 
 

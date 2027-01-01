@@ -3,9 +3,9 @@ import shutil
 from pathlib import Path
 
 def _find_integrateData(out_dir, file_name):
-    """config.json のパスを解決する（なければ None）"""
-    if out_dir.exists():
-        return out_dir / file_name 
+    file_path = out_dir / file_name
+    if file_path.is_file():
+        return out_dir / file_name
     return None
 
 

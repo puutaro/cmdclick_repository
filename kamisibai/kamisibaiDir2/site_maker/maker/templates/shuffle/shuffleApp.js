@@ -45,15 +45,21 @@ const ShuffleApp = (() => {
     };
 
     const getShuffleData = () => {
-        let raw = (typeof allData !== 'undefined' && typeof flattenAllData === 'function')
-            ? flattenAllData(allData)
-            : (typeof PageApp !== 'undefined' ? PageApp.getData() : []);
+        const useIntegrated =
+            typeof ShuffleMergeApp !== 'undefined' &&
+            ShuffleMergeApp.isEnabled() &&
+            typeof integrateAllData !== 'undefined' &&
+            Array.isArray(integrateAllData) &&
+            integrateAllData.length > 0;
 
-        if (typeof ShuffleMergeApp !== 'undefined' && ShuffleMergeApp.isEnabled()) {
-            raw = ShuffleMergeApp.mergeCards(raw);
-        }
-        return (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.filterCards === 'function')
-            ? SpeakerFilterApp.filterCards(raw)
+        const raw = useIntegrated
+            ? ShuffleMergeApp.fromIntegrateData(integrateAllData)
+            : ((typeof allData !== 'undefined' && typeof flattenAllData === 'function')
+                ? flattenAllData(allData)
+                : (typeof PageApp !== 'undefined' ? PageApp.getData() : []));
+
+        return (typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.filterCards === 'function')
+            ? ShuffleSpeakerFilterApp.filterCards(raw)
             : raw;
     };
 
@@ -232,7 +238,9 @@ const ShuffleApp = (() => {
                     ? Math.round(((globalIdx + 1) / totalAll) * 100)
                     : 0;
 
-                const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
+                const speakerLabel = (typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.getDisplayLabel === 'function')
+                    ? ShuffleSpeakerFilterApp.getDisplayLabel(d)
+                    : '';
                 const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
 
                 return (
@@ -285,8 +293,8 @@ const ShuffleApp = (() => {
 
         close: function(fromPopstate = false) {
             if (!this.isOpen()) return;
-            if (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
-                SpeakerFilterApp.closePanel();
+            if (typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.closePanel === 'function') {
+                ShuffleSpeakerFilterApp.closePanel();
             }
             ShuffleOverlayApp.close({ fromPopstate });
         },
@@ -326,8 +334,8 @@ const ShuffleApp = (() => {
                     ShuffleTextSizeApp.apply(ShuffleTextSizeApp.key);
                 }
             }
-            if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.syncTargets === 'function') {
-                SpeakerFilterApp.syncTargets();
+            if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.syncTargets === 'function') {
+                ShuffleSpeakerFilterApp.syncTargets();
             }
             if (shuffleOverlay.querySelector('#shuffle-dialog') && typeof ShuffleMergeApp !== 'undefined') {
                 if (typeof ShuffleMergeApp.init === 'function') {
@@ -368,8 +376,8 @@ const ShuffleToolbarApp = createVisibilityToggleApp(
         closeText: '表示',
         lockScrollMs: 0,
         onBeforeChange: (nextOpen) => {
-            if (!nextOpen && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
-                SpeakerFilterApp.closePanel();
+            if (!nextOpen && typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.closePanel === 'function') {
+                ShuffleSpeakerFilterApp.closePanel();
             }
         },
     }

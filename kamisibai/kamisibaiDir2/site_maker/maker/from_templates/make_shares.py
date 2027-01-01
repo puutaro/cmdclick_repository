@@ -23,6 +23,8 @@ class ShareFileMaker:
         visibility_toggle_path = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "mergeApp.js")
         visibility_toggle_path = self._fromTemplates.copy(
+            self._share_dir_path, js_dir, "createSpeakerFilterApp.js")
+        visibility_toggle_path = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "visibilityToggle.js")
         layout_toolbar_rows_by_count = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "layoutToolbarRowsByCount.js")

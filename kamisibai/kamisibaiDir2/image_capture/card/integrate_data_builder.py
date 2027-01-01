@@ -59,7 +59,7 @@ class IntegrateDataBuilder:
         return len(re.sub(r"\s+", "", text))
 
     def load_joined_card_texts(self, output_folder, parent_dir, card_ids):
-        """text 配列の ID が指す text.txt を改行区切りで結合する（欠損は空文字）"""
+        """textIds 配列の ID が指す text.txt を改行区切りで結合する（欠損は空文字）"""
         lines = []
         for card_id in card_ids:
             pad_id = str(card_id).zfill(6)
@@ -276,7 +276,7 @@ class IntegrateDataBuilder:
 
             if can_merge:
                 prev = merged_cards[-1]
-                prev["text"].append(card_id)
+                prev["textIds"].append(card_id)
                 prev["endTime"] = end_time
             else:
                 merged_cards.append(
@@ -285,7 +285,7 @@ class IntegrateDataBuilder:
                         "startTime": start_time,
                         "endTime": end_time,
                         "speaker": output_speaker,
-                        "text": [card_id],
+                        "textIds": [card_id],
                     }
                 )
 
@@ -295,10 +295,10 @@ class IntegrateDataBuilder:
         for card in merged_cards:
             if output_folder and parent_dir:
                 joined_text = self.load_joined_card_texts(
-                    output_folder, parent_dir, card["text"]
+                    output_folder, parent_dir, card["textIds"]
                 )
             else:
-                joined_text = "\n".join(card["text"])
+                joined_text = "\n".join(card["textIds"])
             card["summary"] = self.build_summary(
                 joined_text,
                 conflict_map=conflict_map,
@@ -326,7 +326,7 @@ class IntegrateDataBuilder:
                 self._collect_scene_conflict_context(output_folder, parent_dir)
             )
             for card in scene.get("cards", []):
-                card_ids = card.get("text", [])
+                card_ids = card.get("textIds", [])
                 joined_text = self.load_joined_card_texts(output_folder, parent_dir, card_ids)
                 card["summary"] = self.build_summary(
                     joined_text,

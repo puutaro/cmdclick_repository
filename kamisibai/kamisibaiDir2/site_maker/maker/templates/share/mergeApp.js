@@ -5,6 +5,43 @@ const MERGE_STORAGE_KEYS = {
     search: 'storyboard_merge_search_enabled',
 };
 
+const flattenIntegrateData = (rawIntegrate, pageSize = 50) => {
+    if (!Array.isArray(rawIntegrate)) return [];
+    const out = [];
+
+    for (const entry of rawIntegrate) {
+        if (!entry || !Array.isArray(entry.cards)) continue;
+        const parentDir = String(entry.parentDir || '').replace(/^\/+|\/+$/g, '');
+
+        for (let i = 0; i < entry.cards.length; i++) {
+            const card = entry.cards[i] || {};
+            const rawIds = Array.isArray(card.textIds)
+                ? card.textIds
+                : (Array.isArray(card.text) ? card.text : []);
+            const textIds = rawIds
+                .map(id => String(id ?? '').padStart(6, '0'))
+                .filter(Boolean);
+            const leadId = String(card.leadId ?? textIds[0] ?? card.inteId ?? i).padStart(6, '0');
+            const summaryText = (typeof card.summary === 'string') ? card.summary : '';
+            const fallbackText = rawIds.length > 0 ? textIds.join('\n') : String(card.text ?? '');
+
+            out.push({
+                ...card,
+                id: leadId,
+                inteId: String(card.inteId ?? String(i).padStart(6, '0')),
+                textIds,
+                parentDir,
+                img: `scenes/${parentDir}/${leadId}/image.webp`,
+                text: summaryText || fallbackText,
+                summary: summaryText,
+                isIntegrated: true,
+                page: Math.floor(out.length / pageSize) + 1,
+            });
+        }
+    }
+    return out;
+};
+
 const createMergeApp = (storageKey = 'storyboard_merge_enabled', options = {}) => {
     const {
         defaultEnabled = true,
@@ -16,23 +53,12 @@ const createMergeApp = (storageKey = 'storyboard_merge_enabled', options = {}) =
         inactiveBorderColor = '#ddd',
         activeBgColor = '#e7f3ff',
         inactiveBgColor = '#fff',
+        isOtherSpeaker = null,
         onChange = null,
     } = options;
 
     let enabled = defaultEnabled;
-
-    const normalizeSpeaker = (card) => {
-        const s = (card && typeof card.speaker === 'string') ? card.speaker.trim() : '';
-        return s || 'UNK';
-    };
-
-    const isOtherCard = (card) => {
-        if (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.isOtherSpeaker === 'function') {
-            return SpeakerFilterApp.isOtherSpeaker(card);
-        }
-        return false;
-    };
-
+    
     const getButton = () => (buttonSelector ? document.querySelector(buttonSelector) : null);
 
     const syncUi = () => {
@@ -42,44 +68,6 @@ const createMergeApp = (storageKey = 'storyboard_merge_enabled', options = {}) =
         btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
         btn.style.borderColor = inactiveBorderColor;
         btn.style.background = inactiveBgColor;
-    };
-
-    const mergeCards = (cards) => {
-        const merged = [];
-        let prevSpeaker = null;
-        let prevIsOther = false;
-
-        for (const card of cards) {
-            const sp = normalizeSpeaker(card);
-            const isOther = isOtherCard(card);
-            const sim = Number(card.before_similarity);
-            const canMerge =
-                merged.length > 0 &&
-                !isOther &&
-                !prevIsOther &&
-                Number.isFinite(sim) &&
-                sim >= similarityThreshold &&
-                prevSpeaker === sp;
-
-            if (canMerge) {
-                const prev = merged[merged.length - 1];
-                const nextText = String(card.text ?? '');
-                prev.text = nextText ? `${prev.text}\n${nextText}` : prev.text;
-                if (card.endTime) prev.endTime = card.endTime;
-            } else {
-                merged.push({
-                    ...card,
-                    text: String(card.text ?? ''),
-                });
-            }
-            prevSpeaker = sp;
-            prevIsOther = isOther;
-        }
-
-        return merged.map((card, idx) => ({
-            ...card,
-            page: Math.floor(idx / pageSize) + 1,
-        }));
     };
 
     const setEnabled = (nextEnabled, meta = {}) => {
@@ -100,7 +88,7 @@ const createMergeApp = (storageKey = 'storyboard_merge_enabled', options = {}) =
     return {
         get storageKey() { return storageKey; },
         isEnabled: () => enabled,
-        mergeCards,
+        fromIntegrateData: (rawIntegrate) => flattenIntegrateData(rawIntegrate, pageSize),
         sync: syncUi,
         setEnabled,
         init: function() {
