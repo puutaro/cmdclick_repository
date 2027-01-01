@@ -27,9 +27,9 @@ scriptFileName=kamisibai_whisper.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-mode=HTML
-srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/【緊急収録】米軍がキューバ攻撃、トランプの本当の狙いは…元陸将「第2弾あると思います」小川清史.mp4
-outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20270101/民間の提言で政治が変わる！_皇室典範改正・減税が実現_外国人政策も前進｜柳ヶ瀬裕文_倉山満_渡瀬裕哉_小川清史【救国シンクタンクLIVE】
+mode=ALL
+srcMp4Path=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src/なぜ日本が30年停滞したのか？真の原因は「過剰な規制」だった【経済学者・蔵研也】_end_trim_5min.mp4
+outDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20261230/なぜ日本が30年停滞したのか？真の原因は「過剰な規制」だった【経済学者・蔵研也】1min
 prompt="民間の提言で政治が変わる 皇室典範改正・減税が実現 外国人政策も前進 柳ヶ瀬裕文 倉山満 渡瀬裕哉 小川清史 救国シンクタンク"
 lang=ja
 model=large-v3
