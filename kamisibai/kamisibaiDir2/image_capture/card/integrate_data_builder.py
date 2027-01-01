@@ -22,6 +22,8 @@ class IntegrateDataBuilder:
         ollama_model="qwen2.5:14b",
         ollama_host="http://localhost:11434",
         enable_summary=True,
+        reading_analyzer=None,
+        mark_summary_conflicts=True,
     ):
         self.similarity_threshold = similarity_threshold
         self.other_ratio_threshold = other_ratio_threshold
@@ -29,6 +31,8 @@ class IntegrateDataBuilder:
         self.ollama_model = ollama_model
         self.ollama_host = ollama_host.rstrip("/")
         self.enable_summary = enable_summary
+        self.reading_analyzer = reading_analyzer
+        self.mark_summary_conflicts = mark_summary_conflicts
 
     @staticmethod
     def normalize_speaker(speaker):
@@ -113,15 +117,120 @@ class IntegrateDataBuilder:
 
         return joined_text
 
-    def build_summary(self, joined_text):
+    def _apply_summary_conflict_marks(
+        self,
+        summary,
+        conflict_map=None,
+        term_counts=None,
+        ocr_terms=None,
+        prompt_reading_map=None,
+    ):
+        """要約文に既存の同音異語・OCR・prompt名詞競合マークを付与する（二重ラップ防止）"""
+        if not summary or not self.mark_summary_conflicts or self.reading_analyzer is None:
+            return summary
+        if "【⚠️" in summary:
+            return summary
+
+        marked, _, _ = self.reading_analyzer.mark_review_terms(
+            summary,
+            conflict_map or {},
+            term_counts or Counter(),
+            ocr_terms or [],
+            prompt_reading_map or {},
+        )
+        return marked
+
+    def build_summary(
+        self,
+        joined_text,
+        conflict_map=None,
+        term_counts=None,
+        ocr_terms=None,
+        prompt_reading_map=None,
+    ):
         """文字数閾値以下ならそのまま返し、超える場合のみ Ollama で要約する"""
         if not self.enable_summary:
             return joined_text
         if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
             return joined_text
-        return self._call_ollama_summarize(joined_text)
 
-    def build_scene_cards(self, card_entries, output_folder=None, parent_dir=""):
+        summary = self._call_ollama_summarize(joined_text)
+        if summary == joined_text:
+            return summary
+        return self._apply_summary_conflict_marks(
+            summary,
+            conflict_map=conflict_map,
+            term_counts=term_counts,
+            ocr_terms=ocr_terms,
+            prompt_reading_map=prompt_reading_map,
+        )
+
+    def _collect_scene_conflict_context(self, output_folder, parent_dir):
+        """既存出力からシーン単位の競合コンテキストを復元する"""
+        conflict_map = {}
+        term_counts = Counter()
+        ocr_terms = []
+        seen_ocr = set()
+
+        scene_dir = os.path.join(output_folder, "scenes", parent_dir)
+        if os.path.isdir(scene_dir):
+            for entry in sorted(os.listdir(scene_dir)):
+                card_dir = os.path.join(scene_dir, entry)
+                if not os.path.isdir(card_dir):
+                    continue
+
+                cfg_path = os.path.join(card_dir, "card_config.json")
+                if os.path.isfile(cfg_path):
+                    try:
+                        with open(cfg_path, "r", encoding="utf-8") as f:
+                            cfg = json.load(f)
+                    except Exception:
+                        cfg = {}
+
+                    hotwords = str(cfg.get("ocr_hotwords_rolling", ""))
+                    for tok in hotwords.split():
+                        if tok and tok not in seen_ocr:
+                            seen_ocr.add(tok)
+                            ocr_terms.append(tok)
+
+                    for item in cfg.get("review_terms", []):
+                        term = item.get("term")
+                        if not term:
+                            continue
+                        term_counts[term] = max(term_counts[term], int(item.get("count", 1) or 1))
+                        conflict_map[term] = {
+                            "reading": item.get("reading", ""),
+                            "candidates": list(item.get("candidates", [])),
+                            "mass_word": list(item.get("mass_word", [])),
+                            "second_mass_word": list(item.get("second_mass_word", [])),
+                            "count": term_counts[term],
+                            "reason": "homophone_group",
+                        }
+
+        prompt_reading_map = {}
+        cfg_path = os.path.join(output_folder, "config.json")
+        if self.reading_analyzer is not None and os.path.isfile(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    proj = json.load(f)
+                prompt_nouns = proj.get("initial_prompt_nouns", [])
+                if prompt_nouns:
+                    prompt_reading_map = self.reading_analyzer.build_reading_map(prompt_nouns)
+            except Exception:
+                prompt_reading_map = {}
+
+        return conflict_map, term_counts, ocr_terms, prompt_reading_map
+
+    def build_scene_cards(
+        self,
+        card_entries,
+        output_folder=None,
+        parent_dir="",
+        conflict_map=None,
+        term_counts=None,
+        ocr_terms=None,
+        prompt_reading_map=None,
+    ):
         """1シーン分のカード配列から集約済み cards 配列を生成する"""
         if not card_entries:
             return []
@@ -190,7 +299,13 @@ class IntegrateDataBuilder:
                 )
             else:
                 joined_text = "\n".join(card["text"])
-            card["summary"] = self.build_summary(joined_text)
+            card["summary"] = self.build_summary(
+                joined_text,
+                conflict_map=conflict_map,
+                term_counts=term_counts,
+                ocr_terms=ocr_terms,
+                prompt_reading_map=prompt_reading_map,
+            )
 
         return merged_cards
 
@@ -207,17 +322,34 @@ class IntegrateDataBuilder:
         all_data = json.loads(match.group(1))
         for scene in all_data:
             parent_dir = str(scene.get("parentDir", ""))
+            conflict_map, term_counts, ocr_terms, prompt_reading_map = (
+                self._collect_scene_conflict_context(output_folder, parent_dir)
+            )
             for card in scene.get("cards", []):
                 card_ids = card.get("text", [])
                 joined_text = self.load_joined_card_texts(output_folder, parent_dir, card_ids)
-                card["summary"] = self.build_summary(joined_text)
+                card["summary"] = self.build_summary(
+                    joined_text,
+                    conflict_map=conflict_map,
+                    term_counts=term_counts,
+                    ocr_terms=ocr_terms,
+                    prompt_reading_map=prompt_reading_map,
+                )
 
         json_text = json.dumps(all_data, ensure_ascii=False, indent=2)
         with open(js_path, "w", encoding="utf-8") as f:
             f.write(f"const integrateAllData = {json_text};\n")
         return js_path
 
-    def write_integrate_data_js(self, output_folder, scenes_data):
+    def write_integrate_data_js(
+        self,
+        output_folder,
+        scenes_data,
+        conflict_map=None,
+        term_counts=None,
+        ocr_terms=None,
+        prompt_reading_map=None,
+    ):
         """output_folder/integrateData.js を出力する"""
         all_data = []
         for scene in scenes_data:
@@ -230,6 +362,10 @@ class IntegrateDataBuilder:
                         card_entries,
                         output_folder=output_folder,
                         parent_dir=parent_dir,
+                        conflict_map=conflict_map,
+                        term_counts=term_counts,
+                        ocr_terms=ocr_terms,
+                        prompt_reading_map=prompt_reading_map,
                     ),
                 }
             )

@@ -32,7 +32,9 @@ class CardExtractorPipeline:
         self.similarity_analyzer = similarity_analyzer or FrameSimilarityAnalyzer()
         self.reading_analyzer = reading_analyzer or ReadingAnalyzer()
         self.speaker_diarizer = speaker_diarizer or SpeakerDiarizer(self.audio_preprocessor)
-        self.integrate_data_builder = integrate_data_builder or IntegrateDataBuilder()
+        self.integrate_data_builder = integrate_data_builder or IntegrateDataBuilder(
+            reading_analyzer=self.reading_analyzer
+        )
         self.whisper_model_cls = whisper_model_cls
 
     def extract_cards(
@@ -235,6 +237,10 @@ class CardExtractorPipeline:
                     "cards": scene_card_entries,
                 }
             ],
+            conflict_map=conflict_map,
+            term_counts=term_counts,
+            ocr_terms=prev_ocr_terms,
+            prompt_reading_map=prompt_reading_map,
         )
         print(
             f"\n\n[+] 処理終了！ 出力先: {output_folder} "
