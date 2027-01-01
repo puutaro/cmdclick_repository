@@ -29,10 +29,10 @@ scriptFileName=bulk_donwload_and_kamisibai_whisper.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-URL_LIST_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20261231/yt_urls.py
+URL_LIST_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20270101/play_list.py
 DOWNLOAD_DIR_PATH=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/download
 mode=ALL
-rootOutDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20261231
+rootOutDirPath=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/kami_whisper/20270101
 prompt=ハッキングの練習動画
 lang=ja
 model=large-v3
@@ -47,6 +47,22 @@ sceneDirName="scene_01"
 ### Please write bellow with shell script
 
 set -euo pipefail
+if [ ! -f "${URL_LIST_PATH}" ];then
+	echo "URL_LIST_PATH not found: ${URL_LIST_PATH}"
+	exit 1
+fi
+if [ ! -d "${DOWNLOAD_DIR_PATH}" ];then
+	echo "DOWNLOAD_DIR_PATH not found: ${DOWNLOAD_DIR_PATH}"
+	exit 1
+fi
+if [ ! -d "${rootOutDirPath}" ];then
+	echo "rootOutDirPath not found: ${rootOutDirPath}"
+	exit 1
+fi
+if [ "${rootOutDirPath}" = "${DOWNLOAD_DIR_PATH}" ];then
+	echo "rootOutDirPath must not equal DOWNLOAD_DIR_PATH:rootOutDirPath ${rootOutDirPath}, DOWNLOAD_DIR_PATH: ${DOWNLOAD_DIR_PATH}"
+	exit 1
+fi
 readonly CUR_DIR_PATH="$(dirname "$0")"
 readonly YT_DOWNLOAD_SHELL_PATH="${CUR_DIR_PATH}/download_yt.sh"
 readonly KAMISIBAI_SHELL_PATH="${CUR_DIR_PATH}/kamisibai_whisper.sh"

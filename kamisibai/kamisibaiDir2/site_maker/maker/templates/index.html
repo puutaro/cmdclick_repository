@@ -529,21 +529,25 @@
         };
 
         const PageApp = (() => {
-            const MERGE_PAGE_SIZE = 50;
+            const PAGE_SIZE = 50;
             const getData = () => {
                 let raw = (typeof allData !== 'undefined') ? flattenAllData(allData) : [];
                 if (typeof MergeApp !== 'undefined' && MergeApp.isEnabled()) {
                     raw = MergeApp.mergeCards(raw);
                 }
-                return (typeof SpeakerFilterApp !== 'undefined') ? SpeakerFilterApp.filterCards(raw) : raw;
+                const filtered = (typeof SpeakerFilterApp !== 'undefined')
+                    ? SpeakerFilterApp.filterCards(raw)
+                    : raw;
+
+                return filtered.map((card, idx) => ({
+                    ...card,
+                    page: Math.floor(idx / PAGE_SIZE) + 1,
+                }));
             };
             const getTotalPages = () => {
                 const data = getData();
                 if (data.length === 0) return 1;
-                if (typeof MergeApp !== 'undefined' && MergeApp.isEnabled()) {
-                    return Math.max(1, Math.ceil(data.length / MERGE_PAGE_SIZE));
-                }
-                return Math.max(1, ...data.map(d => Number(d.page) || 1));
+                return Math.max(1, Math.ceil(data.length / PAGE_SIZE));
             };
 
             const getPageFromUrl = () => {
@@ -1074,8 +1078,17 @@
             };
 
             const applyFilter = () => {
-                const targetPage = Math.max(1, Number(PageApp.currentPage) || 1);
-                PageApp.renderPage(targetPage, { updateUrl: true, push: false, scrollTop: false });
+                if (typeof ScrollService !== 'undefined') {
+                    ScrollService.lockUntil = Date.now() + 800;
+                    ScrollService.lastScrollY = 0;
+                    try {
+                        sessionStorage.setItem(
+                            window.location.pathname + '?page=1_scroll',
+                            '0'
+                        );
+                    } catch (_) {}
+                }
+                PageApp.renderPage(1, { updateUrl: true, push: false, scrollTop: true });
 
                 if (typeof SearchApp !== 'undefined' && SearchApp.isActive() && SearchApp.currentQuery) {
                     SearchApp.renderSearch(SearchApp.currentQuery, 1);
