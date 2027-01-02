@@ -27,6 +27,24 @@ body.shuffle-mode #shuffle-overlay {
     overflow: hidden;
     box-sizing: border-box;
 }
+#shuffle-dialog .content {
+    position: relative;
+    padding: 20px 0;
+    flex: 1;
+    min-width: 0;
+}
+#shuffle-dialog .timestamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 0 20px;
+}
+#shuffle-dialog .text-line-row {
+    padding: 2px 20px;
+    box-sizing: border-box;
+}
 #shuffle-cards-container {
     flex: 1;
     overflow-y: auto;

@@ -279,9 +279,8 @@ const ShuffleApp = (() => {
                     ? renderCardTextHtml(d.text || '', {
                         fallbackSpeaker: speakerLabel,
                         hasEmbeddedSpeakerLabel: Boolean(d.hasEmbeddedSpeakerLabel),
-                        inspectBtnHtml,
                     })
-                    : (inspectBtnHtml + escapeHtml(speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '')));
+                    : escapeHtml(speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || ''));
 
                 return (
                     '<div class="card">' +
@@ -293,6 +292,7 @@ const ShuffleApp = (() => {
                                 '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
                                 '<span class="card-progress">' + totalPct + '%</span>' +
                             '</div>' +
+                            inspectBtnHtml +
                             '<div class="text">' + textHtml + '</div>' +
                         '</div>' +
                     '</div>'
