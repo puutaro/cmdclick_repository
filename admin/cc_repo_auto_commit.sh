@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="summrylevel2 and change dir configure"
+commit_tag="remove newline adding "
 ### CMD_VARIABLE_SECTION_END
 
 

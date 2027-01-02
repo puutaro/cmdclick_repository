@@ -12,23 +12,6 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
     """類似度閾値以上の隣接カードを話者不問で集約し、integrateDataLevel2.js を生成する"""
 
     @staticmethod
-    def format_summary_linebreaks(text):
-        """「。」の直後で改行する。末尾の「。」の後ろには改行を付けない。箇条書き行は維持する"""
-        if not text:
-            return text
-        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-        lines = []
-        for line in normalized.split("\n"):
-            stripped = line.lstrip()
-            if stripped.startswith(("・", "- ", "* ")):
-                lines.append(line)
-            else:
-                lines.append(
-                    re.sub(r"。([」』）］】》〉】]*)(?!\s*$)", r"。\1\n", line)
-                )
-        return "\n".join(lines)
-
-    @staticmethod
     def _parse_js_array(js_path, var_name):
         if not os.path.isfile(js_path):
             return []
@@ -272,7 +255,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                 reused_summary = lookup.get((str(parent_dir), tuple(text_ids)))
 
             if reused_summary is not None:
-                summary = self.format_summary_linebreaks(reused_summary)
+                summary = reused_summary
             else:
                 ollama_input = self._build_ollama_input(
                     output_folder=output_folder,
@@ -289,7 +272,6 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                     ocr_terms=ocr_terms,
                     prompt_reading_map=prompt_reading_map,
                 )
-                summary = self.format_summary_linebreaks(summary)
 
             merged_cards.append(
                 {
