@@ -284,7 +284,7 @@ class IntegrateDataBuilder:
                         "inteId": f"{len(merged_cards):06d}",
                         "startTime": start_time,
                         "endTime": end_time,
-                        "speaker": output_speaker,
+                        "speakers": [output_speaker],
                         "textIds": [card_id],
                     }
                 )

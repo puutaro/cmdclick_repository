@@ -248,7 +248,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             text_ids = block["textIds"]
             unique_speakers = list(dict.fromkeys(block["rawSpeakers"]))
             is_same_speaker = len(unique_speakers) == 1 and unique_speakers[0] != "other"
-            output_speaker = unique_speakers[0] if is_same_speaker else "other"
+            speakers = [unique_speakers[0]] if is_same_speaker else unique_speakers
 
             reused_summary = None
             if is_same_speaker:
@@ -278,7 +278,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                     "inteId": f"{idx:06d}",
                     "startTime": block["startTime"],
                     "endTime": block["endTime"],
-                    "speaker": output_speaker,
+                    "speakers": speakers,
                     "textIds": text_ids,
                     "summary": summary,
                 }

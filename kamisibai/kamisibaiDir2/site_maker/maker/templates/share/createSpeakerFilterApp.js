@@ -13,9 +13,15 @@ const createSpeakerFilterApp = (options = {}) => {
     let activeTargetKey = null;
     let initialized = false;
 
-    const getCardSpeaker = (card) => {
-        const s = (card && typeof card.speaker === 'string') ? card.speaker.trim() : '';
-        return s || 'UNK';
+    const getCardSpeakers = (card) => {
+        const rawList = Array.isArray(card?.speakers)
+            ? card.speakers
+            : (typeof card?.speaker === 'string' ? [card.speaker] : []);
+        const cleaned = rawList
+            .map(s => String(s ?? '').trim())
+            .filter(Boolean);
+        const unique = Array.from(new Set(cleaned));
+        return unique.length > 0 ? unique : ['UNK'];
     };
 
     const getSpeakerBucket = (speaker) => {
@@ -27,7 +33,7 @@ const createSpeakerFilterApp = (options = {}) => {
         return ((count / totalCards) * 100).toFixed(1) + '%';
     };
 
-    const getSourceCards = () => {
+    const resolveMergeContext = () => {
         const mergeAppRef = (globalName === 'ShuffleSpeakerFilterApp' && typeof ShuffleMergeApp !== 'undefined')
             ? ShuffleMergeApp
             : (typeof MergeApp !== 'undefined' ? MergeApp : null);
@@ -43,10 +49,17 @@ const createSpeakerFilterApp = (options = {}) => {
             ? integrateAllDataLevel2
             : (typeof integrateAllData !== 'undefined' ? integrateAllData : []);
 
+        const hasIntegrateSource = Array.isArray(integrateSource) && integrateSource.length > 0;
         const useIntegrated =
             typeof options.getIntegratedCards === 'function'
-                ? options.getIntegratedCards()
-                : (mergeAppRef && mergeAppRef.isEnabled() && Array.isArray(integrateSource) && integrateSource.length > 0);
+                ? options.getIntegratedCards(mode, integrateSource)
+                : Boolean(mergeAppRef && mergeAppRef.isEnabled() && hasIntegrateSource);
+
+        return { mergeAppRef, mode, integrateSource, useIntegrated };
+    };
+
+    const getSourceCards = () => {
+        const { mergeAppRef, integrateSource, useIntegrated } = resolveMergeContext();
 
         if (useIntegrated && mergeAppRef && typeof mergeAppRef.fromIntegrateData === 'function') {
             return mergeAppRef.fromIntegrateData(integrateSource);
@@ -60,8 +73,10 @@ const createSpeakerFilterApp = (options = {}) => {
         speakerCounts = new Map();
 
         for (const card of sourceCards) {
-            const sp = getCardSpeaker(card);
-            speakerCounts.set(sp, (speakerCounts.get(sp) || 0) + 1);
+            const speakers = getCardSpeakers(card);
+            for (const sp of speakers) {
+                speakerCounts.set(sp, (speakerCounts.get(sp) || 0) + 1);
+            }
         }
 
         const cfgSpeakers = (typeof configData !== 'undefined' && Array.isArray(configData.speakers))
@@ -225,21 +240,39 @@ const createSpeakerFilterApp = (options = {}) => {
             if (totalKeys === 0 || selectedKeys.size === totalKeys) return cards;
             if (selectedKeys.size === 0) return [];
             return cards.filter(card => {
-                const sp = getCardSpeaker(card);
-                return selectedKeys.has(getSpeakerBucket(sp));
+                const speakers = getCardSpeakers(card);
+                return speakers.some(sp => selectedKeys.has(getSpeakerBucket(sp)));
             });
         },
         getDisplayLabel: function(card) {
             if (!initialized) buildGroups();
-            const sp = getCardSpeaker(card);
-            return otherSpeakers.has(sp) ? '他' : sp;
+            const speakers = getCardSpeakers(card);
+            const labels = speakers.map(sp => (otherSpeakers.has(sp) ? '他' : sp));
+            return Array.from(new Set(labels)).join('/');
         },
         isOtherSpeaker: function(card) {
             if (!initialized) buildGroups();
-            const sp = getCardSpeaker(card);
-            return otherSpeakers.has(sp);
+            const speakers = getCardSpeakers(card);
+            return speakers.every(sp => otherSpeakers.has(sp));
         },
     };
+};
+
+const hasIntegrateSourceForMode = (mergeAppRef, mode) => {
+    if (!mergeAppRef || typeof mergeAppRef.isEnabled !== 'function' || !mergeAppRef.isEnabled()) {
+        return false;
+    }
+    if (
+        mode === 'ultra' &&
+        typeof integrateAllDataLevel2 !== 'undefined' &&
+        Array.isArray(integrateAllDataLevel2) &&
+        integrateAllDataLevel2.length > 0
+    ) {
+        return true;
+    }
+    return typeof integrateAllData !== 'undefined' &&
+        Array.isArray(integrateAllData) &&
+        integrateAllData.length > 0;
 };
 
 const SpeakerFilterApp = createSpeakerFilterApp({
@@ -260,12 +293,10 @@ const SpeakerFilterApp = createSpeakerFilterApp({
             btnId: 'search-speaker-filter-btn',
         },
     ],
-    getIntegratedCards: () =>
-        typeof MergeApp !== 'undefined' &&
-        MergeApp.isEnabled() &&
-        typeof integrateAllData !== 'undefined' &&
-        Array.isArray(integrateAllData) &&
-        integrateAllData.length > 0,
+    getIntegratedCards: (mode) => hasIntegrateSourceForMode(
+        typeof MergeApp !== 'undefined' ? MergeApp : null,
+        mode
+    ),
     onApply: () => {
         if (typeof ScrollService !== 'undefined') {
             ScrollService.lockUntil = Date.now() + 800;
@@ -292,12 +323,10 @@ const ShuffleSpeakerFilterApp = createSpeakerFilterApp({
             btnId: 'shuffle-speaker-filter-btn',
         },
     ],
-    getIntegratedCards: () =>
-        typeof ShuffleMergeApp !== 'undefined' &&
-        ShuffleMergeApp.isEnabled() &&
-        typeof integrateAllData !== 'undefined' &&
-        Array.isArray(integrateAllData) &&
-        integrateAllData.length > 0,
+    getIntegratedCards: (mode) => hasIntegrateSourceForMode(
+        typeof ShuffleMergeApp !== 'undefined' ? ShuffleMergeApp : null,
+        mode
+    ),
     onApply: () => {
         if (typeof ShuffleApp !== 'undefined' && ShuffleApp.isOpen()) {
             ShuffleApp.shuffle();

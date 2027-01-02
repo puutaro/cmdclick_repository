@@ -64,6 +64,18 @@ const resolveMergedTextFromIds = (card, parentDir, textIds, sourceMaps) => {
     return '';
 };
 
+const normalizeCardSpeakers = (card) => {
+    const rawList = Array.isArray(card?.speakers)
+        ? card.speakers
+        : (typeof card?.speaker === 'string' ? [card.speaker] : []);
+    const normalized = rawList
+        .map(sp => String(sp ?? '').trim())
+        .filter(Boolean);
+    const unique = Array.from(new Set(normalized));
+    return unique.length > 0 ? unique : ['UNK'];
+};
+
+
 const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAllData = undefined) => {
     if (!Array.isArray(rawIntegrate)) return [];
     const out = [];
@@ -91,6 +103,7 @@ const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAll
             const rawTextFallback = (typeof card.text === 'string') ? card.text : '';
             const fallbackText = mergedBody || rawTextFallback || textIds.join('\n');
             const bodyText = useSummary ? (summaryText || fallbackText) : (fallbackText || summaryText);
+            const speakers = normalizeCardSpeakers(card);
 
             out.push({
                 ...card,
@@ -101,6 +114,7 @@ const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAll
                 img: `scenes/${parentDir}/${leadId}/image.webp`,
                 text: bodyText,
                 summary: summaryText,
+                speakers,
                 mergeMode: mode,
                 isIntegrated: true,
             });
