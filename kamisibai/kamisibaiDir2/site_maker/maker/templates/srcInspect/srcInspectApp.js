@@ -225,6 +225,8 @@ const SourceInspectApp = (() => {
                                 <button type="button" class="img-size-btn" id="inspect-speaker-btn" onclick="SourceInspectApp.toggleSpeakerPanel()">全員</button>
                                 <span class="control-label">話者</span>
                             </div>
+                        </div>
+                        <div class="inspect-main-row">
                             <div class="footer-control-item speaker-filter-wrap merge-filter-wrap">
                                 <div id="inspect-merge-panel" class="speaker-filter-panel">
                                     <div id="inspect-merge-list" class="speaker-filter-list"></div>
@@ -232,8 +234,6 @@ const SourceInspectApp = (() => {
                                 <button type="button" class="img-size-btn" id="inspect-merge-btn" onclick="SourceInspectApp.toggleMergePanel()">OFF</button>
                                 <span class="control-label">集約</span>
                             </div>
-                        </div>
-                        <div class="inspect-main-row">
                             <div class="footer-control-item">
                                 <button type="button" class="img-size-btn" id="inspect-toolbar-btn" onclick="SourceInspectApp.toggleToolbar()">🔼</button>
                                 <span class="control-label" id="inspect-toolbar-label">表示</span>
