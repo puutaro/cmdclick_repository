@@ -1,4 +1,3 @@
-
 let prevBodyOverflow = null;
 
 const SOURCE_INSPECT_DIR_NAME = (typeof toDirectoryNameKey === 'function')
@@ -18,6 +17,8 @@ const SourceInspectApp = (() => {
     let cols = 1;
     let reversed = false;
     let isOpen = false;
+    let isSyncingMode = false;
+    let sourceIndexCache = null;
     let mergeApp = null;
     let toolbarApp = null;
     let imgScaleApp = null;
@@ -35,32 +36,63 @@ const SourceInspectApp = (() => {
         return flattenAllData(allData);
     };
 
-    const buildCardsForMode = (mode) => {
-        if (!sourceCard) return [];
-        const parentDir = String(sourceCard.parentDir || '').replace(/^\/+|\/+$/g, '');
-        const textInfos = Array.isArray(sourceCard.textInfos) ? sourceCard.textInfos : [];
+    const getSourceIndex = () => {
+        if (sourceIndexCache) return sourceIndexCache;
         const allFlat = getAllSourceCards();
-
         const byKey = new Map();
         const byId = new Map();
         for (const c of allFlat) {
             const padId = String(c.id ?? '').padStart(6, '0');
-            if (c.parentDir) byKey.set(`${c.parentDir}\0${padId}`, c);
+            const dir = String(c.parentDir || '').replace(/^\/+|\/+$/g, '');
+            if (dir) byKey.set(`${dir}\0${padId}`, c);
             if (!byId.has(padId)) byId.set(padId, c);
         }
+        sourceIndexCache = { byKey, byId };
+        return sourceIndexCache;
+    };
+
+    const resolveOffEntries = (card, parentDir) => {
+        const textInfos = Array.isArray(card.textInfos) ? card.textInfos : [];
+        const entries = [];
+        const seen = new Set();
+
+        const pushEntry = (rawId, rawSpeaker) => {
+            if (rawId === undefined || rawId === null || rawId === '') return;
+            const id = String(rawId).padStart(6, '0');
+            const key = `${parentDir}\0${id}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            entries.push({ id, speaker: rawSpeaker ? String(rawSpeaker) : '' });
+        };
+
+        if (textInfos.length > 0) {
+            for (const t of textInfos) pushEntry(t?.textId, t?.speaker);
+        } else if (Array.isArray(card.textIds) && card.textIds.length > 0) {
+            for (const id of card.textIds) pushEntry(id, '');
+        }
+        return entries;
+    };
+
+    const buildCardsForMode = (mode) => {
+        if (!sourceCard) return [];
+        const parentDir = String(sourceCard.parentDir || '').replace(/^\/+|\/+$/g, '');
+        const textInfos = Array.isArray(sourceCard.textInfos) ? sourceCard.textInfos : [];
 
         if (mode === 'off') {
-            const ids = textInfos.length > 0
-                ? textInfos.map(t => ({ id: String(t.textId || '').padStart(6, '0'), speaker: t.speaker }))
-                : (Array.isArray(sourceCard.textIds) ? sourceCard.textIds.map(id => ({ id: String(id).padStart(6, '0') })) : []);
+            const entries = resolveOffEntries(sourceCard, parentDir);
+            if (entries.length === 0) return [];
 
-            return ids.map(({ id, speaker }) => {
+            const { byKey, byId } = getSourceIndex();
+            return entries.map(({ id, speaker }) => {
                 const hit = (parentDir && byKey.get(`${parentDir}\0${id}`)) || byId.get(id);
+                const resolvedSpeaker = speaker || hit?.speaker || 'UNK';
                 if (hit) {
                     return {
                         ...hit,
-                        speaker: speaker || hit.speaker || 'UNK',
-                        speakers: [speaker || hit.speaker || 'UNK'],
+                        id,
+                        parentDir: hit.parentDir || parentDir,
+                        speaker: resolvedSpeaker,
+                        speakers: [resolvedSpeaker],
                         textRank: 'off',
                         hasEmbeddedSpeakerLabel: false,
                     };
@@ -72,18 +104,19 @@ const SourceInspectApp = (() => {
                     startTime: sourceCard.startTime || '',
                     endTime: sourceCard.endTime || '',
                     text: '',
-                    speaker: speaker || 'UNK',
-                    speakers: [speaker || 'UNK'],
+                    speaker: resolvedSpeaker,
+                    speakers: [resolvedSpeaker],
                     textRank: 'off',
                     hasEmbeddedSpeakerLabel: false,
                 };
             });
         }
 
+        const speakers = Array.isArray(sourceCard.speakers) && sourceCard.speakers.length > 0
+            ? sourceCard.speakers
+            : ['UNK'];
+
         if (mode === 'mid') {
-            const speakers = Array.isArray(sourceCard.speakers) && sourceCard.speakers.length > 0
-                ? sourceCard.speakers
-                : ['UNK'];
             const text = (typeof buildIntegratedCardText === 'function')
                 ? buildIntegratedCardText(sourceCard, textInfos, speakers, 'mid')
                 : (sourceCard.text || '');
@@ -96,9 +129,6 @@ const SourceInspectApp = (() => {
             }];
         }
 
-        const speakers = Array.isArray(sourceCard.speakers) && sourceCard.speakers.length > 0
-            ? sourceCard.speakers
-            : ['UNK'];
         const summary = sourceCard.rawSummary || sourceCard.summary || sourceCard.text || '';
         const text = (typeof buildIntegratedCardText === 'function')
             ? buildIntegratedCardText({ ...sourceCard, summary, isByAiSummary: true }, textInfos, speakers, mode)
@@ -134,18 +164,13 @@ const SourceInspectApp = (() => {
         }
     };
 
-    const rebuildSpeakerList = (resetSelection = false) => {
+    const renderSpeakerListDom = (speakers) => {
         const listEl = document.getElementById('inspect-speaker-list');
-        const speakers = getSpeakersInCurrentCards();
-        if (resetSelection || selectedSpeakers.size === 0) {
-            selectedSpeakers = new Set(speakers);
-        }
         if (!listEl) return;
         listEl.innerHTML = speakers.map(sp => {
             const checked = selectedSpeakers.has(sp) ? ' checked' : '';
             return `<label class="speaker-option"><input type="checkbox" value="${escapeHtml(sp)}"${checked} onchange="SourceInspectApp.onSpeakerChange(this.value, this.checked)"><span class="speaker-name">${escapeHtml(sp)}</span></label>`;
         }).join('');
-        syncSpeakerPanel();
     };
 
     const ensureMountDom = () => {
@@ -282,8 +307,8 @@ const SourceInspectApp = (() => {
                 listSelector: '#inspect-merge-list',
                 radioName: 'inspect_merge_mode',
                 onChange: () => {
-                    rebuildSpeakerList(true);
-                    renderCards();
+                    if (isSyncingMode) return;
+                    refreshView(true);
                 },
             });
             mergeApp.init();
@@ -298,7 +323,7 @@ const SourceInspectApp = (() => {
         return overlay;
     };
 
-    const renderCards = () => {
+    const refreshView = (resetSpeakers = false) => {
         const container = document.getElementById('inspect-cards-container');
         const titleEl = document.getElementById('inspect-title');
         const metaEl = document.getElementById('inspect-meta');
@@ -307,7 +332,16 @@ const SourceInspectApp = (() => {
 
         const mode = mergeApp ? mergeApp.getMode() : 'off';
         currentCards = buildCardsForMode(mode);
-        rebuildSpeakerList(false);
+
+        const speakers = getSpeakersInCurrentCards();
+        if (resetSpeakers) {
+            selectedSpeakers = new Set(speakers);
+        } else {
+            selectedSpeakers = new Set(speakers.filter(sp => selectedSpeakers.has(sp)));
+        }
+
+        renderSpeakerListDom(speakers);
+        syncSpeakerPanel();
 
         const filtered = currentCards.filter(c => {
             const list = Array.isArray(c.speakers) ? c.speakers : (c.speaker ? [c.speaker] : ['UNK']);
@@ -354,25 +388,30 @@ const SourceInspectApp = (() => {
             document.body.style.overflow = 'hidden';
             isOpen = true;
             document.body.classList.add('inspect-mode');
+
             sourceCard = card;
+            sourceIndexCache = null;
             const savedCols = parseInt(localStorage.getItem(KEYS.cols) || '', 10);
             cols = Number.isFinite(savedCols) ? Math.min(Math.max(1, savedCols), 10) : 1;
             reversed = localStorage.getItem(KEYS.reverse) === 'true';
 
             ensureMountDom();
-            mergeApp.setMode(getDefaultModeForRank(card.textRank), { source: 'inspect_open' });
-            selectedSpeakers.clear();
-            rebuildSpeakerList(true);
-            renderCards();
 
-            isOpen = true;
-            document.body.classList.add('inspect-mode');
+            isSyncingMode = true;
+            try {
+                mergeApp.setMode(getDefaultModeForRank(card.textRank), { source: 'inspect_open' });
+            } finally {
+                isSyncingMode = false;
+            }
+            refreshView(true);
+
             history.pushState({ mode: 'inspect' }, '');
         },
         close: function(fromPopstate = false) {
             if (!isOpen) return;
             isOpen = false;
             speakerPanelOpen = false;
+            sourceIndexCache = null;
             if (prevBodyOverflow !== null) {
                 document.body.style.overflow = prevBodyOverflow;
                 prevBodyOverflow = null;
@@ -390,14 +429,14 @@ const SourceInspectApp = (() => {
         changeCols: (delta) => {
             cols = Math.min(Math.max(1, cols + delta), 10);
             localStorage.setItem(KEYS.cols, String(cols));
-            renderCards();
+            refreshView(false);
         },
         cycleImgScale: () => imgScaleApp?.cycle(),
         cycleTextScale: () => textSizeApp?.cycle(),
         toggleReverse: () => {
             reversed = !reversed;
             localStorage.setItem(KEYS.reverse, String(reversed));
-            renderCards();
+            refreshView(false);
         },
         toggleToolbar: () => toolbarApp?.toggle(),
         toggleMergePanel: () => {
@@ -414,17 +453,17 @@ const SourceInspectApp = (() => {
             if (checked) selectedSpeakers.add(sp);
             else selectedSpeakers.delete(sp);
             syncSpeakerPanel();
-            renderCards();
+            refreshView(false);
         },
         selectAllSpeakers: () => {
             selectedSpeakers = new Set(getSpeakersInCurrentCards());
             syncSpeakerPanel();
-            renderCards();
+            refreshView(false);
         },
         clearAllSpeakers: () => {
             selectedSpeakers.clear();
             syncSpeakerPanel();
-            renderCards();
+            refreshView(false);
         },
     };
 })();
