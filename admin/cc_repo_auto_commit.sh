@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="remove page from data.js and other refuctor"
+commit_tag="integrate storage key"
 ### CMD_VARIABLE_SECTION_END
 
 

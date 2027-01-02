@@ -4,11 +4,11 @@ let searchTextSizeInitialized = false;
 let searchExtraToolbarInitialized = false;
 
 
-const SUGGEST_STORAGE_KEY = (() => {
-    const p = window.location.pathname;
-    const base = p.substring(0, p.lastIndexOf('/'));
-    return 'search_history_' + (base || 'root');
-})();
+const SEARCH_DIR_NAME = (typeof toDirectoryNameKey === 'function')
+    ? toDirectoryNameKey()
+    : 'root';
+
+const SUGGEST_STORAGE_KEY = 'search_history_' + SEARCH_DIR_NAME;
 
 const SearchExtraToolbarApp = createVisibilityToggleApp(
     null,

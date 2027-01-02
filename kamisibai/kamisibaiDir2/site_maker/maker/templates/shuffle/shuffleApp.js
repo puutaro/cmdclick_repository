@@ -2,11 +2,9 @@
 let shuffleImgScaleInitialized = false;
 let shuffleTextSizeInitialized = false;
 
-const SHUFFLE_PATH_BASE = (() => {
-    const p = window.location.pathname;
-    const base = p.substring(0, p.lastIndexOf('/'));
-    return base || 'root';
-})();
+const SHUFFLE_DIR_NAME = (typeof toDirectoryNameKey === 'function')
+    ? toDirectoryNameKey()
+    : 'root';
 
 const ShuffleApp = (() => {
     let capacity = null;
@@ -15,9 +13,9 @@ const ShuffleApp = (() => {
     let toolbarOpen = false;
     let cols = 1;
 
-    const STORAGE_KEY = 'storyboard_shuffle_capacity_' + SHUFFLE_PATH_BASE;
-    const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + SHUFFLE_PATH_BASE;
-    const COLS_KEY = 'storyboard_shuffle_cols_' + SHUFFLE_PATH_BASE;
+    const STORAGE_KEY = 'storyboard_shuffle_capacity_' + SHUFFLE_DIR_NAME;
+    const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + SHUFFLE_DIR_NAME;
+    const COLS_KEY = 'storyboard_shuffle_cols_' + SHUFFLE_DIR_NAME;
 
     const MIN_CAPACITY = 1;
     const MAX_CAPACITY = 500;
@@ -356,12 +354,12 @@ const ShuffleApp = (() => {
     };
 })();
 
-const ShuffleImgScaleApp = createImgScaleApp('storyboard_shuffle_img_scale_' + SHUFFLE_PATH_BASE, {
+const ShuffleImgScaleApp = createImgScaleApp('storyboard_shuffle_img_scale_' + SHUFFLE_DIR_NAME, {
     targetSelector: '#shuffle-cards-container',
     buttonSelector: '#shuffle-footer [data-shuffle-img-scale-btn]',
 });
 
-const ShuffleTextSizeApp = createTextSizeApp('storyboard_shuffle_text_scale_' + SHUFFLE_PATH_BASE, {
+const ShuffleTextSizeApp = createTextSizeApp('storyboard_shuffle_text_scale_' + SHUFFLE_DIR_NAME, {
     defaultKey: 'lg',
     targetSelector: '#shuffle-cards-container',
     buttonSelector: '#shuffle-footer [data-shuffle-text-scale-btn]',

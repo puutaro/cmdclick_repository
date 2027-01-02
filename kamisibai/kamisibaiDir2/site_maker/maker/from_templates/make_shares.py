@@ -20,6 +20,8 @@ class ShareFileMaker:
 
         
     def _write_share_js(self, js_dir):
+        to_directory_name_key_path = self._fromTemplates.copy(
+            self._share_dir_path, js_dir, "toDirectoryNameKey.js")
         visibility_toggle_path = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "mergeApp.js")
         visibility_toggle_path = self._fromTemplates.copy(
@@ -30,4 +32,4 @@ class ShareFileMaker:
             self._share_dir_path, js_dir, "layoutToolbarRowsByCount.js")
         open_zoom_link_path = self._fromTemplates.copy(
             self._share_dir_path, js_dir, "openZoomLink.js")
-        return f"{visibility_toggle_path}  {layout_toolbar_rows_by_count} ${open_zoom_link_path}"
+        return f"{visibility_toggle_path}  {layout_toolbar_rows_by_count} {open_zoom_link_path} {to_directory_name_key_path}"
