@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="imple srcInstracut dialog to shuffle"
+commit_tag="format text in index .html"
 ### CMD_VARIABLE_SECTION_END
 
 

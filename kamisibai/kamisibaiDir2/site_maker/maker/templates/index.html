@@ -206,21 +206,27 @@
             flex-shrink: 0;
         }
 
-        .content { padding: 20px; flex: 1; min-width: 0; min-height: 0; height: auto; }
+        .content {
+            position: relative;
+            padding: 20px 0;
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            height: auto;
+        }
         .timestamp-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             margin-bottom: 8px;
+            padding: 0 20px;
         }
-        .timestamp {
-            color: #0084ff;
-            font-size: 1.1rem;
-            font-weight: bold;
-            font-family: monospace;
-            line-height: 1;
-            min-width: 0;
+        .text-line-row {
+            display: block;
+            margin-bottom: 3px;
+            padding: 2px 20px;
+            box-sizing: border-box;
         }
         .card-progress {
             color: #0084ff;
@@ -230,14 +236,6 @@
             line-height: 1;
             white-space: nowrap;
             flex-shrink: 0;
-        }
-        .text {
-            font-size: calc(1.4rem * var(--text-scale, 1));
-            line-height: 1.4;
-            color: #050505;
-            white-space: pre-line;
-            word-break: break-all;
-            overflow-wrap: break-word;
         }
         .toolbar-chunk-row {
             display: flex;
@@ -412,6 +410,7 @@
     <script src="js/integrateData.js"></script>
     <script src="js/integrateDataLevel2.js"></script>
     <script src="js/share/toDirectoryNameKey.js"></script>
+    <script src="js/format/formatCardText.js"></script>
     <script src="js/share/mergeApp.js"></script>
     <script src="js/share/createSpeakerFilterApp.js"></script>
     <script src="js/share/openZoomLink.js"></script>
@@ -662,12 +661,21 @@
                         const startText = d.startTime || '';
                         const endText = d.endTime || '';
                         const timeText = (startText && endText) ? `${startText} - ${endText}` : (startText || endText || d.time || '');
-                        const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
-                        const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
+
+                        // ★ ここを差し替え
+                        const rawSpeakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : (d.speaker || d.speakers?.[0] || '');
+                        const speakerLabel = rawSpeakerLabel ? normalizeSpeakerLabel(rawSpeakerLabel) : '';
                         const canInspect = d.textRank === 'high' || d.textRank === 'low';
                         const inspectBtnLabel = d.textRank === 'high' ? 'H' : 'L';
                         const inspectBtnHtml = canInspect
-                            ? '<button type="button" class="inspect-open-btn" title="原文・構成カードを表示" onclick="return PageApp.openInspectAt(' + idx + ', event);">' + inspectBtnLabel + '</button>' : '';
+                            ? '<button type="button" class="inspect-open-btn" title="原文・構成カードを表示" onclick="return PageApp.openInspectAt(' + idx + ', event);">' + inspectBtnLabel + '</button>'
+                            : '';
+                        const bodyHtml = (typeof renderCardTextHtml === 'function')
+                            ? renderCardTextHtml(d.text || '', {
+                                fallbackSpeaker: speakerLabel,
+                                hasEmbeddedSpeakerLabel: Boolean(d.hasEmbeddedSpeakerLabel),
+                            })
+                            : escapeHtml(speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || ''));
 
                         return (
                             '<div class="card" id="card-' + escapeHtml(domId) + '">' +
@@ -679,10 +687,8 @@
                                         '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
                                         '<span class="card-progress">' + escapeHtml(progressLabel) + '</span>' +
                                     '</div>' +
-                                    '<div class="text">' +
-                                        inspectBtnHtml +
-                                        escapeHtml(bodyText) +
-                                    '</div>' +
+                                    inspectBtnHtml +
+                                    '<div class="text">' + bodyHtml + '</div>' +
                                 '</div>' +
                             '</div>'
                         );
@@ -843,6 +849,9 @@
         }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', () => {
+            if (typeof FormatCardTextApp !== 'undefined' && typeof FormatCardTextApp.ensureMount === 'function') {
+                FormatCardTextApp.ensureMount();
+            }
             if (typeof SourceInspectApp !== 'undefined' && typeof SourceInspectApp.ensureMountDom === 'function') {
                 SourceInspectApp.ensureMountDom();
             }

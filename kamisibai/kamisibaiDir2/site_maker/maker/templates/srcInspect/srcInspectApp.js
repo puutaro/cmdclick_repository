@@ -362,7 +362,13 @@ const SourceInspectApp = (() => {
             const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
             const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
             const timeText = (d.startTime && d.endTime) ? `${d.startTime} - ${d.endTime}` : (d.startTime || d.endTime || d.time || '');
-            const bodyText = d.hasEmbeddedSpeakerLabel ? (d.text || '') : `${(d.speakers?.[0] || d.speaker || 'UNK')}: ${d.text || ''}`;
+            const fallbackSpeaker = d.speakers?.[0] || d.speaker || '他';
+            const textHtml = (typeof renderCardTextHtml === 'function')
+                ? renderCardTextHtml(d.text || '', {
+                    fallbackSpeaker,
+                    hasEmbeddedSpeakerLabel: Boolean(d.hasEmbeddedSpeakerLabel),
+                })
+                : escapeHtml(d.hasEmbeddedSpeakerLabel ? (d.text || '') : `${normalizeSpeakerLabel(fallbackSpeaker)}: ${d.text || ''}`);
             const progressLabel = `${idx + 1}/${totalShown}`;
             return `
                 <div class="card">
@@ -374,7 +380,7 @@ const SourceInspectApp = (() => {
                             <div class="timestamp">${escapeHtml(timeText)}</div>
                             <span class="card-progress">${escapeHtml(progressLabel)}</span>
                         </div>
-                        <div class="text">${escapeHtml(bodyText)}</div>
+                        <div class="text">${textHtml}</div>
                     </div>
                 </div>
             `;

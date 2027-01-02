@@ -5,6 +5,7 @@ from maker.from_templates.make_searchs import SearchFileMaker
 from maker.from_templates.make_shuffles import ShuffleFileMaker
 from maker.from_templates.make_src_inspect import SrcInspectFileMaker
 from maker.from_templates.make_shares import ShareFileMaker
+from maker.from_templates.make_format_card_text import FmtCardTextMaker
 from maker.from_data.make_data_js import make_data_js
 from maker.from_data.make_config_js import make_config_js
 from maker.from_data.make_integrate_js import make_integrate_js, make_integrate_level2_js
@@ -23,6 +24,8 @@ def make_addon(template_dir, out_dir, js_dir):
     shuffle_paths = shuffleMaker.exec(js_dir)
     srcInspectFileMaker = SrcInspectFileMaker(fromTemplates)
     src_inspect_paths = srcInspectFileMaker.exec(js_dir)
+    fmtCardTextMaker = FmtCardTextMaker(fromTemplates)
+    fmt_paths = fmtCardTextMaker.exec(js_dir)
 
     html_dir = out_dir / "html"
     zoom_path = fromTemplates.copy(template_dir, html_dir, "zoom.html")
@@ -34,6 +37,7 @@ def make_addon(template_dir, out_dir, js_dir):
         f"    検索: {search_paths or '(skipped)'}\n"
         f"    shuffle: {shuffle_paths or '(skipped)'}\n"
         f"    srcInspect: {src_inspect_paths or '(skipped)'}\n"
+        f"    fmtCardText: {fmt_paths or '(skipped)'}\n"
         f"    imgScale: {img_scale_js_path or '(skipped)'}\n"
         f"    txtScale: {txt_scale_js_path or '(skipped)'}\n"
     )

@@ -4,7 +4,7 @@
 }
 .inspect-open-btn {
     float: right;
-    margin: 2px 0 6px 12px;
+    margin: 2px 2px 14px 14px;
     width: 38px;
     height: 38px;
     border-radius: 50%;
@@ -19,6 +19,7 @@
     justify-content: center;
     box-shadow: 0 3px 10px rgba(0, 132, 255, 0.35);
     shape-outside: margin-box;
+    shape-margin: 8px;
 }
 .inspect-open-btn:active {
     background: #0066cc;

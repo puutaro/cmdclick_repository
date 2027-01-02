@@ -266,13 +266,22 @@ const ShuffleApp = (() => {
                     ? Math.round(((globalIdx + 1) / totalAll) * 100)
                     : 0;
 
-                const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
-                const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
+                const rawSpeakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function')
+                    ? SpeakerFilterApp.getDisplayLabel(d)
+                    : (d.speaker || d.speakers?.[0] || '');
+                const speakerLabel = rawSpeakerLabel ? normalizeSpeakerLabel(rawSpeakerLabel) : '';
                 const canInspect = d.textRank === 'high' || d.textRank === 'low';
                 const inspectBtnLabel = d.textRank === 'high' ? 'H' : 'L';
                 const inspectBtnHtml = canInspect
                     ? '<button type="button" class="inspect-open-btn" title="原文・構成カードを表示" onclick="return ShuffleApp.openInspectAt(' + idx + ', event);">' + inspectBtnLabel + '</button>'
                     : '';
+                const textHtml = (typeof renderCardTextHtml === 'function')
+                    ? renderCardTextHtml(d.text || '', {
+                        fallbackSpeaker: speakerLabel,
+                        hasEmbeddedSpeakerLabel: Boolean(d.hasEmbeddedSpeakerLabel),
+                        inspectBtnHtml,
+                    })
+                    : (inspectBtnHtml + escapeHtml(speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '')));
 
                 return (
                     '<div class="card">' +
@@ -284,10 +293,7 @@ const ShuffleApp = (() => {
                                 '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
                                 '<span class="card-progress">' + totalPct + '%</span>' +
                             '</div>' +
-                            '<div class="text">' +
-                                inspectBtnHtml +
-                                escapeHtml(bodyText) +
-                            '</div>' +
+                            '<div class="text">' + textHtml + '</div>' +
                         '</div>' +
                     '</div>'
                 );
