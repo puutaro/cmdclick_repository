@@ -8,18 +8,22 @@ def _find_integrateData(out_dir, file_name):
         return out_dir / file_name
     return None
 
-
-def make_integrate_js(out_dir, js_dir):
-    integrateDataJsName = "integrateData.js"
-    cfg_path = _find_integrateData(out_dir, integrateDataJsName)
+def make_js_by_mv(out_dir, js_dir, js_name):
+    cfg_path = _find_integrateData(out_dir, js_name)
     if cfg_path is None:
-        print(f"[!] 警告: {integrateDataJsName} が見つかりませんでした: {out_dir}")
+        print(f"[!] 警告: {js_name} が見つかりませんでした: {out_dir}")
         return
 
     js_root = Path(js_dir)
     js_root.mkdir(parents=True, exist_ok=True)
-    integrate_js_path = js_root / integrateDataJsName
+    integrate_js_path = js_root / js_name
 
-    print(f"integrate_js_path: {integrate_js_path}\n")
+    print(f"path: {integrate_js_path}\n")
     shutil.move(cfg_path, integrate_js_path)
 
+def make_integrate_js(out_dir, js_dir):
+    make_js_by_mv(out_dir, js_dir, "integrateData.js")
+
+
+def make_integrate_level2_js(out_dir, js_dir):
+    make_js_by_mv(out_dir, js_dir, "integrateDataLevel2.js")

@@ -34,7 +34,7 @@ class ShuffleFileMaker:
             f"const shuffleHtml = {json.dumps(shuffle_html_text, ensure_ascii=False)};\n"
             f"{shuffle_app_js_text}\n"
         )
-        shuffle_html_and_js_path = js_dir / "shuffle.js"
+        shuffle_html_and_js_path = js_dir / self._shuffle_dir_name / "shuffle.js"
         self._fromTemplates.make_file_from_content(
             content, shuffle_html_and_js_path)
         return shuffle_html_and_js_path

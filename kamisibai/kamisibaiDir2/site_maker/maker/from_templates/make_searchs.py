@@ -35,7 +35,7 @@ class SearchFileMaker:
             f"const searchHtml = {json.dumps(search_html_text, ensure_ascii=False)};\n"
             f"{search_app_js_text}\n"
         )
-        search_html_and_js_path = js_dir / "search.js"
+        search_html_and_js_path = js_dir / self._search_dir_name / "search.js"
         self._fromTemplates.make_file_from_content(
             content, search_html_and_js_path)
         return search_html_and_js_path

@@ -11,6 +11,7 @@ from audio.audio_preprocessor import AudioPreprocessor
 from util.console_reporter import ConsoleProgressReporter
 from const.constants import DEFAULT_SPEAKER_THRESHOLD
 from card.integrate_data_builder import IntegrateDataBuilder
+from card.integrate_data_level2_builder import IntegrateDataLevel2Builder
 from frame.frame_similarity import FrameSimilarityAnalyzer
 from frame.reading_analyzer import ReadingAnalyzer
 from audio.speaker_diarizer import SpeakerDiarizer
@@ -242,9 +243,33 @@ class CardExtractorPipeline:
             ocr_terms=prev_ocr_terms,
             prompt_reading_map=prompt_reading_map,
         )
+        level2_builder = IntegrateDataLevel2Builder(
+            similarity_threshold=self.integrate_data_builder.similarity_threshold,
+            other_ratio_threshold=self.integrate_data_builder.other_ratio_threshold,
+            summary_char_threshold=self.integrate_data_builder.summary_char_threshold,
+            ollama_model=self.integrate_data_builder.ollama_model,
+            ollama_host=self.integrate_data_builder.ollama_host,
+            enable_summary=self.integrate_data_builder.enable_summary,
+            reading_analyzer=self.reading_analyzer,
+            mark_summary_conflicts=self.integrate_data_builder.mark_summary_conflicts,
+        )
+        integrate_level2_js_path = level2_builder.write_integrate_data_level2_js(
+            output_folder,
+            [
+                {
+                    "parentDir": scene_dir_name,
+                    "cards": scene_card_entries,
+                }
+            ],
+            conflict_map=conflict_map,
+            term_counts=term_counts,
+            ocr_terms=prev_ocr_terms,
+            prompt_reading_map=prompt_reading_map,
+        )
         print(
             f"\n\n[+] 処理終了！ 出力先: {output_folder} "
             f"(保存カード数: {saved_count}, 要確認件数: {review_count}, "
             f"話者: {','.join(speakers_list) or 'none'}, "
-            f"集約JS: {os.path.basename(integrate_js_path)})"
+            f"集約JS: {os.path.basename(integrate_js_path)})\n"
+            f"集約level2 JS: {os.path.basename(integrate_level2_js_path)})\n"
         )

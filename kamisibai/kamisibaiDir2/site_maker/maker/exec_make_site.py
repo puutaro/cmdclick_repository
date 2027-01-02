@@ -6,7 +6,7 @@ from maker.from_templates.make_shuffles import ShuffleFileMaker
 from maker.from_templates.make_shares import ShareFileMaker
 from maker.from_data.make_data_js import make_data_js
 from maker.from_data.make_config_js import make_config_js
-from maker.from_data.make_integrate_js import make_integrate_js
+from maker.from_data.make_integrate_js import make_integrate_js, make_integrate_level2_js
 
 def make_html(template_dir, out_dir):
     index_html_name = "index.html"
@@ -23,8 +23,8 @@ def make_addon(template_dir, out_dir, js_dir):
 
     html_dir = out_dir / "html"
     zoom_path = fromTemplates.copy(template_dir, html_dir, "zoom.html")
-    img_scale_js_path = fromTemplates.copy(template_dir / "imgScale", js_dir, "imgScale.js")
-    txt_scale_js_path = fromTemplates.copy(template_dir / "txtScale", js_dir, "txtScale.js")
+    img_scale_js_path = fromTemplates.copy(template_dir / "imgScale", js_dir / "imgScale", "imgScale.js")
+    txt_scale_js_path = fromTemplates.copy(template_dir / "txtScale", js_dir / "txtScale", "txtScale.js")
     print(
         f"    ズーム: {zoom_path}\n"
         f"    検索: {share_paths or '(skipped)'}\n"
@@ -46,6 +46,8 @@ def exec_make_site(output_folder, page_size):
     make_config_js(out_dir, output_folder, js_dir)
     print("[1/2] making integragte js...")
     make_integrate_js(out_dir, js_dir)
+    print("[1/2] making integragte level2 js...")
+    make_integrate_level2_js(out_dir, js_dir)
     print("[1/2] making html...")
     template_dir = Path(__file__).resolve().parent / "templates"
     make_html(template_dir, out_dir)
