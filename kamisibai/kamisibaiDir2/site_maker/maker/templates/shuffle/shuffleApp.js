@@ -165,6 +165,9 @@ const ShuffleApp = (() => {
     return {
         isOpen: () => ShuffleOverlayApp.isOpen,
         syncScaleButtons,
+        clearPicked: function() {
+            currentPicked = [];
+        },
 
         init: function() {
             this.ensureMountDom();
@@ -245,7 +248,7 @@ const ShuffleApp = (() => {
 
                 return (
                     '<div class="card">' +
-                        '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeHtml(zoomUrl) + '\');">' +
+                        '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeJsString(zoomUrl) + '\');">' +
                             '<img src="' + escapeHtml(d.img || '') + '" class="thumb">' +
                         '</a>' +
                         '<div class="content">' +
@@ -407,7 +410,7 @@ const ShuffleOverlayApp = createVisibilityToggleApp(null, {
             ShuffleApp.shuffle();
             return;
         }
-        currentPicked = [];
+        ShuffleApp.clearPicked();
         const container = document.getElementById('shuffle-cards-container');
         if (container) container.innerHTML = '';
         if (!meta.fromPopstate && history.state && history.state.mode === 'shuffle') {

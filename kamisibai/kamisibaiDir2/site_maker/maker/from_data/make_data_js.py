@@ -43,7 +43,7 @@ def _normalize_before_similarity(raw_value):
         return float(raw_value)
     return None
 
-def _make_pages_data(output_folder, p_size):
+def _collect_cards_data(output_folder):
     scenes_root = os.path.join(output_folder, "scenes")
     if not os.path.exists(scenes_root):
         return []
@@ -58,7 +58,7 @@ def _make_pages_data(output_folder, p_size):
         except Exception:
             pass
 
-    pages_data = []
+    cards_data = []
 
     for scene_dir_name in sorted(os.listdir(scenes_root)):
         scene_dir = os.path.join(scenes_root, scene_dir_name)
@@ -76,8 +76,6 @@ def _make_pages_data(output_folder, p_size):
                     scene_bg_color = scene_config.get("background_color", "#ffffff")
             except Exception:
                 pass
-
-        scene_processed_data = []
 
         for card_id_str in sorted(os.listdir(scene_dir)):
             card_dir = os.path.join(scene_dir, card_id_str)
@@ -111,7 +109,7 @@ def _make_pages_data(output_folder, p_size):
                 speaker=speaker,
                 before_similarity=before_similarity,
             )
-            scene_processed_data.append((
+            cards_data.append((
                 int(card_id_str),
                 s,
                 src_rel_img_path,
@@ -122,12 +120,7 @@ def _make_pages_data(output_folder, p_size):
                 before_similarity,
             ))
 
-        for i in range(0, len(scene_processed_data), p_size):
-            chunk = scene_processed_data[i:i + p_size]
-            if chunk:
-                pages_data.append(chunk)
-
-    return pages_data
+    return cards_data
 
 def _fmt_mmss(sec):
     total = max(0, int(sec))
@@ -135,45 +128,43 @@ def _fmt_mmss(sec):
     return f"{mm:02d}:{ss:02d}"
 
 def make_data_js(out_dir, output_folder, page_size, js_dir):
-    pages_data = _make_pages_data(str(out_dir), page_size)
-    if not pages_data:
+    cards_data = _collect_cards_data(str(out_dir))
+    if not cards_data:
         print(f"[!] エラー: 有効なカードデータが見つかりませんでした: {output_folder}")
         return
 
     valid_speakers = _load_valid_speakers(out_dir)
 
-    # 2. 検索・描画用の js/data.js を構築・出力（parentDir ごとに集約）
+    # 検索・描画用の js/data.js を構築・出力（parentDir ごとに集約）
     grouped = defaultdict(list)
     order = []
 
-    for page_idx, chunk in enumerate(pages_data, start=1):
-        for card_entry in chunk:
-            i, s, full_fn, scene_title, bg_color, scene_bg_color = card_entry[:6]
-            raw_speaker = card_entry[6] if len(card_entry) > 6 else getattr(s, "speaker", "UNK")
-            before_similarity = (
-                card_entry[7]
-                if len(card_entry) > 7
-                else _normalize_before_similarity(getattr(s, "before_similarity", None))
-            )
-            speaker = _normalize_speaker(raw_speaker, valid_speakers)
+    for card_entry in cards_data:
+        i, s, full_fn, scene_title, bg_color, scene_bg_color = card_entry[:6]
+        raw_speaker = card_entry[6] if len(card_entry) > 6 else getattr(s, "speaker", "UNK")
+        before_similarity = (
+            card_entry[7]
+            if len(card_entry) > 7
+            else _normalize_before_similarity(getattr(s, "before_similarity", None))
+        )
+        speaker = _normalize_speaker(raw_speaker, valid_speakers)
 
-            parts = Path(str(full_fn).lstrip("/")).parts
-            if parts and parts[0] == "scenes":
-                parts = parts[1:]
-            parent_dir = parts[0] if parts else "scene_01"
+        parts = Path(str(full_fn).lstrip("/")).parts
+        if parts and parts[0] == "scenes":
+            parts = parts[1:]
+        parent_dir = parts[0] if parts else "scene_01"
 
-            if parent_dir not in grouped:
-                order.append(parent_dir)
+        if parent_dir not in grouped:
+            order.append(parent_dir)
 
-            grouped[parent_dir].append({
-                "id": f"{i:06d}",
-                "page": page_idx,
-                "startTime": _fmt_mmss(s.start),
-                "endTime": _fmt_mmss(s.end),
-                "speaker": speaker,
-                "before_similarity": before_similarity,
-                "text": s.text.strip(),
-            })
+        grouped[parent_dir].append({
+            "id": f"{i:06d}",
+            "startTime": _fmt_mmss(s.start),
+            "endTime": _fmt_mmss(s.end),
+            "speaker": speaker,
+            "before_similarity": before_similarity,
+            "text": s.text.strip(),
+        })
 
     search_list = [
         {"parentDir": p, "cards": grouped[p]}

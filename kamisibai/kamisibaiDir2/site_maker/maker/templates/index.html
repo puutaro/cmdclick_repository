@@ -511,6 +511,15 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+        
+        const escapeJsString = (str) => String(str ?? '')
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, "\\'")
+            .replace(/"/g, '\\"')
+            .replace(/\r/g, '\\r')
+            .replace(/\n/g, '\\n')
+            .replace(/</g, '\\x3c')
+            .replace(/>/g, '\\x3e');
 
         const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -580,8 +589,8 @@
                 renderPage: function(page, options = {}) {
                     const { updateUrl = true, push = false, scrollTop = false, targetHash = '' } = options;
                     const data = getData();
-                    const totalPages = getTotalPages();
-                    const safePage = Math.max(1, Number(page) || 1);
+                    const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+                    const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
                     this.currentPage = safePage;
 
                     if (updateUrl) {
@@ -625,7 +634,7 @@
 
                         return (
                             '<div class="card" id="card-' + escapeHtml(domId) + '">' +
-                                '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeHtml(zoomUrl) + '\');">' +
+                                '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeJsString(zoomUrl) + '\');">' +
                                     '<img src="' + escapeHtml(imgSrc) + '" class="thumb" loading="lazy">' +
                                 '</a>' +
                                 '<div class="content">' +

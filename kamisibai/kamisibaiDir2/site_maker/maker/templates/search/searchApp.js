@@ -211,8 +211,10 @@ const SearchApp = (() => {
 
             const hits = data.filter(d => String(d.text || '').toLowerCase().includes(q.toLowerCase()));
             const perPage = 15;
-            const totalSearchPages = Math.ceil(hits.length / perPage);
-            const startIdx = (page - 1) * perPage;
+            const totalSearchPages = Math.max(1, Math.ceil(hits.length / perPage));
+            const safePage = Math.min(Math.max(1, Number(page) || 1), totalSearchPages);
+            this.currentPage = safePage;
+            const startIdx = (safePage - 1) * perPage;
             const pagedHits = hits.slice(startIdx, startIdx + perPage);
 
             resCount.innerHTML =
@@ -228,7 +230,7 @@ const SearchApp = (() => {
                 const targetPage = Number(d.page) || 1;
                 const timeLabel = d.startTime || d.time || '';
                 return (
-                    '<div class="card" style="cursor:pointer" onclick="SearchApp.closeSearchBeforeNav(' + targetPage + ', \'#card-' + escapeHtml(domId) + '\')">' +
+                    '<div class="card" style="cursor:pointer" onclick="SearchApp.closeSearchBeforeNav(' + targetPage + ', \'#card-' + escapeJsString(domId) + '\')">' +
                         '<div class="img-link"><img src="' + escapeHtml(d.img || '') + '" class="thumb" loading="lazy"></div>' +
                         '<div class="content">' +
                             '<div class="timestamp">PAGE ' + targetPage + ' | ' + escapeHtml(timeLabel) + '</div>' +
@@ -240,8 +242,8 @@ const SearchApp = (() => {
 
             let sNav = '<div class="pagination">';
             const win = 3;
-            const start = Math.max(1, page - win);
-            const end = Math.min(totalSearchPages, page + win);
+            const start = Math.max(1, safePage - win);
+            const end = Math.min(totalSearchPages, safePage + win);
 
             if (totalSearchPages > 1) {
                 const safeQ = q.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -250,7 +252,7 @@ const SearchApp = (() => {
                     if (start > 2) sNav += '<span class="dots">..</span>';
                 }
                 for (let i = start; i <= end; i++) {
-                    const active = (i === page) ? 'active' : '';
+                    const active = (i === safePage) ? 'active' : '';
                     sNav += '<a onclick="SearchApp.renderSearch(\'' + safeQ + '\', ' + i + ')" class="page-link ' + active + '">' + i + '</a>';
                 }
                 if (end < totalSearchPages) {
@@ -348,12 +350,16 @@ const SuggestApp = (() => {
             SuggestApp.currentSuggestIndex = -1;
 
             if (filtered.length > 0) {
-                suggestList.innerHTML = filtered.map((item, idx) =>
-                    '<div class="suggest-item" id="suggest-item-' + idx + '" ' +
-                    'onmousedown="event.preventDefault(); event.stopPropagation(); SearchApp.applySuggest(\'' + item.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')" ' +
-                    'onclick="event.stopPropagation()">' +
-                    escapeHtml(item) +
-                '</div>'
+                suggestList.innerHTML = filtered.map((item, idx) => {
+                    const jsStr = JSON.stringify(item);
+                    return (
+                        '<div class="suggest-item" id="suggest-item-' + idx + '" ' +
+                            'onmousedown="event.preventDefault(); event.stopPropagation(); SearchApp.applySuggest(' + escapeHtml(jsStr) + ')" ' +
+                            'onclick="event.stopPropagation()">' +
+                            escapeHtml(item) +
+                        '</div>'
+                    );
+                }
                 ).join('');
                 SearchApp.setSuggestState(true);
             } else {

@@ -102,7 +102,6 @@ const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAll
                 summary: summaryText,
                 mergeMode: mode,
                 isIntegrated: true,
-                page: Math.floor(out.length / pageSize) + 1,
             });
         }
     }
