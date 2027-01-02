@@ -23,7 +23,7 @@ scriptFileName=prj2One_kamishibai.sh
 ### CMD_VARIABLE_SECTION_START
 desc="movie to kamisibai"
 targetPrj=/home/xbabu/デスクトップ/share/shell/cmdclick/kamisibai/kamisibaiDir2/site_maker/maker/templates
-excludeExtend="zoom.html|share/visibilityToggle.js|share/toDirectoryNameKey.js|share/openZoomLink.js|share/layoutToolbarRowsByCount.js|txtScale|imgScale|search.html|search.js|searchCss.css| aa"
+excludeExtend="zoom.html|share/visibilityToggle.js|share/toDirectoryNameKey.js|share/openZoomLink.js|share/layoutToolbarRowsByCount.js|txtScale|imgScale|shuffle.html|shuffle.js|shuffleCss.css|shuffle/shuffleApp.js| aa"
 includeDir=
 ### CMD_VARIABLE_SECTION_END
 

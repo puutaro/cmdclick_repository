@@ -220,21 +220,36 @@ const SearchApp = (() => {
             resCount.innerHTML =
                 '<span class="search-res-num">' + escapeHtml(hits.length) + '件</span>' +
                 '<span class="search-res-query">「' + escapeHtml(q) + '」の検索結果</span>';
-            const regex = new RegExp('(' + escapeRegExp(q) + ')', 'gi');
+            const highlightRegex = new RegExp(escapeRegExp(q), 'gi');
             container.innerHTML = pagedHits.map(d => {
-                const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
-                const hBody = escapeHtml(d.text || '').replace(regex, '<b style="color:#0084ff">$1</b>');
-                const hText = speakerLabel ? `${escapeHtml(speakerLabel)}: ${hBody}` : hBody;
+                const rawSpeakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function')
+                    ? SpeakerFilterApp.getDisplayLabel(d)
+                    : (d.speaker || d.speakers?.[0] || '');
+                const speakerLabel = rawSpeakerLabel ? normalizeSpeakerLabel(rawSpeakerLabel) : '';
+                const textHtml = (typeof renderCardTextHtml === 'function')
+                    ? renderCardTextHtml(d.text || '', {
+                        fallbackSpeaker: speakerLabel,
+                        hasEmbeddedSpeakerLabel: Boolean(d.hasEmbeddedSpeakerLabel),
+                        highlightRegex,
+                    })
+                    : (() => {
+                        const hBody = escapeHtml(d.text || '').replace(highlightRegex, '<b style="color:#0084ff">$1</b>');
+                        return speakerLabel ? `${escapeHtml(speakerLabel)}: ${hBody}` : hBody;
+                    })();
                 const padId = String(d.id).padStart(6, '0');
                 const domId = (d.parentDir ? d.parentDir + '-' : '') + padId;
                 const targetPage = Number(d.page) || 1;
-                const timeLabel = d.startTime || d.time || '';
+                const timeLabel = (d.startTime && d.endTime)
+                    ? `${d.startTime} - ${d.endTime}`
+                    : (d.startTime || d.endTime || d.time || '');
                 return (
                     '<div class="card" style="cursor:pointer" onclick="SearchApp.closeSearchBeforeNav(' + targetPage + ', \'#card-' + escapeJsString(domId) + '\')">' +
                         '<div class="img-link"><img src="' + escapeHtml(d.img || '') + '" class="thumb" loading="lazy"></div>' +
                         '<div class="content">' +
-                            '<div class="timestamp">PAGE ' + targetPage + ' | ' + escapeHtml(timeLabel) + '</div>' +
-                            '<div class="text">' + hText + '</div>' +
+                            '<div class="timestamp-row">' +
+                                '<div class="timestamp">PAGE ' + targetPage + (timeLabel ? ' | ' + escapeHtml(timeLabel) : '') + '</div>' +
+                            '</div>' +
+                            '<div class="text">' + textHtml + '</div>' +
                         '</div>' +
                     '</div>'
                 );

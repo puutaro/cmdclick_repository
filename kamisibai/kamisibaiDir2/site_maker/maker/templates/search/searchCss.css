@@ -106,6 +106,28 @@ body.search-results-mode #overlay-box {
     overflow: hidden;
     box-sizing: border-box;
 }
+#search-dialog .content {
+    position: relative;
+    padding: 20px 0;
+    flex: 1;
+    min-width: 0;
+}
+#search-dialog .timestamp {
+    color: #0084ff;
+    font-weight: bold;
+}
+#search-dialog .timestamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 0 20px;
+}
+#search-dialog .text-line-row {
+    padding: 2px 20px;
+    box-sizing: border-box;
+}
 #search-box[data-results="1"] #search-dialog {
     display: flex;
 }
