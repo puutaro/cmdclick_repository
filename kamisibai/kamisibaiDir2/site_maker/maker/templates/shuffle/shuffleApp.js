@@ -11,6 +11,7 @@ const ShuffleApp = (() => {
     let currentPicked = [];
     let reversed = false;
     let cols = 1;
+    let currentPickedItems = [];
 
     const STORAGE_KEY = 'storyboard_shuffle_capacity_' + SHUFFLE_DIR_NAME;
     const REVERSE_STORAGE_KEY = 'storyboard_shuffle_reverse_' + SHUFFLE_DIR_NAME;
@@ -171,11 +172,25 @@ const ShuffleApp = (() => {
         });
     };
 
+    const openInspectAt = (idx, ev) => {
+        if (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+        }
+        const card = currentPickedItems[idx];
+        if (card && typeof SourceInspectApp !== 'undefined' && typeof SourceInspectApp.open === 'function') {
+            SourceInspectApp.open(card);
+        }
+        return false;
+    };
+
     return {
         isOpen: () => ShuffleOverlayApp.isOpen,
         syncScaleButtons,
+        openInspectAt,
         clearPicked: function() {
             currentPicked = [];
+            currentPickedItems = [];
         },
 
         init: function() {
@@ -229,6 +244,7 @@ const ShuffleApp = (() => {
             const container = document.getElementById('shuffle-cards-container');
             if (!container) return;
             syncLayoutVars(container);
+            currentPickedItems = Array.isArray(picked) ? picked : [];
 
             const totalAll = all.length || 1;
             const indexByKey = new Map();
@@ -237,7 +253,7 @@ const ShuffleApp = (() => {
                 if (!indexByKey.has(key)) indexByKey.set(key, i);
             });
 
-            container.innerHTML = picked.map((d) => {
+            container.innerHTML = currentPickedItems.map((d, idx) => {
                 const padId = String(d.id).padStart(6, '0');
                 const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
                 const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
@@ -252,7 +268,12 @@ const ShuffleApp = (() => {
 
                 const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
                 const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
-                
+                const canInspect = d.textRank === 'high' || d.textRank === 'low';
+                const inspectBtnLabel = d.textRank === 'high' ? 'H' : 'L';
+                const inspectBtnHtml = canInspect
+                    ? '<button type="button" class="inspect-open-btn" title="原文・構成カードを表示" onclick="return ShuffleApp.openInspectAt(' + idx + ', event);">' + inspectBtnLabel + '</button>'
+                    : '';
+
                 return (
                     '<div class="card">' +
                         '<a href="' + escapeHtml(zoomUrl) + '" class="img-link" onclick="return openZoomLink(\'' + escapeJsString(zoomUrl) + '\');">' +
@@ -263,7 +284,10 @@ const ShuffleApp = (() => {
                                 '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
                                 '<span class="card-progress">' + totalPct + '%</span>' +
                             '</div>' +
-                            '<div class="text">' + escapeHtml(bodyText) + '</div>' +
+                            '<div class="text">' +
+                                inspectBtnHtml +
+                                escapeHtml(bodyText) +
+                            '</div>' +
                         '</div>' +
                     '</div>'
                 );
@@ -303,6 +327,9 @@ const ShuffleApp = (() => {
 
         close: function(fromPopstate = false) {
             if (!this.isOpen()) return;
+            if (typeof SourceInspectApp !== 'undefined' && typeof SourceInspectApp.isOpen === 'function' && SourceInspectApp.isOpen()) {
+                SourceInspectApp.close(fromPopstate);
+            }
             if (typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.closePanel === 'function') {
                 ShuffleSpeakerFilterApp.closePanel();
             }
