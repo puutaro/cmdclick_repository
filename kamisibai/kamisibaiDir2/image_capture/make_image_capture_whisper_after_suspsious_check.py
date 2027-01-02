@@ -8,8 +8,6 @@ import time
 import shutil
 import subprocess
 import tempfile
-from collections import defaultdict
-from difflib import SequenceMatcher
 from faster_whisper import WhisperModel
 
 try:
@@ -17,29 +15,8 @@ try:
 except ImportError:
     pytesseract = None
 
-# 読み取得用（どちらか入っていれば自動使用）
-try:
-    from sudachipy import dictionary as sudachi_dictionary
-    from sudachipy import tokenizer as sudachi_tokenizer
-
-    SUDACHI_TOKENIZER = sudachi_dictionary.Dictionary().create()
-except Exception:
-    SUDACHI_TOKENIZER = None
-
-try:
-    from pykakasi import kakasi as pykakasi_cls
-
-    KAKASI_CONVERTER = pykakasi_cls()
-except Exception:
-    KAKASI_CONVERTER = None
-
 
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9\u4e00-\u9fff\u30a0-\u30ff]{2,}")
-
-# 音響的に怪しいとみなす閾値（維持）
-LOW_LOGPROB_THRESHOLD = -0.6
-HIGH_NO_SPEECH_THRESHOLD = 0.3
-HIGH_COMPRESSION_THRESHOLD = 2.2
 
 
 def update_timer(start_time):
@@ -127,156 +104,6 @@ def update_rolling_hotwords(prev_terms, curr_terms, max_chars=50):
     return " ".join(selected), selected
 
 
-def is_similar_term(src_token, ocr_term):
-    """OCR語彙とASRトークンが誤変換候補として十分近いか判定する"""
-    if src_token == ocr_term:
-        return False
-
-    # 1文字違いの漢字2〜4文字（例: 高橋 -> 高市）
-    if len(src_token) == len(ocr_term) and 2 <= len(src_token) <= 4:
-        diff_count = 0
-        for c1, c2 in zip(src_token, ocr_term):
-            if c1 != c2:
-                diff_count += 1
-        if diff_count == 1:
-            return True
-
-    # 複合語・英字混じりの部分一致/類似（例: 日本版同時 -> 日本版DOGE）
-    if len(src_token) >= 4 and len(ocr_term) >= 4:
-        ratio = SequenceMatcher(None, src_token, ocr_term).ratio()
-        if ratio >= 0.55 and src_token[:2] == ocr_term[:2]:
-            return True
-
-    return False
-
-
-def apply_ocr_correction(text, ocr_terms):
-    """OCR語彙リストを用いて text 内の類似誤変換トークンを後段補正する"""
-    if not text or not ocr_terms:
-        return text, False
-
-    corrected_text = text
-    changed = False
-
-    matches = list(TOKEN_PATTERN.finditer(text))
-    for m in reversed(matches):
-        token = m.group(0)
-        if token in ocr_terms:
-            continue
-
-        replacement = None
-        for term in ocr_terms:
-            if is_similar_term(token, term):
-                replacement = term
-                break
-
-        if replacement is not None:
-            start, end = m.span()
-            corrected_text = corrected_text[:start] + replacement + corrected_text[end:]
-            changed = True
-
-    return corrected_text, changed
-
-
-def get_reading(token):
-    """トークンの読み（カタカナ）を取得する。ライブラリがない場合は空文字を返す"""
-    if SUDACHI_TOKENIZER is not None:
-        try:
-            mode = sudachi_tokenizer.Tokenizer.SplitMode.C
-            morphemes = SUDACHI_TOKENIZER.tokenize(token, mode)
-            return "".join(m.reading_form() for m in morphemes)
-        except Exception:
-            pass
-
-    if KAKASI_CONVERTER is not None:
-        try:
-            converted = KAKASI_CONVERTER.convert(token)
-            return "".join(item.get("kana", "") for item in converted)
-        except Exception:
-            pass
-
-    return ""
-
-
-def is_low_confidence_segment(segment):
-    """Whisperセグメントの音響・信頼度指標から怪しい区間か判定する"""
-    avg_logprob = getattr(segment, "avg_logprob", 0.0)
-    no_speech_prob = getattr(segment, "no_speech_prob", 0.0)
-    compression_ratio = getattr(segment, "compression_ratio", 0.0)
-
-    if avg_logprob < LOW_LOGPROB_THRESHOLD:
-        return True
-    if no_speech_prob > HIGH_NO_SPEECH_THRESHOLD:
-        return True
-    if compression_ratio > HIGH_COMPRESSION_THRESHOLD:
-        return True
-    return False
-
-
-def collect_homophone_conflicts(segments):
-    """動画全体から「同一読みで表記が2種類以上の同音異語グループ（同数除外なし）」を集める"""
-    reading_to_terms = defaultdict(set)
-    term_counts = defaultdict(int)
-
-    for seg in segments:
-        text = seg.text.strip()
-        for token in TOKEN_PATTERN.findall(text):
-            term_counts[token] += 1
-            reading = get_reading(token)
-            if reading:
-                reading_to_terms[reading].add(token)
-
-    conflict_candidates = {}
-
-    for reading, terms in reading_to_terms.items():
-        unique_terms = sorted(terms)
-        if len(unique_terms) < 2:
-            continue
-
-        for term in unique_terms:
-            others = [t for t in unique_terms if t != term]
-            conflict_candidates[term] = {
-                "reading": reading,
-                "candidates": others,
-                "count": term_counts[term],
-                "reason": "homophone_group",
-            }
-
-    return conflict_candidates, term_counts
-
-
-def mark_review_terms(text, conflict_map, term_counts, is_suspicious_audio):
-    """積集合（同音異語グループ かつ 音響が怪しい区間）を【⚠️~】で囲む"""
-    if not text or not conflict_map or not is_suspicious_audio:
-        return text, []
-
-    marked_text = text
-    review_items = []
-    matches = list(TOKEN_PATTERN.finditer(text))
-
-    for m in reversed(matches):
-        token = m.group(0)
-        if token not in conflict_map:
-            continue
-
-        info = conflict_map[token]
-        start, end = m.span()
-        wrapped = f"【⚠️{token}】"
-        marked_text = marked_text[:start] + wrapped + marked_text[end:]
-        review_items.append(
-            {
-                "term": token,
-                "reading": info["reading"],
-                "candidates": info["candidates"],
-                "count": term_counts.get(token, 0),
-                "reason": f"{info['reason']}+low_audio_conf",
-            }
-        )
-
-    review_items.reverse()
-    return marked_text, review_items
-
-
 def extract_cards(
     video_path,
     output_folder,
@@ -305,7 +132,7 @@ def extract_cards(
         segments_gen, info = model.transcribe(
             wav_path,
             beam_size=5,
-            initial_prompt=prompt,
+            initial_prompt=prompt../../move/movie_captureDir/tmp,
             language=lang,
             vad_filter=vad_filter,
             condition_on_previous_text=False,
@@ -319,8 +146,6 @@ def extract_cards(
 
     print("\n[2/3] 全体情報 (config.json) 出力中...")
     title = os.path.splitext(os.path.basename(video_path))[0]
-    conflict_map, term_counts = collect_homophone_conflicts(all_segments)
-
     project_info = {
         "title": title,
         "background_color": bg_color,
@@ -330,8 +155,6 @@ def extract_cards(
         "model": model_size,
         "vad_filter": vad_filter,
         "total_segments": len(all_segments),
-        "conflict_term_count": len(conflict_map),
-        "conflict_rule": "homophone_group_2plus_variants_low_audio_conf",
     }
     with open(os.path.join(output_folder, "config.json"), "w", encoding="utf-8") as f:
         json.dump(project_info, f, ensure_ascii=False, indent=2)
@@ -350,12 +173,10 @@ def extract_cards(
     with open(os.path.join(scene_dir, "scene_config.json"), "w", encoding="utf-8") as f:
         json.dump(scene_config, f, ensure_ascii=False, indent=2)
 
-    print("[3/3] カードデータ抽出・後段補正・要確認マーク付与中...")
+    print("[3/3] カードデータ抽出・保存中...")
     cap = cv2.VideoCapture(video_path)
     total_seg = len(all_segments)
     saved_count = 0
-    corrected_count = 0
-    review_count = 0
     prev_ocr_terms = []
 
     for i, s in enumerate(all_segments):
@@ -378,26 +199,12 @@ def extract_cards(
             )
             prev_ocr_terms = rolling_terms
 
-            # 3. 後段補正を適用
-            raw_text = s.text.strip()
-            corrected_text, was_corrected = apply_ocr_correction(raw_text, rolling_terms)
-            if was_corrected:
-                corrected_count += 1
-
-            # 4. 積集合（同音異語グループ かつ 音響が怪しい区間）に【⚠️~】を付与
-            is_suspicious_audio = is_low_confidence_segment(s)
-            final_text, review_items = mark_review_terms(
-                corrected_text, conflict_map, term_counts, is_suspicious_audio
-            )
-            needs_review = len(review_items) > 0
-            if needs_review:
-                review_count += 1
-
+            # 3. セリフ保存 (text.txt)
             text_path = os.path.join(card_dir, "text.txt")
             with open(text_path, "w", encoding="utf-8") as f_txt:
-                f_txt.write(final_text)
+                f_txt.write(s.text.strip())
 
-            # 5. カード設定保存 (card_config.json)
+            # 4. カード設定保存 (card_config.json)
             card_config_path = os.path.join(card_dir, "card_config.json")
             card_config_data = {
                 "id": card_id,
@@ -406,33 +213,17 @@ def extract_cards(
                 "time_str": f"{format_timestamp(s.start)} - {format_timestamp(s.end)}",
                 "background_color": "#ffffff",
                 "ocr_hotwords_rolling": rolling_hotwords,
-                "corrected": was_corrected,
-                "needs_review": needs_review,
-                "avg_logprob": round(getattr(s, "avg_logprob", 0.0), 4),
-                "no_speech_prob": round(getattr(s, "no_speech_prob", 0.0), 4),
-                "compression_ratio": round(getattr(s, "compression_ratio", 0.0), 4),
             }
-            if was_corrected or needs_review:
-                card_config_data["raw_text"] = raw_text
-            if needs_review:
-                card_config_data["review_terms"] = review_items
-
             with open(card_config_path, "w", encoding="utf-8") as f_config:
                 json.dump(card_config_data, f_config, ensure_ascii=False, indent=2)
 
             saved_count += 1
 
-        sys.stdout.write(
-            f"\r      抽出進捗: {i+1:4} / {total_seg} 件 "
-            f"(補正: {corrected_count} 件 / 要確認: {review_count} 件)"
-        )
+        sys.stdout.write(f"\r      抽出進捗: {i+1:4} / {total_seg} 件")
         sys.stdout.flush()
 
     cap.release()
-    print(
-        f"\n\n[+] 処理終了！ 出力先: {output_folder} "
-        f"(保存カード数: {saved_count}, 補正件数: {corrected_count}, 要確認件数: {review_count})"
-    )
+    print(f"\n\n[+] 処理終了！ 出力先: {output_folder} (保存カード数: {saved_count})")
 
 
 def main():

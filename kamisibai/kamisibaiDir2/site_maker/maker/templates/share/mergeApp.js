@@ -13,6 +13,12 @@ const MERGE_PANEL_ITEMS = [
     { value: 'off', label: 'OFF', desc: '元分割' },
 ];
 
+const CARD_TEXT_RANKS = {
+    OFF: 'off',
+    LOW: 'low',
+    HIGH: 'high',
+};
+
 const normalizeMergeMode = (val, fallback = 'high') => {
     if (val === 'off' || val === 'mid' || val === 'high' || val === 'ultra') return val;
     if (val === true || val === 'true') return 'high';
@@ -140,6 +146,7 @@ const buildIntegratedCardText = (card, textInfos, speakers, mode) => {
     return wrapLongPunctuationSegments(result);
 };
 
+// トップレベルの const textRank = ... は削除し、flattenIntegrateData のループ内で算出する
 const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAllData = undefined) => {
     if (!Array.isArray(rawIntegrate)) return [];
     const out = [];
@@ -163,6 +170,12 @@ const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAll
                 ? Array.from(new Set(rawSpeakers))
                 : ['UNK'];
 
+            const summaryText = (typeof card?.summary === 'string') ? card.summary.trim() : '';
+            const useSummary = (mode === 'high' || mode === 'ultra') && card?.isByAiSummary === true && summaryText.length > 0;
+            const isMerged = textIds.length > 1 || useSummary;
+            const textRank = useSummary
+                ? CARD_TEXT_RANKS.HIGH
+                : (isMerged ? CARD_TEXT_RANKS.LOW : CARD_TEXT_RANKS.OFF);
             const bodyText = buildIntegratedCardText(card, textInfos, speakers, mode);
 
             out.push({
@@ -177,7 +190,10 @@ const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAll
                 speakers,
                 hasEmbeddedSpeakerLabel: true,
                 mergeMode: mode,
+                textRank,
                 isIntegrated: true,
+                rawSummary: summaryText,
+                isByAiSummary: card?.isByAiSummary === true,
             });
         }
     }

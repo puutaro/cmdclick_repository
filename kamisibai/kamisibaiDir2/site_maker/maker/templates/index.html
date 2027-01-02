@@ -419,6 +419,7 @@
     <script src="js/share/visibilityToggle.js"></script>
     <script src="js/imgScale/imgScale.js"></script>
     <script src="js/txtScale/txtScale.js"></script>
+    <script src="js/srcInspect/srcInspectApp.js"></script>
     <script src="js/search/search.js"></script>
     <script src="js/shuffle/shuffle.js"></script>
 </head>
@@ -538,6 +539,7 @@
                         id: padId,
                         parentDir,
                         img: `scenes/${parentDir}/${padId}/image.webp`,
+                        textRank: (typeof CARD_TEXT_RANKS !== 'undefined' && CARD_TEXT_RANKS.OFF) || 'off',
                     });
                 }
             }
@@ -597,8 +599,23 @@
 
             const getScrollKey = () => window.location.pathname + '?page=' + getPageFromUrl() + '_scroll';
 
+            let currentPageItems = [];
+
+            const openInspectAt = (idx, ev) => {
+                if (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                }
+                const card = currentPageItems[idx];
+                if (card && typeof SourceInspectApp !== 'undefined') {
+                    SourceInspectApp.open(card);
+                }
+                return false;
+            };
+
             return {
                 currentPage: 1,
+                openInspectAt,
                 getData,
                 getTotalPages,
                 getPageFromUrl,
@@ -632,8 +649,12 @@
 
                     const totalAll = data.length || 1;
                     const totalPageCards = items.length || 1;
+                    const pageOffset = (safePage - 1) * PAGE_SIZE;
 
+                    currentPageItems = items;
                     container.innerHTML = items.map((d, idx) => {
+                        const globalIdx = pageOffset + idx;
+                        const progressLabel = Math.round(((globalIdx + 1) / totalAll) * 100) + '%';
                         const padId = String(d.id).padStart(6, '0');
                         const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
                         const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
@@ -644,11 +665,10 @@
                         const timeText = (startText && endText) ? `${startText} - ${endText}` : (startText || endText || d.time || '');
                         const speakerLabel = (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.getDisplayLabel === 'function') ? SpeakerFilterApp.getDisplayLabel(d) : '';
                         const bodyText = speakerLabel ? `${speakerLabel}: ${d.text || ''}` : (d.text || '');
-
-                        const globalIdx = data.indexOf(d);
-                        const pagePct = Math.round(((idx + 1) / totalPageCards) * 100);
-                        const totalPct = Math.round(((globalIdx + 1) / totalAll) * 100);
-                        const progressLabel = `${pagePct}%|${totalPct}%`;
+                        const canInspect = d.textRank === 'high' || d.textRank === 'low';
+                        const inspectBtnLabel = d.textRank === 'high' ? 'H' : 'L';
+                        const inspectBtnHtml = canInspect
+                            ? '<button type="button" class="inspect-open-btn" title="原文・構成カードを表示" onclick="return PageApp.openInspectAt(' + idx + ', event);">' + inspectBtnLabel + '</button>' : '';
 
                         return (
                             '<div class="card" id="card-' + escapeHtml(domId) + '">' +
@@ -660,7 +680,10 @@
                                         '<div class="timestamp">' + escapeHtml(timeText) + '</div>' +
                                         '<span class="card-progress">' + escapeHtml(progressLabel) + '</span>' +
                                     '</div>' +
-                                    '<div class="text">' + escapeHtml(bodyText) + '</div>' +
+                                    '<div class="text">' +
+                                        inspectBtnHtml +
+                                        escapeHtml(bodyText) +
+                                    '</div>' +
                                 '</div>' +
                             '</div>'
                         );
@@ -821,6 +844,9 @@
         }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', () => {
+            if (typeof SourceInspectApp !== 'undefined' && typeof SourceInspectApp.ensureMountDom === 'function') {
+                SourceInspectApp.ensureMountDom();
+            }
             SearchApp.ensureMountDom();
             SearchApp.bindInputEvents();
             SearchColApp.init();
@@ -870,6 +896,11 @@
 
             window.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
+                if (typeof SourceInspectApp !== 'undefined' && SourceInspectApp.isOpen()) {
+                    e.preventDefault();
+                    history.back();
+                    return;
+                }
                 if (ShuffleApp.isOpen()) {
                     e.preventDefault();
                     history.back();
@@ -886,7 +917,14 @@
 
             window.addEventListener('popstate', (e) => {
                 ScrollService.isProcessingScroll = false;
-
+                if (typeof SourceInspectApp !== 'undefined' && SourceInspectApp.isOpen()) {
+                    SourceInspectApp.close(true);
+                    setTimeout(() => {
+                        ScrollService.isProcessingScroll = true;
+                        ScrollService.lastScrollY = window.scrollY;
+                    }, 100);
+                    return;
+                }
                 if (ShuffleApp.isOpen()) {
                     ShuffleApp.close(true);
                     setTimeout(() => {
