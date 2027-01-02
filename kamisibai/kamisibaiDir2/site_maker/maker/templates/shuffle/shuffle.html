@@ -35,8 +35,11 @@
                 <button type="button" class="img-size-btn" id="shuffle-speaker-filter-btn" aria-expanded="false" title="話者で絞り込み" onclick="ShuffleSpeakerFilterApp.togglePanel('shuffle')">全員</button>
                 <span class="control-label">話者</span>
             </div>
-            <div class="footer-control-item">
-                <button type="button" class="img-size-btn" id="shuffle-merge-toggle-btn" aria-pressed="true" title="類似画像・同一話者の連続カードを集約" onclick="ShuffleMergeApp.toggle()">ON</button>
+            <div class="footer-control-item speaker-filter-wrap merge-filter-wrap" data-merge-scope="shuffle">
+                <div id="shuffle-merge-panel" class="speaker-filter-panel" role="dialog" aria-label="シャッフル集約モード">
+                    <div id="shuffle-merge-list" class="speaker-filter-list"></div>
+                </div>
+                <button type="button" class="img-size-btn" id="shuffle-merge-toggle-btn" aria-expanded="false" title="OFF / MID / HIGH を選択" onclick="ShuffleMergeApp.togglePanel()">HIGH</button>
                 <span class="control-label">集約</span>
             </div>
         </div>

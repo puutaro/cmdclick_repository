@@ -20,7 +20,7 @@ scriptFileName=download_yt.sh
 
 
 ### CMD_VARIABLE_SECTION_START
-URL=https://www.youtube.com/watch?v=7nz2YXnyfnQ
+URL=https://www.youtube.com/watch?v=sryEaGgoGbc
 OUTPUT_DIR=/home/xbabu/デスクトップ/bigshare/娯楽/move/move2image/kamisibai/src
 ON_LIMIT=OFF
 MAX_TIME=05:00
@@ -90,9 +90,8 @@ until yt-dlp \
   "${section_args[@]}" \
   -f "bv*[vcodec^=avc1][ext=mp4]+ba[ext=m4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" \
   --merge-output-format mp4 \
-  --trim-filenames 220 \
   -P "$OUTPUT_DIR" \
-  -o "%(title)s.%(ext)s" \
+  -o "%(title).200B.%(ext)s" \
   "$URL"
 do
   retry_count=$((retry_count + 1))

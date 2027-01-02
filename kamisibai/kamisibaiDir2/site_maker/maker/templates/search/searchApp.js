@@ -165,6 +165,9 @@ const SearchApp = (() => {
         },
 
         exitSearchMode: function() {
+            if (typeof MergeApp !== 'undefined' && typeof MergeApp.closePanel === 'function') {
+                MergeApp.closePanel();
+            }
             if (typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
                 SpeakerFilterApp.closePanel();
             }

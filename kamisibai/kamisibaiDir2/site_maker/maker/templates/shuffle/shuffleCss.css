@@ -106,9 +106,9 @@ body.shuffle-mode #shuffle-overlay {
 #shuffle-footer > * {
     pointer-events: auto;
 }
-#shuffle-footer .speaker-filter-panel {
+#shuffle-footer .merge-filter-wrap .speaker-filter-panel {
     z-index: 9600;
-    max-height: 220px;
+    min-width: 170px;
 }
 
 .shuffle-toolbar-row {

@@ -296,6 +296,9 @@ const ShuffleApp = (() => {
             if (typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.closePanel === 'function') {
                 ShuffleSpeakerFilterApp.closePanel();
             }
+            if (typeof ShuffleMergeApp !== 'undefined' && typeof ShuffleMergeApp.closePanel === 'function') {
+                ShuffleMergeApp.closePanel();
+            }
             ShuffleOverlayApp.close({ fromPopstate });
         },
         ensureMountDom: function() {
@@ -376,8 +379,13 @@ const ShuffleToolbarApp = createVisibilityToggleApp(
         closeText: '表示',
         lockScrollMs: 0,
         onBeforeChange: (nextOpen) => {
-            if (!nextOpen && typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.closePanel === 'function') {
-                ShuffleSpeakerFilterApp.closePanel();
+            if (!nextOpen) {
+                if (typeof ShuffleSpeakerFilterApp !== 'undefined' && typeof ShuffleSpeakerFilterApp.closePanel === 'function') {
+                    ShuffleSpeakerFilterApp.closePanel();
+                }
+                if (typeof ShuffleMergeApp !== 'undefined' && typeof ShuffleMergeApp.closePanel === 'function') {
+                    ShuffleMergeApp.closePanel();
+                }
             }
         },
     }

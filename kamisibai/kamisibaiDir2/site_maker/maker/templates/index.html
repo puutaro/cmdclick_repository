@@ -448,8 +448,11 @@
                 <button type="button" class="img-size-btn" id="speaker-filter-btn" aria-expanded="false" title="話者で絞り込み" onclick="SpeakerFilterApp.togglePanel()">全員</button>
                 <span class="control-label">話者</span>
             </div>
-            <div class="footer-control-item">
-                <button type="button" class="img-size-btn" id="merge-toggle-btn" aria-pressed="true" title="類似画像・同一話者の連続カードを集約" onclick="MergeApp.toggle()">ON</button>
+            <div class="footer-control-item speaker-filter-wrap merge-filter-wrap">
+                <div id="merge-filter-panel" class="speaker-filter-panel" role="dialog" aria-label="集約モード">
+                    <div id="merge-filter-list" class="speaker-filter-list"></div>
+                </div>
+                <button type="button" class="img-size-btn" id="merge-toggle-btn" aria-expanded="false" title="OFF / MID / HIGH を選択" onclick="MergeApp.togglePanel()">HIGH</button>
                 <span class="control-label">集約</span>
             </div>
         </div>
@@ -949,8 +952,9 @@
             openText: '非表示',
             closeText: '表示',
             onBeforeChange: (nextOpen) => {
-                if (!nextOpen && typeof SpeakerFilterApp !== 'undefined' && typeof SpeakerFilterApp.closePanel === 'function') {
-                    SpeakerFilterApp.closePanel();
+                if (!nextOpen) {
+                    if (typeof SpeakerFilterApp !== 'undefined') SpeakerFilterApp.closePanel();
+                    if (typeof MergeApp !== 'undefined') MergeApp.closePanel();
                 }
             },
         }
@@ -958,18 +962,34 @@
 
     const MergeApp = createMergeApp(MERGE_STORAGE_KEYS.page, {
         buttonSelector: '#merge-toggle-btn',
-        similarityThreshold: 0.9,
+        panelSelector: '#merge-filter-panel',
+        listSelector: '#merge-filter-list',
+        radioName: 'page_merge_mode',
         pageSize: 50,
-        onChange: () => {
+        onChange: (nextMode, prevMode) => {
             if (typeof SpeakerFilterApp !== 'undefined') SpeakerFilterApp.rebuild();
-            ScrollService.setScrollPosiToSStorage(0);
-            PageApp.renderPage(1, { updateUrl: true, push: false, scrollTop: true });
+
+            const isOffTransition = prevMode === 'off' || nextMode === 'off';
+            if (isOffTransition) {
+                ScrollService.setScrollPosiToSStorage(0);
+                PageApp.renderPage(1, { updateUrl: true, push: false, scrollTop: true });
+            } else {
+                const safePage = Math.min(PageApp.currentPage || 1, PageApp.getTotalPages());
+                PageApp.renderPage(safePage, { updateUrl: true, push: false, scrollTop: false });
+            }
+
+            if (typeof SearchApp !== 'undefined' && SearchApp.isActive() && SearchApp.currentQuery) {
+                const searchPage = isOffTransition ? 1 : (SearchApp.currentPage || 1);
+                SearchApp.renderSearch(SearchApp.currentQuery, searchPage);
+            }
         },
     });
 
     const ShuffleMergeApp = createMergeApp(MERGE_STORAGE_KEYS.shuffle, {
         buttonSelector: '#shuffle-merge-toggle-btn',
-        similarityThreshold: 0.9,
+        panelSelector: '#shuffle-merge-panel',
+        listSelector: '#shuffle-merge-list',
+        radioName: 'shuffle_merge_mode',
         pageSize: 50,
         onChange: () => {
             if (typeof ShuffleSpeakerFilterApp !== 'undefined') ShuffleSpeakerFilterApp.rebuild();
