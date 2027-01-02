@@ -43,15 +43,27 @@ const ShuffleApp = (() => {
     };
 
     const getShuffleData = () => {
+        const mergeMode = (typeof ShuffleMergeApp !== 'undefined' && typeof ShuffleMergeApp.getMode === 'function')
+            ? ShuffleMergeApp.getMode()
+            : 'off';
+        const integrateSource = (
+            mergeMode === 'ultra' &&
+            typeof integrateAllDataLevel2 !== 'undefined' &&
+            Array.isArray(integrateAllDataLevel2) &&
+            integrateAllDataLevel2.length > 0
+        )
+            ? integrateAllDataLevel2
+            : integrateAllData;
+
         const useIntegrated =
             typeof ShuffleMergeApp !== 'undefined' &&
             ShuffleMergeApp.isEnabled() &&
-            typeof integrateAllData !== 'undefined' &&
-            Array.isArray(integrateAllData) &&
-            integrateAllData.length > 0;
+            typeof integrateSource !== 'undefined' &&
+            Array.isArray(integrateSource) &&
+            integrateSource.length > 0;
 
         const raw = useIntegrated
-            ? ShuffleMergeApp.fromIntegrateData(integrateAllData)
+            ? ShuffleMergeApp.fromIntegrateData(integrateSource)
             : ((typeof allData !== 'undefined' && typeof flattenAllData === 'function')
                 ? flattenAllData(allData)
                 : (typeof PageApp !== 'undefined' ? PageApp.getData() : []));

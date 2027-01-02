@@ -4,16 +4,17 @@ const MERGE_STORAGE_KEYS = {
     search: 'storyboard_merge_search_mode',
 };
 
-const MERGE_MODES = ['off', 'mid', 'high'];
+const MERGE_MODES = ['off', 'mid', 'high', 'ultra'];
 
 const MERGE_PANEL_ITEMS = [
+    { value: 'ultra', label: 'ULTRA', desc: '超要約(L2)' },
     { value: 'high', label: 'HIGH', desc: '要約優先' },
     { value: 'mid', label: 'MID', desc: '集約本文' },
     { value: 'off', label: 'OFF', desc: '元分割' },
 ];
 
 const normalizeMergeMode = (val, fallback = 'high') => {
-    if (val === 'off' || val === 'mid' || val === 'high') return val;
+    if (val === 'off' || val === 'mid' || val === 'high' || val === 'ultra') return val;
     if (val === true || val === 'true') return 'high';
     if (val === false || val === 'false') return 'off';
     return fallback;
@@ -66,7 +67,7 @@ const resolveMergedTextFromIds = (card, parentDir, textIds, sourceMaps) => {
 const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAllData = undefined) => {
     if (!Array.isArray(rawIntegrate)) return [];
     const out = [];
-    const useSummary = mode === 'high';
+    const useSummary = mode === 'high' || mode === 'ultra';
     const sourceData = (rawAllData !== undefined)
         ? rawAllData
         : (typeof allData !== 'undefined' ? allData : []);

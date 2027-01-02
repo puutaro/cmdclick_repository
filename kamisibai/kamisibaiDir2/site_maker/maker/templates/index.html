@@ -454,7 +454,7 @@
                 <div id="merge-filter-panel" class="speaker-filter-panel" role="dialog" aria-label="集約モード">
                     <div id="merge-filter-list" class="speaker-filter-list"></div>
                 </div>
-                <button type="button" class="img-size-btn" id="merge-toggle-btn" aria-expanded="false" title="OFF / MID / HIGH を選択" onclick="MergeApp.togglePanel()">HIGH</button>
+                <button type="button" class="img-size-btn" id="merge-toggle-btn" aria-expanded="false" title="OFF / MID / HIGH / ULTRA を選択" onclick="MergeApp.togglePanel()">HIGH</button>
                 <span class="control-label">集約</span>
             </div>
         </div>
@@ -546,16 +546,32 @@
 
         const PageApp = (() => {
             const PAGE_SIZE = 50;
+            const getIntegrateSourceByMode = (mode) => {
+                if (
+                    mode === 'ultra' &&
+                    typeof integrateAllDataLevel2 !== 'undefined' &&
+                    Array.isArray(integrateAllDataLevel2) &&
+                    integrateAllDataLevel2.length > 0
+                ) {
+                    return integrateAllDataLevel2;
+                }
+                if (typeof integrateAllData !== 'undefined' && Array.isArray(integrateAllData)) {
+                    return integrateAllData;
+                }
+                return [];
+            };
             const getData = () => {
+                const mergeMode = (typeof MergeApp !== 'undefined' && typeof MergeApp.getMode === 'function')
+                    ? MergeApp.getMode()
+                    : 'off';
+                const integrateSource = getIntegrateSourceByMode(mergeMode);
                 const useIntegrated =
                     typeof MergeApp !== 'undefined' &&
                     MergeApp.isEnabled() &&
-                    typeof integrateAllData !== 'undefined' &&
-                    Array.isArray(integrateAllData) &&
-                    integrateAllData.length > 0;
+                    integrateSource.length > 0;
 
                 const raw = useIntegrated
-                    ? MergeApp.fromIntegrateData(integrateAllData)
+                    ? MergeApp.fromIntegrateData(integrateSource)
                     : ((typeof allData !== 'undefined') ? flattenAllData(allData) : []);
 
                 const filtered = (typeof SpeakerFilterApp !== 'undefined')
