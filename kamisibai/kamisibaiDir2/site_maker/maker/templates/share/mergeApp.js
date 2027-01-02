@@ -72,27 +72,72 @@ const normalizeTextInfos = (card, parentDir, sourceMaps) => {
     });
 };
 
+const PUNCTUATION_BREAK_RE = /([、。])/;
+const MIN_PUNCT_BREAK_LENGTH = 15;
+
+const wrapLongPunctuationSegments = (text, minLength = MIN_PUNCT_BREAK_LENGTH) => {
+    const raw = String(text ?? '');
+    if (!raw) return '';
+
+    const normalized = raw.replace(/\r\n?/g, '\n');
+    return normalized.split('\n').map((line) => {
+        if (!line) return line;
+
+        const parts = line.split(PUNCTUATION_BREAK_RE);
+        let out = '';
+        let segmentLength = 0;
+
+        for (let i = 0; i < parts.length; i += 2) {
+            const chunk = parts[i] ?? '';
+            const punct = parts[i + 1] ?? '';
+
+            out += chunk;
+            segmentLength += chunk.length;
+
+            if (!punct) break;
+
+            out += punct;
+            segmentLength += punct.length;
+
+            // 同じ行内に残りの文字があるか（元の改行直前・末尾なら改行しない）
+            const restInLine = parts[i + 2] ?? '';
+            const hasRemainingText = restInLine.trim().length > 0;
+            if (!hasRemainingText) continue;
+
+            const shouldBreak = punct === '。' || segmentLength >= minLength;
+            if (shouldBreak) {
+                out += '\n';
+                segmentLength = 0;
+            }
+        }
+
+        return out;
+    }).join('\n');
+};
+
 const buildIntegratedCardText = (card, textInfos, speakers, mode) => {
     const summaryText = (typeof card?.summary === 'string') ? card.summary.trim() : '';
     const useSummary = (mode === 'high' || mode === 'ultra') && card?.isByAiSummary === true && summaryText.length > 0;
     const isMultiSpeaker = speakers.length > 1;
 
+    let result = '';
     if (useSummary) {
         if (isMultiSpeaker) {
-            return `${speakers.join('/')}:\n${summaryText}`;
+            result = `${speakers.join('/')}:\n${summaryText}`;
+        } else {
+            result = `${speakers[0] || 'UNK'}: ${summaryText}`;
         }
-        return `${speakers[0] || 'UNK'}: ${summaryText}`;
-    }
-
-    if (!isMultiSpeaker) {
+    } else if (!isMultiSpeaker) {
         const speaker = speakers[0] || 'UNK';
         const joined = textInfos.map(item => item.text).filter(Boolean).join('\n');
-        return `${speaker}: ${joined}`;
+        result = `${speaker}: ${joined}`;
+    } else {
+        result = textInfos
+            .map(item => `${item.speaker}：「${item.text}」`)
+            .join('\n');
     }
 
-    return textInfos
-        .map(item => `${item.speaker}：「${item.text}」`)
-        .join('\n');
+    return wrapLongPunctuationSegments(result);
 };
 
 const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAllData = undefined) => {
