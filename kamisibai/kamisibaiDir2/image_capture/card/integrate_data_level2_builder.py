@@ -27,7 +27,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             return []
 
     def _load_level1_summary_lookup(self, output_folder, js_filename="integrateData.js"):
-        """既存 integrateData.js から (parentDir, tuple(textIds)) -> (summary, isByAiSummary) の辞書を作る"""
+        """既存 integrateData.js から (parentDir, tuple(textIds)) -> (summary, isByAiSummary) を復元する"""
         lookup = {}
         if not output_folder:
             return lookup
@@ -37,26 +37,12 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             parent_dir = str(scene.get("parentDir", ""))
             for card in scene.get("cards", []):
                 summary = card.get("summary")
-                text_ids = card.get("textIds")
-                if isinstance(summary, str) and summary.strip() and isinstance(text_ids, list):
-                    key = (parent_dir, tuple(str(x) for x in text_ids))
-                    is_by_ai = bool(card.get("isByAiSummary", False))
-                    lookup[key] = (summary, is_by_ai)
+                is_by_ai = bool(card.get("isByAiSummary", False))
+                text_ids = self.extract_text_ids_from_text_infos(card.get("textInfos"))
+                if is_by_ai and isinstance(summary, str) and summary.strip() and text_ids:
+                    key = (parent_dir, tuple(text_ids))
+                    lookup[key] = (summary, True)
         return lookup
-
-    def _load_card_texts_map(self, output_folder, parent_dir, card_ids):
-        """card_id -> text.txt の辞書を返す"""
-        texts = {}
-        for card_id in card_ids:
-            cid = str(card_id)
-            pad_id = cid.zfill(6)
-            text_path = os.path.join(output_folder, "scenes", parent_dir, pad_id, "text.txt")
-            if os.path.isfile(text_path):
-                with open(text_path, "r", encoding="utf-8") as f:
-                    texts[cid] = f.read().strip()
-            else:
-                texts[cid] = ""
-        return texts
 
     @staticmethod
     def _normalize_speaker_label_for_prompt(label):
@@ -69,21 +55,22 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             return f"話者{upper}"
         return s
 
-    def _build_ollama_input(self, output_folder, parent_dir, card_ids, speakers_by_id, is_same_speaker):
-        """Ollama に渡す入力テキストを整形する"""
+    def _build_ollama_input(self, output_folder, parent_dir, text_infos_entries, is_same_speaker):
+        """text_infos_entries (speaker, textId) と text.txt から Ollama 用入力を整形する"""
         if not output_folder or not parent_dir:
-            return "\n".join(str(x) for x in card_ids)
+            return "\n".join(str(item.get("textId", "")) for item in text_infos_entries)
 
-        texts_map = self._load_card_texts_map(output_folder, parent_dir, card_ids)
-        lines = [texts_map.get(str(cid), "") for cid in card_ids]
-
+        lines = [
+            self.load_card_text(output_folder, parent_dir, item.get("textId", ""))
+            for item in text_infos_entries
+        ]
         if is_same_speaker:
             return "\n".join(lines)
 
         formatted = []
         other_seq = 0
-        for cid, text in zip(card_ids, lines):
-            sp = self.normalize_speaker(speakers_by_id.get(str(cid), "UNK"))
+        for item, text in zip(text_infos_entries, lines):
+            sp = self.normalize_speaker(item.get("speaker"))
             if sp in ("other", "UNK"):
                 other_seq += 1
                 label = f"other{other_seq}"
@@ -145,8 +132,8 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
             pass
 
-        return joined_text, False
-    
+        return "", False
+
     def build_summary_for_block_with_meta(
         self,
         joined_text,
@@ -167,13 +154,13 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             )
 
         if not self.enable_summary:
-            return joined_text, False
+            return "", False
         if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
-            return joined_text, False
+            return "", False
 
         summary, is_by_ai = self._call_ollama_summarize_mixed(joined_text)
-        if not is_by_ai:
-            return summary, False
+        if not is_by_ai or not summary:
+            return "", False
 
         marked = self._apply_summary_conflict_marks(
             summary,
@@ -251,7 +238,8 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             text_ids = block["textIds"]
             unique_speakers = list(dict.fromkeys(block["rawSpeakers"]))
             is_same_speaker = len(unique_speakers) == 1 and unique_speakers[0] != "other"
-            speakers = [unique_speakers[0]] if is_same_speaker else unique_speakers
+
+            text_infos_entries = self._build_text_infos_entries(text_ids, speakers_by_id)
 
             reused = None
             if is_same_speaker:
@@ -263,8 +251,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                 ollama_input = self._build_ollama_input(
                     output_folder=output_folder,
                     parent_dir=parent_dir,
-                    card_ids=text_ids,
-                    speakers_by_id=speakers_by_id,
+                    text_infos_entries=text_infos_entries,
                     is_same_speaker=is_same_speaker,
                 )
                 summary, is_by_ai = self.build_summary_for_block_with_meta(
@@ -281,8 +268,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                     "inteId": f"{idx:06d}",
                     "startTime": block["startTime"],
                     "endTime": block["endTime"],
-                    "speakers": speakers,
-                    "textIds": text_ids,
+                    "textInfos": text_infos_entries,
                     "summary": summary,
                     "isByAiSummary": bool(is_by_ai),
                 }

@@ -49,18 +49,34 @@ class IntegrateDataBuilder:
             return 0
         return len(re.sub(r"\s+", "", text))
 
+    def load_card_text(self, output_folder, parent_dir, card_id):
+        """単一カードの text.txt を読み込む（欠損は空文字）"""
+        if not output_folder or not parent_dir:
+            return ""
+        pad_id = str(card_id).zfill(6)
+        text_path = os.path.join(output_folder, "scenes", parent_dir, pad_id, "text.txt")
+        if os.path.isfile(text_path):
+            with open(text_path, "r", encoding="utf-8") as f:
+                return f.read().strip()
+        return ""
+
     def load_joined_card_texts(self, output_folder, parent_dir, card_ids):
-        """textIds 配列の ID が指す text.txt を改行区切りで結合する（欠損は空文字）"""
-        lines = []
-        for card_id in card_ids:
-            pad_id = str(card_id).zfill(6)
-            text_path = os.path.join(output_folder, "scenes", parent_dir, pad_id, "text.txt")
-            if os.path.isfile(text_path):
-                with open(text_path, "r", encoding="utf-8") as f:
-                    lines.append(f.read().strip())
-            else:
-                lines.append("")
-        return "\n".join(lines)
+        """card_ids が指す text.txt を改行区切りで結合する（欠損は空文字）"""
+        return "\n".join(
+            self.load_card_text(output_folder, parent_dir, card_id)
+            for card_id in card_ids
+        )
+
+    @staticmethod
+    def extract_text_ids_from_text_infos(text_infos):
+        """textInfos オブジェクト配列から textId 一覧を取り出す"""
+        if not isinstance(text_infos, list):
+            return []
+        ids = []
+        for item in text_infos:
+            if isinstance(item, dict) and "textId" in item:
+                ids.append(str(item["textId"]))
+        return ids
 
     def _call_ollama_summarize(self, joined_text):
         """qwen2.5:14b で要約を生成する。成否フラグも返す"""
@@ -106,8 +122,8 @@ class IntegrateDataBuilder:
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
             pass
 
-        return joined_text, False
-    
+        return "", False
+
     def build_summary_with_meta(
         self,
         joined_text,
@@ -116,15 +132,15 @@ class IntegrateDataBuilder:
         ocr_terms=None,
         prompt_reading_map=None,
     ):
-        """文字数閾値以下ならそのまま返し、超える場合のみ Ollama で要約する。(summary, isByAiSummary)"""
+        """Ollamaで要約できた場合のみ (summary, True) を返し、それ以外は ("", False) を返す"""
         if not self.enable_summary:
-            return joined_text, False
+            return "", False
         if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
-            return joined_text, False
+            return "", False
 
         summary, is_by_ai = self._call_ollama_summarize(joined_text)
-        if not is_by_ai:
-            return summary, False
+        if not is_by_ai or not summary:
+            return "", False
 
         marked = self._apply_summary_conflict_marks(
             summary,
@@ -214,6 +230,16 @@ class IntegrateDataBuilder:
 
         return conflict_map, term_counts, ocr_terms, prompt_reading_map
 
+    def _build_text_infos_entries(self, card_ids, speakers_by_id):
+        """textInfos 配列用の {"speaker": ..., "textId": ...} を構築する"""
+        return [
+            {
+                "speaker": self.normalize_speaker(speakers_by_id.get(str(cid), "UNK")),
+                "textId": str(cid),
+            }
+            for cid in card_ids
+        ]
+
     def build_scene_cards(
         self,
         card_entries,
@@ -238,6 +264,7 @@ class IntegrateDataBuilder:
             if (count / total_cards) <= self.other_ratio_threshold
         }
 
+        speakers_by_id = {}
         merged_cards = []
         prev_speaker = None
         prev_is_other = False
@@ -247,6 +274,7 @@ class IntegrateDataBuilder:
             raw_speaker = self.normalize_speaker(entry.get("speaker"))
             is_other = raw_speaker in other_speakers
             output_speaker = "other" if is_other else raw_speaker
+            speakers_by_id[card_id] = output_speaker
 
             start_time = entry["start_time"]
             end_time = entry["end_time"]
@@ -269,7 +297,7 @@ class IntegrateDataBuilder:
 
             if can_merge:
                 prev = merged_cards[-1]
-                prev["textIds"].append(card_id)
+                prev["_cardIds"].append(card_id)
                 prev["endTime"] = end_time
             else:
                 merged_cards.append(
@@ -277,21 +305,21 @@ class IntegrateDataBuilder:
                         "inteId": f"{len(merged_cards):06d}",
                         "startTime": start_time,
                         "endTime": end_time,
-                        "speakers": [output_speaker],
-                        "textIds": [card_id],
+                        "_cardIds": [card_id],
                     }
                 )
 
             prev_speaker = output_speaker
             prev_is_other = is_other
 
+        result_cards = []
         for card in merged_cards:
+            card_ids = card["_cardIds"]
+            text_infos_entries = self._build_text_infos_entries(card_ids, speakers_by_id)
             if output_folder and parent_dir:
-                joined_text = self.load_joined_card_texts(
-                    output_folder, parent_dir, card["textIds"]
-                )
+                joined_text = self.load_joined_card_texts(output_folder, parent_dir, card_ids)
             else:
-                joined_text = "\n".join(card["textIds"])
+                joined_text = "\n".join(card_ids)
             summary, is_by_ai = self.build_summary_with_meta(
                 joined_text,
                 conflict_map=conflict_map,
@@ -299,10 +327,18 @@ class IntegrateDataBuilder:
                 ocr_terms=ocr_terms,
                 prompt_reading_map=prompt_reading_map,
             )
-            card["summary"] = summary
-            card["isByAiSummary"] = bool(is_by_ai)
+            result_cards.append(
+                {
+                    "inteId": card["inteId"],
+                    "startTime": card["startTime"],
+                    "endTime": card["endTime"],
+                    "textInfos": text_infos_entries,
+                    "summary": summary,
+                    "isByAiSummary": bool(is_by_ai),
+                }
+            )
 
-        return merged_cards
+        return result_cards
 
     def attach_summaries_to_existing_js(self, output_folder, js_filename="integrateData.js"):
         """既存 integrateData.js を読み込み、各カードの summary を埋めて上書き保存する"""
@@ -321,15 +357,17 @@ class IntegrateDataBuilder:
                 self._collect_scene_conflict_context(output_folder, parent_dir)
             )
             for card in scene.get("cards", []):
-                card_ids = card.get("textIds", [])
+                card_ids = self.extract_text_ids_from_text_infos(card.get("textInfos", []))
                 joined_text = self.load_joined_card_texts(output_folder, parent_dir, card_ids)
-                card["summary"] = self.build_summary_with_meta(
+                summary, is_by_ai = self.build_summary_with_meta(
                     joined_text,
                     conflict_map=conflict_map,
                     term_counts=term_counts,
                     ocr_terms=ocr_terms,
                     prompt_reading_map=prompt_reading_map,
                 )
+                card["summary"] = summary
+                card["isByAiSummary"] = bool(is_by_ai)
 
         json_text = json.dumps(all_data, ensure_ascii=False, indent=2)
         with open(js_path, "w", encoding="utf-8") as f:

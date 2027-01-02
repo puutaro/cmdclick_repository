@@ -245,6 +245,7 @@ const createSpeakerFilterApp = (options = {}) => {
             });
         },
         getDisplayLabel: function(card) {
+            if (card && card.hasEmbeddedSpeakerLabel) return '';
             if (!initialized) buildGroups();
             const speakers = getCardSpeakers(card);
             const labels = speakers.map(sp => (otherSpeakers.has(sp) ? '他' : sp));

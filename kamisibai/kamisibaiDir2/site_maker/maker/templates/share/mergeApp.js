@@ -40,46 +40,62 @@ const buildSourceTextMap = (rawAllData) => {
     return { bySceneAndId, byId };
 };
 
-const resolveMergedTextFromIds = (card, parentDir, textIds, sourceMaps) => {
-    if (Array.isArray(card.mergedText)) {
-        const joined = card.mergedText.join('\n').trim();
-        if (joined) return card.mergedText.join('\n');
-    } else if (typeof card.mergedText === 'string' && card.mergedText.trim()) {
-        return card.mergedText;
-    }
-
-    if (Array.isArray(textIds) && textIds.length > 0 && sourceMaps) {
-        const lines = [];
-        for (const id of textIds) {
-            const padId = String(id ?? '').padStart(6, '0');
-            const sceneText = parentDir ? sourceMaps.bySceneAndId.get(`${parentDir}\0${padId}`) : undefined;
-            const resolved = (sceneText !== undefined) ? sceneText : sourceMaps.byId.get(padId);
-            if (typeof resolved === 'string' && resolved.length > 0) {
-                lines.push(resolved);
-            }
-        }
-        if (lines.length > 0) return lines.join('\n');
-    }
-
-    return '';
+const resolveSourceTextById = (parentDir, textId, sourceMaps) => {
+    const padId = String(textId ?? '').padStart(6, '0');
+    if (!padId || !sourceMaps) return '';
+    const sceneText = parentDir ? sourceMaps.bySceneAndId.get(`${parentDir}\0${padId}`) : undefined;
+    const resolved = (sceneText !== undefined) ? sceneText : sourceMaps.byId.get(padId);
+    return typeof resolved === 'string' ? resolved : '';
 };
 
-const normalizeCardSpeakers = (card) => {
-    const rawList = Array.isArray(card?.speakers)
-        ? card.speakers
-        : (typeof card?.speaker === 'string' ? [card.speaker] : []);
-    const normalized = rawList
-        .map(sp => String(sp ?? '').trim())
-        .filter(Boolean);
-    const unique = Array.from(new Set(normalized));
-    return unique.length > 0 ? unique : ['UNK'];
+const normalizeTextInfos = (card, parentDir, sourceMaps) => {
+    if (Array.isArray(card?.textInfos) && card.textInfos.length > 0) {
+        return card.textInfos.map((info) => {
+            const speaker = String(info?.speaker ?? '').trim() || 'UNK';
+            const textId = String(info?.textId ?? '').padStart(6, '0');
+            const text = resolveSourceTextById(parentDir, textId, sourceMaps);
+            return { speaker, textId, text };
+        });
+    }
+
+    const rawIds = Array.isArray(card?.textIds)
+        ? card.textIds
+        : (Array.isArray(card?.text) ? card.text : []);
+    const fallbackSpeaker = String(card?.speaker ?? '').trim() || 'UNK';
+    return rawIds.map((id) => {
+        const textId = String(id ?? '').padStart(6, '0');
+        return {
+            speaker: fallbackSpeaker,
+            textId,
+            text: resolveSourceTextById(parentDir, textId, sourceMaps),
+        };
+    });
 };
 
+const buildIntegratedCardText = (card, textInfos, speakers, mode) => {
+    const summaryText = (typeof card?.summary === 'string') ? card.summary.trim() : '';
+    const useSummary = (mode === 'high' || mode === 'ultra') && card?.isByAiSummary === true && summaryText.length > 0;
+    const isMultiSpeaker = speakers.length > 1;
+
+    if (useSummary) {
+        const label = isMultiSpeaker ? speakers.join('/') : speakers[0];
+        return `${label}: ${summaryText}`;
+    }
+
+    if (!isMultiSpeaker) {
+        const speaker = speakers[0] || 'UNK';
+        const joined = textInfos.map(item => item.text).filter(Boolean).join('\n');
+        return `${speaker}: ${joined}`;
+    }
+
+    return textInfos
+        .map(item => `${item.speaker}：「${item.text}」`)
+        .join('\n');
+};
 
 const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAllData = undefined) => {
     if (!Array.isArray(rawIntegrate)) return [];
     const out = [];
-    const useSummary = mode === 'high' || mode === 'ultra';
     const sourceData = (rawAllData !== undefined)
         ? rawAllData
         : (typeof allData !== 'undefined' ? allData : []);
@@ -91,30 +107,28 @@ const flattenIntegrateData = (rawIntegrate, pageSize = 50, mode = 'high', rawAll
 
         for (let i = 0; i < entry.cards.length; i++) {
             const card = entry.cards[i] || {};
-            const rawIds = Array.isArray(card.textIds)
-                ? card.textIds
-                : (Array.isArray(card.text) ? card.text : []);
-            const textIds = rawIds
-                .map(id => String(id ?? '').padStart(6, '0'))
-                .filter(Boolean);
+            const textInfos = normalizeTextInfos(card, parentDir, sourceMaps);
+            const textIds = textInfos.map(item => item.textId).filter(Boolean);
             const leadId = String(card.leadId ?? textIds[0] ?? card.inteId ?? i).padStart(6, '0');
-            const summaryText = (typeof card.summary === 'string') ? card.summary : '';
-            const mergedBody = resolveMergedTextFromIds(card, parentDir, textIds, sourceMaps);
-            const rawTextFallback = (typeof card.text === 'string') ? card.text : '';
-            const fallbackText = mergedBody || rawTextFallback || textIds.join('\n');
-            const bodyText = useSummary ? (summaryText || fallbackText) : (fallbackText || summaryText);
-            const speakers = normalizeCardSpeakers(card);
+
+            const rawSpeakers = textInfos.map(item => item.speaker).filter(Boolean);
+            const speakers = rawSpeakers.length > 0
+                ? Array.from(new Set(rawSpeakers))
+                : ['UNK'];
+
+            const bodyText = buildIntegratedCardText(card, textInfos, speakers, mode);
 
             out.push({
                 ...card,
                 id: leadId,
                 inteId: String(card.inteId ?? String(i).padStart(6, '0')),
+                textInfos,
                 textIds,
                 parentDir,
                 img: `scenes/${parentDir}/${leadId}/image.webp`,
                 text: bodyText,
-                summary: summaryText,
                 speakers,
+                hasEmbeddedSpeakerLabel: true,
                 mergeMode: mode,
                 isIntegrated: true,
             });
