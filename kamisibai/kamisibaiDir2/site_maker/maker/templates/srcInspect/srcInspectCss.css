@@ -50,6 +50,35 @@ body.inspect-mode #inspect-overlay {
     border-radius: 20px;
     overflow: hidden;
 }
+#inspect-dialog .timestamp {
+    color: #0084ff;
+    font-weight: bold;
+}
+#inspect-dialog .content {
+    position: relative;
+    padding: 20px 0;
+    flex: 1;
+    min-width: 0;
+}
+#inspect-dialog .timestamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 0 20px;
+}
+#inspect-dialog .text-line-row {
+    padding: 2px 20px;
+    box-sizing: border-box;
+}
+#inspect-dialog .text {
+    font-size: calc(1.4rem * var(--text-scale, 1));
+    line-height: 1.4;
+    color: #050505;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
 #inspect-cards-container {
     flex: 1;
     overflow-y: auto;
