@@ -78,8 +78,10 @@ const buildIntegratedCardText = (card, textInfos, speakers, mode) => {
     const isMultiSpeaker = speakers.length > 1;
 
     if (useSummary) {
-        const label = isMultiSpeaker ? speakers.join('/') : speakers[0];
-        return `${label}: ${summaryText}`;
+        if (isMultiSpeaker) {
+            return `${speakers.join('/')}:\n${summaryText}`;
+        }
+        return `${speakers[0] || 'UNK'}: ${summaryText}`;
     }
 
     if (!isMultiSpeaker) {
