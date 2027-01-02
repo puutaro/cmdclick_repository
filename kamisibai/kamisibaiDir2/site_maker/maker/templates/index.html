@@ -648,7 +648,6 @@
                     const items = data.filter(d => (Number(d.page) || 1) === safePage);
 
                     const totalAll = data.length || 1;
-                    const totalPageCards = items.length || 1;
                     const pageOffset = (safePage - 1) * PAGE_SIZE;
 
                     currentPageItems = items;

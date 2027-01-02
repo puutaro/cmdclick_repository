@@ -24,10 +24,6 @@
     background: #0066cc;
     transform: scale(0.95);
 }
-/* ボタンと重ならないよう先頭行に余白を確保 */
-.content.has-inspect-btn .timestamp-row {
-    padding-left: 46px;
-}
 
 #inspect-overlay {
     display: none;
@@ -52,15 +48,6 @@ body.inspect-mode #inspect-overlay {
     border: 3px solid #0084ff;
     border-radius: 20px;
     overflow: hidden;
-}
-#inspect-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 18px;
-    background: #fff;
-    border-bottom: 1px solid #ddd;
-    font-weight: bold;
 }
 #inspect-cards-container {
     flex: 1;
@@ -136,9 +123,6 @@ body.inspect-mode #inspect-overlay {
     white-space: pre-line;
     overflow-wrap: anywhere;
     word-break: break-word;
-}
-#inspect-dialog .content.has-inspect-btn .timestamp-row {
-    padding-left: 46px;
 }
 #inspect-dialog .speaker-filter-panel {
     z-index: 9900;

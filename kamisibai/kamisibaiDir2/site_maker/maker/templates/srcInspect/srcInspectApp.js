@@ -7,7 +7,6 @@ const SOURCE_INSPECT_DIR_NAME = (typeof toDirectoryNameKey === 'function')
 const SourceInspectApp = (() => {
     const STORAGE_PREFIX = 'storyboard_inspect_' + SOURCE_INSPECT_DIR_NAME + '_';
     const KEYS = {
-        mode: STORAGE_PREFIX + 'merge_mode',
         cols: STORAGE_PREFIX + 'cols',
         reverse: STORAGE_PREFIX + 'reverse',
     };
@@ -173,6 +172,14 @@ const SourceInspectApp = (() => {
         }).join('');
     };
 
+    const syncReverseButton = () => {
+        const btn = document.querySelector('#inspect-footer [data-inspect-reverse]');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', reversed ? 'true' : 'false');
+        btn.style.borderColor = reversed ? '#0084ff' : '#ddd';
+        btn.style.background = reversed ? '#e7f3ff' : '#fff';
+    };
+
     const ensureMountDom = () => {
         if (!document.getElementById('src-inspect-style')) {
             const link = document.createElement('link');
@@ -188,10 +195,6 @@ const SourceInspectApp = (() => {
             overlay.id = 'inspect-overlay';
             overlay.innerHTML = `
                 <div id="inspect-dialog" role="dialog" aria-label="原文・構成カード表示">
-                    <div id="inspect-header">
-                        <span id="inspect-title"></span>
-                        <span id="inspect-meta"></span>
-                    </div>
                     <div id="inspect-cards-container" class="cols-1"></div>
                     <div id="inspect-footer">
                         <div class="inspect-toolbar-row">
@@ -300,7 +303,7 @@ const SourceInspectApp = (() => {
         }
 
         if (!mergeApp && typeof createMergeApp === 'function') {
-            mergeApp = createMergeApp(KEYS.mode, {
+            mergeApp = createMergeApp(null, {
                 persist: false, // カードごとの初期集約度を優先
                 buttonSelector: '#inspect-merge-btn',
                 panelSelector: '#inspect-merge-panel',
@@ -316,6 +319,8 @@ const SourceInspectApp = (() => {
             mergeApp.sync();
         }
 
+        syncReverseButton();
+
         if (typeof layoutToolbarRowsByCount === 'function') {
             layoutToolbarRowsByCount(overlay.querySelector('.inspect-toolbar-row'), 4);
         }
@@ -325,8 +330,6 @@ const SourceInspectApp = (() => {
 
     const refreshView = (resetSpeakers = false) => {
         const container = document.getElementById('inspect-cards-container');
-        const titleEl = document.getElementById('inspect-title');
-        const metaEl = document.getElementById('inspect-meta');
         const colsLabel = document.getElementById('inspect-cols-label');
         if (!container || !sourceCard) return;
 
@@ -352,16 +355,15 @@ const SourceInspectApp = (() => {
         container.style.setProperty('--grid-cols', String(cols));
         container.classList.toggle('cols-1', cols === 1);
         if (colsLabel) colsLabel.textContent = '列数：' + cols;
+        const totalShown = list.length;
 
-        if (titleEl) titleEl.textContent = `元カード: ${sourceCard.parentDir || ''} #${String(sourceCard.id || '').padStart(6, '0')} (${sourceCard.textRank})`;
-        if (metaEl) metaEl.textContent = `表示: ${mode.toUpperCase()} / ${list.length}件`;
-
-        container.innerHTML = list.map((d) => {
+        container.innerHTML = list.map((d, idx) => {
             const padId = String(d.id || '').padStart(6, '0');
             const sceneParam = d.parentDir ? 'scene=' + encodeURIComponent(d.parentDir) + '&' : '';
             const zoomUrl = 'html/zoom.html?' + sceneParam + 'id=' + encodeURIComponent(padId);
             const timeText = (d.startTime && d.endTime) ? `${d.startTime} - ${d.endTime}` : (d.startTime || d.endTime || d.time || '');
             const bodyText = d.hasEmbeddedSpeakerLabel ? (d.text || '') : `${(d.speakers?.[0] || d.speaker || 'UNK')}: ${d.text || ''}`;
+            const progressLabel = `${idx + 1}/${totalShown}`;
             return `
                 <div class="card">
                     <a href="${escapeHtml(zoomUrl)}" class="img-link" onclick="return openZoomLink('${escapeJsString(zoomUrl)}');">
@@ -370,7 +372,7 @@ const SourceInspectApp = (() => {
                     <div class="content">
                         <div class="timestamp-row">
                             <div class="timestamp">${escapeHtml(timeText)}</div>
-                            <span class="card-progress">${escapeHtml(d.textRank || 'off')}</span>
+                            <span class="card-progress">${escapeHtml(progressLabel)}</span>
                         </div>
                         <div class="text">${escapeHtml(bodyText)}</div>
                     </div>
@@ -396,6 +398,7 @@ const SourceInspectApp = (() => {
             reversed = localStorage.getItem(KEYS.reverse) === 'true';
 
             ensureMountDom();
+            syncReverseButton();
 
             isSyncingMode = true;
             try {
@@ -436,6 +439,7 @@ const SourceInspectApp = (() => {
         toggleReverse: () => {
             reversed = !reversed;
             localStorage.setItem(KEYS.reverse, String(reversed));
+            syncReverseButton();
             refreshView(false);
         },
         toggleToolbar: () => toolbarApp?.toggle(),

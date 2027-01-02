@@ -10,7 +10,6 @@ const ShuffleApp = (() => {
     let capacity = null;
     let currentPicked = [];
     let reversed = false;
-    let toolbarOpen = false;
     let cols = 1;
 
     const STORAGE_KEY = 'storyboard_shuffle_capacity_' + SHUFFLE_DIR_NAME;
@@ -53,7 +52,7 @@ const ShuffleApp = (() => {
             integrateAllDataLevel2.length > 0
         )
             ? integrateAllDataLevel2
-            : integrateAllData;
+            : typeof integrateAllData !== 'undefined' ? integrateAllData : [];
 
         const useIntegrated =
             typeof ShuffleMergeApp !== 'undefined' &&

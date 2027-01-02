@@ -251,11 +251,6 @@ const createSpeakerFilterApp = (options = {}) => {
             const labels = speakers.map(sp => (otherSpeakers.has(sp) ? '他' : sp));
             return Array.from(new Set(labels)).join('/');
         },
-        isOtherSpeaker: function(card) {
-            if (!initialized) buildGroups();
-            const speakers = getCardSpeakers(card);
-            return speakers.every(sp => otherSpeakers.has(sp));
-        },
     };
 };
 
