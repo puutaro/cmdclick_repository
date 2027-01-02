@@ -21,7 +21,7 @@ scriptFileName=cc_repo_auto_commit.sh
 
 ### CMD_VARIABLE_SECTION_START
 targetPrjPath="${HOME}/デスクトップ/share/shell/cmdclick"
-commit_tag="replace speaker -> speakers"
+commit_tag="add isByAiSummary schema to integrage.js"
 ### CMD_VARIABLE_SECTION_END
 
 

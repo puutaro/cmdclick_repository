@@ -43,15 +43,6 @@ class IntegrateDataBuilder:
         return trimmed if trimmed else "UNK"
 
     @staticmethod
-    def parse_start_end_time(card_config):
-        """card_config から startTime / endTime (MM:SS) を取得する"""
-        time_str = str(card_config.get("time_str", ""))
-        parts = [p.strip() for p in time_str.split("-")]
-        if len(parts) == 2 and parts[0] and parts[1]:
-            return parts[0], parts[1]
-        return "00:00", "00:00"
-
-    @staticmethod
     def count_japanese_chars(text):
         """空白・改行を除いた文字数を返す"""
         if not text:
@@ -72,7 +63,7 @@ class IntegrateDataBuilder:
         return "\n".join(lines)
 
     def _call_ollama_summarize(self, joined_text):
-        """qwen2.5:14b で要約を生成する"""
+        """qwen2.5:14b で要約を生成する。成否フラグも返す"""
         prompt = (
             "次の文字起こしテキストを、事実関係を保ったまま日本語で簡潔に要約してください。"
             "余計な前置きや箇条書きの装飾は不要です。\n\n"
@@ -88,7 +79,7 @@ class IntegrateDataBuilder:
                 )
                 summary = str(resp.get("response", "")).strip()
                 if summary:
-                    return summary
+                    return summary, True
             except Exception:
                 pass
 
@@ -111,11 +102,38 @@ class IntegrateDataBuilder:
                 body = json.loads(res.read().decode("utf-8"))
                 summary = str(body.get("response", "")).strip()
                 if summary:
-                    return summary
+                    return summary, True
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
             pass
 
-        return joined_text
+        return joined_text, False
+    
+    def build_summary_with_meta(
+        self,
+        joined_text,
+        conflict_map=None,
+        term_counts=None,
+        ocr_terms=None,
+        prompt_reading_map=None,
+    ):
+        """文字数閾値以下ならそのまま返し、超える場合のみ Ollama で要約する。(summary, isByAiSummary)"""
+        if not self.enable_summary:
+            return joined_text, False
+        if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
+            return joined_text, False
+
+        summary, is_by_ai = self._call_ollama_summarize(joined_text)
+        if not is_by_ai:
+            return summary, False
+
+        marked = self._apply_summary_conflict_marks(
+            summary,
+            conflict_map=conflict_map,
+            term_counts=term_counts,
+            ocr_terms=ocr_terms,
+            prompt_reading_map=prompt_reading_map,
+        )
+        return marked, True
 
     def _apply_summary_conflict_marks(
         self,
@@ -139,31 +157,6 @@ class IntegrateDataBuilder:
             prompt_reading_map or {},
         )
         return marked
-
-    def build_summary(
-        self,
-        joined_text,
-        conflict_map=None,
-        term_counts=None,
-        ocr_terms=None,
-        prompt_reading_map=None,
-    ):
-        """文字数閾値以下ならそのまま返し、超える場合のみ Ollama で要約する"""
-        if not self.enable_summary:
-            return joined_text
-        if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
-            return joined_text
-
-        summary = self._call_ollama_summarize(joined_text)
-        if summary == joined_text:
-            return summary
-        return self._apply_summary_conflict_marks(
-            summary,
-            conflict_map=conflict_map,
-            term_counts=term_counts,
-            ocr_terms=ocr_terms,
-            prompt_reading_map=prompt_reading_map,
-        )
 
     def _collect_scene_conflict_context(self, output_folder, parent_dir):
         """既存出力からシーン単位の競合コンテキストを復元する"""
@@ -299,13 +292,15 @@ class IntegrateDataBuilder:
                 )
             else:
                 joined_text = "\n".join(card["textIds"])
-            card["summary"] = self.build_summary(
+            summary, is_by_ai = self.build_summary_with_meta(
                 joined_text,
                 conflict_map=conflict_map,
                 term_counts=term_counts,
                 ocr_terms=ocr_terms,
                 prompt_reading_map=prompt_reading_map,
             )
+            card["summary"] = summary
+            card["isByAiSummary"] = bool(is_by_ai)
 
         return merged_cards
 
@@ -328,7 +323,7 @@ class IntegrateDataBuilder:
             for card in scene.get("cards", []):
                 card_ids = card.get("textIds", [])
                 joined_text = self.load_joined_card_texts(output_folder, parent_dir, card_ids)
-                card["summary"] = self.build_summary(
+                card["summary"] = self.build_summary_with_meta(
                     joined_text,
                     conflict_map=conflict_map,
                     term_counts=term_counts,

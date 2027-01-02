@@ -27,7 +27,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             return []
 
     def _load_level1_summary_lookup(self, output_folder, js_filename="integrateData.js"):
-        """既存 integrateData.js から (parentDir, tuple(textIds)) -> summary の辞書を作る"""
+        """既存 integrateData.js から (parentDir, tuple(textIds)) -> (summary, isByAiSummary) の辞書を作る"""
         lookup = {}
         if not output_folder:
             return lookup
@@ -40,7 +40,8 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                 text_ids = card.get("textIds")
                 if isinstance(summary, str) and summary.strip() and isinstance(text_ids, list):
                     key = (parent_dir, tuple(str(x) for x in text_ids))
-                    lookup[key] = summary
+                    is_by_ai = bool(card.get("isByAiSummary", False))
+                    lookup[key] = (summary, is_by_ai)
         return lookup
 
     def _load_card_texts_map(self, output_folder, parent_dir, card_ids):
@@ -92,7 +93,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
         return "\n".join(formatted)
 
     def _call_ollama_summarize_mixed(self, joined_text):
-        """話者混在ブロック向け：短い指示と1例でやり取りを要約する"""
+        """話者混在ブロック向け：短い指示と1例でやり取りを要約する。(summary, isByAiSummary)"""
         system_prompt = (
             "各行は「話者：「発言」」の会話ログです。"
             "話者ごとの要約は不要で、やり取り全体の要点を日本語で簡潔にまとめてください。"
@@ -116,7 +117,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                 )
                 summary = str(resp.get("response", "")).strip()
                 if summary:
-                    return summary
+                    return summary, True
             except Exception:
                 pass
 
@@ -140,13 +141,13 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                 body = json.loads(res.read().decode("utf-8"))
                 summary = str(body.get("response", "")).strip()
                 if summary:
-                    return summary
+                    return summary, True
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
             pass
 
-        return joined_text
-
-    def build_summary_for_block(
+        return joined_text, False
+    
+    def build_summary_for_block_with_meta(
         self,
         joined_text,
         is_same_speaker,
@@ -155,9 +156,9 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
         ocr_terms=None,
         prompt_reading_map=None,
     ):
-        """同一話者は既存 build_summary、混在時は会話ログ向けプロンプトで要約する"""
+        """同一話者は既存 build_summary_with_meta、混在時は会話ログ向けプロンプトで要約する"""
         if is_same_speaker:
-            return self.build_summary(
+            return self.build_summary_with_meta(
                 joined_text,
                 conflict_map=conflict_map,
                 term_counts=term_counts,
@@ -166,20 +167,22 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             )
 
         if not self.enable_summary:
-            return joined_text
+            return joined_text, False
         if self.count_japanese_chars(joined_text) <= self.summary_char_threshold:
-            return joined_text
+            return joined_text, False
 
-        summary = self._call_ollama_summarize_mixed(joined_text)
-        if summary == joined_text:
-            return summary
-        return self._apply_summary_conflict_marks(
+        summary, is_by_ai = self._call_ollama_summarize_mixed(joined_text)
+        if not is_by_ai:
+            return summary, False
+
+        marked = self._apply_summary_conflict_marks(
             summary,
             conflict_map=conflict_map,
             term_counts=term_counts,
             ocr_terms=ocr_terms,
             prompt_reading_map=prompt_reading_map,
         )
+        return marked, True
 
     def build_scene_cards_level2(
         self,
@@ -250,12 +253,12 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
             is_same_speaker = len(unique_speakers) == 1 and unique_speakers[0] != "other"
             speakers = [unique_speakers[0]] if is_same_speaker else unique_speakers
 
-            reused_summary = None
+            reused = None
             if is_same_speaker:
-                reused_summary = lookup.get((str(parent_dir), tuple(text_ids)))
+                reused = lookup.get((str(parent_dir), tuple(text_ids)))
 
-            if reused_summary is not None:
-                summary = reused_summary
+            if reused is not None:
+                summary, is_by_ai = reused
             else:
                 ollama_input = self._build_ollama_input(
                     output_folder=output_folder,
@@ -264,7 +267,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                     speakers_by_id=speakers_by_id,
                     is_same_speaker=is_same_speaker,
                 )
-                summary = self.build_summary_for_block(
+                summary, is_by_ai = self.build_summary_for_block_with_meta(
                     ollama_input,
                     is_same_speaker=is_same_speaker,
                     conflict_map=conflict_map,
@@ -281,6 +284,7 @@ class IntegrateDataLevel2Builder(IntegrateDataBuilder):
                     "speakers": speakers,
                     "textIds": text_ids,
                     "summary": summary,
+                    "isByAiSummary": bool(is_by_ai),
                 }
             )
 
